@@ -68,12 +68,21 @@ interface AppContextType {
   addRegistration: (data: {
     courseId: string;
     courseTitle: string;
-    fullName: string;
-    phone: string;
+    fullName?: string;
+    lastName?: string;
+    firstName?: string;
+    birthDetails?: string;
+    cin?: string;
+    familyStatus?: string;
     email?: string;
     dateOfBirth?: string;
+    profession?: string;
+    phone: string;
+    secondaryPhone?: string;
+    fullAddress?: string;
+    educationLevel?: string;
     diplomaType?: 'cfpa' | 'school';
-    preferredSchedule: string;
+    preferredSchedule?: string;
     message?: string;
   }) => Registration;
 
@@ -177,6 +186,18 @@ if (typeof window !== 'undefined') {
     setStored('messages', INITIAL_MESSAGES);
     setStored('settings', INITIAL_SETTINGS);
     setStored('data_version', DATA_VERSION);
+  }
+  const SETTINGS_VERSION = 'v2_phone_numbers';
+  const storedSettingsVersion = getStored<string>('settings_version', '');
+  if (storedSettingsVersion !== SETTINGS_VERSION) {
+    const currentSettings = getStored<SiteSettings>('settings', INITIAL_SETTINGS);
+    setStored('settings', {
+      ...currentSettings,
+      phone: INITIAL_SETTINGS.phone,
+      phoneSecondary: INITIAL_SETTINGS.phoneSecondary,
+      whatsapp: INITIAL_SETTINGS.whatsapp,
+    });
+    setStored('settings_version', SETTINGS_VERSION);
   }
 }
 
@@ -294,11 +315,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const addRegistration = (data: {
     courseId: string;
     courseTitle: string;
-    fullName: string;
-    phone: string;
+    fullName?: string;
+    lastName?: string;
+    firstName?: string;
+    birthDetails?: string;
+    cin?: string;
+    familyStatus?: string;
     email?: string;
     dateOfBirth?: string;
-    preferredSchedule: string;
+    profession?: string;
+    phone: string;
+    secondaryPhone?: string;
+    fullAddress?: string;
+    educationLevel?: string;
+    diplomaType?: 'cfpa' | 'school';
+    preferredSchedule?: string;
     message?: string;
   }): Registration => {
     const code = `EB-2026-${Math.floor(1000 + Math.random() * 9000)}`;

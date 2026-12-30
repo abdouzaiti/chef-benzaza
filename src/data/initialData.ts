@@ -1124,9 +1124,9 @@ export const INITIAL_SETTINGS: SiteSettings = {
   address: 'Boulevard Akid Lotfi (Face au centre médical)',
   city: 'Mostaganem',
   country: 'Algérie',
-  phone: '+213 41 82 34 50',
-  phoneSecondary: '+213 550 78 92 10',
-  whatsapp: '+213550789210',
+  phone: '0795 86 46 08',
+  phoneSecondary: '0550 52 31 40',
+  whatsapp: '+213795864608',
   email: 'contact@chefbenzaza.dz',
   openingHours: {
     fr: 'Samedi au Jeudi : 08h30 - 18h00 | Vendredi : Fermé',

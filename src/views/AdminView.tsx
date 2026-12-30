@@ -665,10 +665,15 @@ export const AdminView: React.FC = () => {
                         {reg.registrationCode}
                       </td>
                       <td className="p-3.5">
-                        <strong className="block text-neutral-900">{reg.fullName}</strong>
-                        <span className="text-neutral-500 font-mono text-[11px]">{reg.phone}</span>
-                        {reg.email && <span className="block text-[11px] text-neutral-400">{reg.email}</span>}
-                        {reg.dateOfBirth && <span className="block text-[10px] text-neutral-400">Né(e) le: {reg.dateOfBirth}</span>}
+                        <strong className="block text-neutral-900">
+                          {reg.lastName ? `${reg.lastName} ${reg.firstName}` : reg.fullName || 'Candidat'}
+                        </strong>
+                        <span className="text-neutral-600 font-mono text-[11px] font-semibold">{reg.phone} {reg.secondaryPhone ? `/ ${reg.secondaryPhone}` : ''}</span>
+                        {reg.cin && <span className="block text-[11px] text-neutral-700 font-mono">CIN: {reg.cin}</span>}
+                        {reg.birthDetails && <span className="block text-[10px] text-neutral-500">Né(e): {reg.birthDetails}</span>}
+                        {reg.profession && <span className="block text-[10px] text-neutral-500">Profession: {reg.profession}</span>}
+                        {reg.fullAddress && <span className="block text-[10px] text-neutral-500">Adresse: {reg.fullAddress}</span>}
+                        {reg.email && <span className="block text-[10px] text-neutral-400">{reg.email}</span>}
                       </td>
                       <td className="p-3.5 font-medium text-neutral-800">
                         {reg.courseTitle}
@@ -687,7 +692,7 @@ export const AdminView: React.FC = () => {
                         )}
                       </td>
                       <td className="p-3.5 text-neutral-600">
-                        {reg.preferredSchedule}
+                        {reg.educationLevel ? `Niveau: ${reg.educationLevel}` : reg.preferredSchedule || 'Standard'}
                       </td>
                       <td className="p-3.5">
                         <select
