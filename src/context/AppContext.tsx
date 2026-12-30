@@ -72,6 +72,7 @@ interface AppContextType {
     phone: string;
     email?: string;
     dateOfBirth?: string;
+    diplomaType?: 'cfpa' | 'school';
     preferredSchedule: string;
     message?: string;
   }) => Registration;

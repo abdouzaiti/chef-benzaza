@@ -652,6 +652,7 @@ export const AdminView: React.FC = () => {
                     <th className="p-3.5">Code</th>
                     <th className="p-3.5">Candidat</th>
                     <th className="p-3.5">Formation</th>
+                    <th className="p-3.5">Type de Diplôme</th>
                     <th className="p-3.5">Créneau</th>
                     <th className="p-3.5">Statut</th>
                     <th className="p-3.5 text-right rtl:text-left">Actions</th>
@@ -667,9 +668,23 @@ export const AdminView: React.FC = () => {
                         <strong className="block text-neutral-900">{reg.fullName}</strong>
                         <span className="text-neutral-500 font-mono text-[11px]">{reg.phone}</span>
                         {reg.email && <span className="block text-[11px] text-neutral-400">{reg.email}</span>}
+                        {reg.dateOfBirth && <span className="block text-[10px] text-neutral-400">Né(e) le: {reg.dateOfBirth}</span>}
                       </td>
                       <td className="p-3.5 font-medium text-neutral-800">
                         {reg.courseTitle}
+                      </td>
+                      <td className="p-3.5">
+                        {reg.diplomaType === 'cfpa' ? (
+                          <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase bg-blue-100 text-blue-900 border border-blue-200 shadow-2xs">
+                            Diplôme CFPA
+                          </span>
+                        ) : reg.diplomaType === 'school' ? (
+                          <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs">
+                            École Chef Benzaza
+                          </span>
+                        ) : (
+                          <span className="text-neutral-400 italic text-[11px]">Standard / Non spécifié</span>
+                        )}
                       </td>
                       <td className="p-3.5 text-neutral-600">
                         {reg.preferredSchedule}

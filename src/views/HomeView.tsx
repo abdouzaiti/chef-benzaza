@@ -139,7 +139,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {/* Chef photograph (/page.png) framed cleanly across the hero with subject on the right */}
           <div className="absolute inset-0 overflow-hidden">
             <img
-              src="/page.png"
+              src="/accueil.JPG.jpeg"
               alt="Chef Benzaza dans la cuisine de l'académie à Mostaganem"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover object-[72%_center] lg:object-center opacity-70 sm:opacity-80 lg:opacity-90"
@@ -203,7 +203,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {/* Luxury Dual CTAs */}
             <div className="pt-3 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
               <button
-                onClick={() => onOpenRegistration()}
+                onClick={() => {
+                  onNavigate('contact');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
                 className="w-full sm:w-auto px-6 sm:px-7 py-3.5 bg-gradient-to-r from-[#D6AD4F] via-[#E5BD5B] to-[#C89B3C] hover:from-[#E5BD5B] hover:via-[#F3D784] hover:to-[#D6AD4F] text-[#05261D] font-bold text-xs uppercase tracking-widest rounded-lg transition-all duration-200 hover:-translate-y-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)] hover:shadow-[0_10px_28px_rgba(229,189,91,0.3)] whitespace-nowrap text-center cursor-pointer"
               >
                 {t('registerNow')}

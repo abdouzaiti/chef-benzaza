@@ -117,9 +117,9 @@ export const INITIAL_COURSES: Course[] = [
       en: 'Master modern entremets, chocolate tempering, laminated viennoiserie, and mirror glazes.',
     },
     fullDesc: {
-      fr: 'Sous la direction de Chef Khaled, découvrez la haute pâtisserie internationale : mousse chocolat grand cru, inserts fruités, viennoiserie pur beurre alvéolée et montages d’exception.',
-      ar: 'تحت إشراف الشيف خالد، تعلم أرقى حلويات الفنادق العالمية: الموس الفاخر، الحشوات المبتكرة، الكرواسون المورق بالزبدة، والتزيين المخملي.',
-      en: 'Guided by Chef Khaled, master international haute pâtisserie: fine mousse cakes, fruit inserts, honeycomb laminated croissants, and mirror glazes.',
+      fr: 'Sous la direction de Chef Wassim, découvrez la haute pâtisserie internationale : mousse chocolat grand cru, inserts fruités, viennoiserie pur beurre alvéolée et montages d’exception.',
+      ar: 'تحت إشراف الشيف وسيم، تعلم أرقى حلويات الفنادق العالمية: الموس الفاخر، الحشوات المبتكرة، الكرواسون المورق بالزبدة، والتزيين المخملي.',
+      en: 'Guided by Chef Wassim, master international haute pâtisserie: fine mousse cakes, fruit inserts, honeycomb laminated croissants, and mirror glazes.',
     },
     image: '/chef%20khaled.png',
     priceDZD: 42000,
@@ -180,7 +180,7 @@ export const INITIAL_COURSES: Course[] = [
       },
     ],
     instructor: {
-      name: 'Chef Khaled',
+      name: 'Chef Wassim',
       role: {
         fr: 'Chef Formateur Pâtissier Exécutif',
         ar: 'شيف مدرب في صناعة الحلويات العصرية',
