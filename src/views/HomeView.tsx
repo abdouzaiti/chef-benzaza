@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
 import { Course } from '../types';
+import { PastryWaveSeam, PastryWaveSweep } from '../components/PastryWaveOverlay';
+import { CoiffureStrandSeam, CoiffureStrandSweep } from '../components/CoiffureAnimationOverlay';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -126,6 +128,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
       ? Math.min(activeFormationIndex, filteredCourses.length - 1)
       : 0;
   const activeCourse = filteredCourses[safeFormationIndex];
+  const isPastryFormation = Boolean(
+    activeCourse &&
+      (activeCourse.id === 'course-patisserie' ||
+        activeCourse.id === 'course-gateau-traditionnel' ||
+        activeCourse.category === 'pastry')
+  );
+  const isCoiffureFormation = Boolean(
+    activeCourse &&
+      (activeCourse.id === 'course-coiffure-femme' ||
+        activeCourse.id === 'course-coiffure-homme' ||
+        activeCourse.category === 'hairdressing' ||
+        activeCourse.category === 'barber')
+  );
 
   const triggerFormationChange = useCallback(
     (nextIndex: number) => {
@@ -689,7 +704,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <div className="lg:col-span-6 order-2 lg:order-1 -mx-5 sm:-mx-8 lg:mx-0 bg-[#103B30] lg:bg-transparent text-[#F6F4ED] px-6 sm:px-10 py-10 sm:py-12 lg:py-14 lg:pl-0 lg:pr-14 rtl:lg:pr-0 rtl:lg:pl-14">
                   <div
                     key={`sheet-${activeCourse.id}-${turnKey}`}
-                    className={`space-y-5 ${turnKey > 0 ? 'animate-page-turn-sheet' : ''}`}
+                    className={`space-y-5 ${
+                      turnKey > 0
+                        ? isPastryFormation || isCoiffureFormation
+                          ? 'animate-wave-panel-glide'
+                          : 'animate-page-turn-sheet'
+                        : ''
+                    }`}
                   >
                     {/* Header row inside green page: category kicker + clean two-sign triggers */}
                     <div className="flex items-center justify-between gap-4 pb-3 border-b border-[#F6F4ED]/12">
@@ -824,38 +845,120 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   </div>
                 </div>
 
-                {/* Right Portrait — realistic page peel from top-right corner down to bottom-left corner */}
+                {/* Right Portrait — pastry wave, coiffure silk-comb sweep, or page peel */}
                 <div className="lg:col-span-6 order-1 lg:order-2 lg:py-10">
                   <div className="aspect-[4/3.6] relative overflow-hidden bg-[#0A261E] border border-[#103B30]/20 shadow-sm">
-                    {/* Next / Active portrait resting underneath, revealed from top-right */}
-                    <img
-                      key={`in-${activeCourse.id}-${turnKey}`}
-                      src={activeCourse.image}
-                      alt={activeCourse.title[language] || activeCourse.title.fr}
-                      referrerPolicy="no-referrer"
-                      className={`absolute inset-0 w-full h-full object-cover object-top z-10 ${
-                        turnKey > 0 ? 'animate-page-under-reveal' : ''
-                      }`}
-                    />
+                    {/* Ambient seam extending the #103B30 panel on desktop */}
+                    {isPastryFormation && (
+                      <PastryWaveSeam
+                        side="right"
+                        className="hidden lg:block absolute -top-5 -bottom-5 -left-[2px] rtl:left-auto rtl:-right-[2px] rtl:-scale-x-100 h-[calc(100%+2.5rem)] w-[52px] z-[25]"
+                      />
+                    )}
+                    {isCoiffureFormation && (
+                      <CoiffureStrandSeam
+                        side="right"
+                        variant="forest"
+                        className="hidden lg:block absolute -top-5 -bottom-5 -left-[2px] rtl:left-auto rtl:-right-[2px] rtl:-scale-x-100 h-[calc(100%+2.5rem)] w-[74px] z-[25]"
+                      />
+                    )}
 
-                    {/* Outgoing portrait peeling away from top-right down toward bottom-left */}
-                    {prevCourse && prevCourse.id !== activeCourse.id && (
-                      <>
+                    {/* Next / Active portrait resting underneath */}
+                    {activeCourse.image ? (
+                      <img
+                        key={`in-${activeCourse.id}-${turnKey}`}
+                        src={activeCourse.image}
+                        alt={activeCourse.title[language] || activeCourse.title.fr}
+                        referrerPolicy="no-referrer"
+                        className={`absolute inset-0 w-full h-full object-cover object-top z-10 ${
+                          turnKey > 0 ? 'animate-page-under-reveal' : ''
+                        }`}
+                      />
+                    ) : (
+                      <div
+                        key={`in-empty-${activeCourse.id}-${turnKey}`}
+                        className={`absolute inset-0 z-10 bg-[#103B30] flex flex-col items-center justify-center p-8 text-center gap-4 ${
+                          turnKey > 0 ? 'animate-page-under-reveal' : ''
+                        }`}
+                      >
                         <img
-                          key={`out-${prevCourse.id}-${turnKey}`}
-                          src={prevCourse.image}
-                          alt={prevCourse.title[language] || prevCourse.title.fr}
-                          referrerPolicy="no-referrer"
-                          className="absolute inset-0 w-full h-full object-cover object-top z-20 pointer-events-none animate-page-peel-out"
+                          src="/logo.png"
+                          alt="École Chef Benzaza"
+                          className="h-20 sm:h-24 w-auto object-contain opacity-90"
                         />
-                        <div
-                          key={`curl-${prevCourse.id}-${turnKey}`}
-                          aria-hidden="true"
-                          className="absolute inset-0 z-30 pointer-events-none drop-shadow-[-10px_12px_14px_rgba(10,38,30,0.5)]"
-                        >
-                          <div className="w-full h-full animate-page-curl-flap" />
+                        <div className="space-y-1">
+                          <p className="text-xl sm:text-2xl font-display font-medium text-[#F6F4ED]">
+                            {activeCourse.title[language] || activeCourse.title.fr}
+                          </p>
+                          <p className="text-[11px] uppercase tracking-[0.2em] text-[#B99A53]">
+                            {activeCourse.instructor.name}
+                          </p>
                         </div>
-                      </>
+                      </div>
+                    )}
+
+                    {/* Initial sweep reveal on load */}
+                    {turnKey === 0 && isPastryFormation && (
+                      <PastryWaveSweep
+                        key={`wave-init-${activeCourse.id}`}
+                        solidTrail
+                      />
+                    )}
+                    {turnKey === 0 && isCoiffureFormation && (
+                      <CoiffureStrandSweep
+                        key={`coiffure-init-${activeCourse.id}`}
+                        solidTrail
+                      />
+                    )}
+
+                    {/* Transition animation when switching formations */}
+                    {prevCourse && prevCourse.id !== activeCourse.id && (
+                      isPastryFormation ? (
+                        <>
+                          {prevCourse.image && (
+                            <img
+                              key={`wave-out-${prevCourse.id}-${turnKey}`}
+                              src={prevCourse.image}
+                              alt={prevCourse.title[language] || prevCourse.title.fr}
+                              referrerPolicy="no-referrer"
+                              className="absolute inset-0 w-full h-full object-cover object-top z-20 pointer-events-none animate-wave-sweep-out"
+                            />
+                          )}
+                          <PastryWaveSweep key={`wave-sweep-${activeCourse.id}-${turnKey}`} />
+                        </>
+                      ) : isCoiffureFormation ? (
+                        <>
+                          {prevCourse.image && (
+                            <img
+                              key={`coiffure-out-${prevCourse.id}-${turnKey}`}
+                              src={prevCourse.image}
+                              alt={prevCourse.title[language] || prevCourse.title.fr}
+                              referrerPolicy="no-referrer"
+                              className="absolute inset-0 w-full h-full object-cover object-top z-20 pointer-events-none animate-coiffure-comb-out"
+                            />
+                          )}
+                          <CoiffureStrandSweep key={`coiffure-sweep-${activeCourse.id}-${turnKey}`} />
+                        </>
+                      ) : (
+                        <>
+                          {prevCourse.image && (
+                            <img
+                              key={`out-${prevCourse.id}-${turnKey}`}
+                              src={prevCourse.image}
+                              alt={prevCourse.title[language] || prevCourse.title.fr}
+                              referrerPolicy="no-referrer"
+                              className="absolute inset-0 w-full h-full object-cover object-top z-20 pointer-events-none animate-page-peel-out"
+                            />
+                          )}
+                          <div
+                            key={`curl-${prevCourse.id}-${turnKey}`}
+                            aria-hidden="true"
+                            className="absolute inset-0 z-30 pointer-events-none drop-shadow-[-10px_12px_14px_rgba(10,38,30,0.5)]"
+                          >
+                            <div className="w-full h-full animate-page-curl-flap" />
+                          </div>
+                        </>
+                      )
                     )}
                   </div>
                 </div>

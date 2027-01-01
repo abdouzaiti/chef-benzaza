@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { Course } from '../types';
+import { PastryWaveSeam, PastryWaveSweep } from '../components/PastryWaveOverlay';
+import { CoiffureStrandSeam, CoiffureStrandSweep } from '../components/CoiffureAnimationOverlay';
 import {
   Clock,
   GraduationCap,
@@ -348,7 +350,18 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
                   ref={mobileCarouselRef}
                   className="flex sm:block overflow-x-auto sm:overflow-visible snap-x snap-mandatory gap-4 sm:gap-0 sm:space-y-8 -mx-5 px-5 sm:mx-0 sm:px-0 pb-2 sm:pb-0 scrollbar-none"
                 >
-                  {filteredCourses.map((course) => (
+                  {filteredCourses.map((course) => {
+                    const isPastry =
+                      course.id === 'course-patisserie' ||
+                      course.id === 'course-gateau-traditionnel' ||
+                      course.category === 'pastry';
+                    const isCoiffure =
+                      course.id === 'course-coiffure-femme' ||
+                      course.id === 'course-coiffure-homme' ||
+                      course.category === 'hairdressing' ||
+                      course.category === 'barber';
+
+                    return (
                     <article
                       key={course.id}
                       id={`course-card-${course.id}`}
@@ -361,13 +374,97 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
                     >
                       <div className="grid grid-cols-1 md:grid-cols-12">
                         {/* Course Image */}
-                        <div className="md:col-span-5 aspect-[4/4.5] md:aspect-auto bg-[#ECE8DB] overflow-hidden border-b md:border-b-0 md:border-r rtl:md:border-r-0 rtl:md:border-l border-[#103B30]/12">
-                          <img
-                            src={course.image}
-                            alt={course.title[language] || course.title.fr}
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover object-top"
-                          />
+                        <div
+                          className={`relative md:col-span-5 aspect-[4/4.5] md:aspect-auto bg-[#ECE8DB] overflow-hidden ${
+                            isPastry || isCoiffure
+                              ? ''
+                              : 'border-b md:border-b-0 md:border-r rtl:md:border-r-0 rtl:md:border-l border-[#103B30]/12'
+                          }`}
+                        >
+                          {course.image ? (
+                            <img
+                              src={course.image}
+                              alt={course.title[language] || course.title.fr}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover object-top"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-[#103B30] flex flex-col items-center justify-center p-8 text-center gap-4">
+                              <img
+                                src="/logo.png"
+                                alt="École Chef Benzaza"
+                                className="h-20 w-auto object-contain opacity-90"
+                              />
+                              <div className="space-y-1">
+                                <p className="text-xl font-display font-medium text-[#F6F4ED]">
+                                  {course.title[language] || course.title.fr}
+                                </p>
+                                <p className="text-[11px] uppercase tracking-[0.2em] text-[#B99A53]">
+                                  {course.instructor.name}
+                                </p>
+                              </div>
+                            </div>
+                          )}
+
+                          {isPastry && (
+                            <>
+                              <PastryWaveSweep
+                                key={`catalog-wave-${course.id}-${activeCategory}`}
+                                solidTrail
+                              />
+                              {/* Desktop vertical white cream wave merging cleanly into the details column */}
+                              <svg
+                                viewBox="0 0 60 600"
+                                preserveAspectRatio="none"
+                                aria-hidden="true"
+                                className="hidden md:block absolute -top-5 -bottom-5 -right-[1px] rtl:right-auto rtl:-left-[1px] rtl:-scale-x-100 h-[calc(100%+2.5rem)] w-[40px] pointer-events-none z-20 animate-wave-ambient-float"
+                              >
+                                <path
+                                  d="M 24 0 C 2 50, 0 100, 22 150 S 44 250, 20 300 S 0 400, 24 450 S 44 535, 18 600 L 60 600 L 60 0 Z"
+                                  fill="#F6F4ED"
+                                  fillOpacity="0.65"
+                                />
+                                <path
+                                  d="M 34 0 C 12 50, 10 100, 32 150 S 54 250, 30 300 S 10 400, 34 450 S 54 535, 28 600 L 60 600 L 60 0 Z"
+                                  fill="#FFFFFF"
+                                />
+                                <path
+                                  d="M 34 0 C 12 50, 10 100, 32 150 S 54 250, 30 300 S 10 400, 34 450 S 54 535, 28 600"
+                                  fill="none"
+                                  stroke="#B99A53"
+                                  strokeWidth="1.6"
+                                  strokeOpacity="0.85"
+                                  vectorEffect="nonScalingStroke"
+                                />
+                              </svg>
+                              {/* Mobile horizontal white cream wave merging down into card details */}
+                              <PastryWaveSeam
+                                side="bottom"
+                                className="md:hidden absolute -bottom-[1px] inset-x-0 z-20"
+                              />
+                            </>
+                          )}
+
+                          {isCoiffure && (
+                            <>
+                              <CoiffureStrandSweep
+                                key={`catalog-coiffure-${course.id}-${activeCategory}`}
+                                solidTrail
+                              />
+                              {/* Desktop vertical big green half-ciseau seam into the details column */}
+                              <CoiffureStrandSeam
+                                side="right"
+                                variant="white"
+                                className="hidden md:block absolute -top-5 -bottom-5 -right-[1px] rtl:right-auto rtl:-left-[1px] rtl:-scale-x-100 h-[calc(100%+2.5rem)] w-[62px] z-20"
+                              />
+                              {/* Mobile horizontal silky S-strand seam into card details */}
+                              <CoiffureStrandSeam
+                                side="bottom"
+                                variant="white"
+                                className="md:hidden absolute -bottom-[1px] inset-x-0 z-20"
+                              />
+                            </>
+                          )}
                         </div>
 
                         {/* Course Details */}
@@ -440,7 +537,8 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
                         </div>
                       </div>
                     </article>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>

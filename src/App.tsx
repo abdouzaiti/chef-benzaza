@@ -8,7 +8,6 @@ import { AppProvider } from './context/AppContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
-import { RegistrationModal } from './components/RegistrationModal';
 import { CheckoutModal } from './components/CheckoutModal';
 import { SalonBookingModal } from './components/SalonBookingModal';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
@@ -23,14 +22,14 @@ import { SalonView } from './views/SalonView';
 import { GalleryView } from './views/GalleryView';
 import { ContactView } from './views/ContactView';
 import { AdminView } from './views/AdminView';
+import { RegistrationView } from './views/RegistrationView';
 
 const MainLayout: React.FC = () => {
   const [currentView, setCurrentView] = useState<string>('home');
   const [showSplash, setShowSplash] = useState<boolean>(true);
   const [isHeaderLogoHidden, setIsHeaderLogoHidden] = useState<boolean>(true);
 
-  // Modals
-  const [isRegModalOpen, setIsRegModalOpen] = useState(false);
+  // Modals & Registration Preselection
   const [selectedCourseForReg, setSelectedCourseForReg] = useState<string | undefined>(undefined);
 
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
@@ -40,7 +39,8 @@ const MainLayout: React.FC = () => {
 
   const handleOpenRegistration = (courseId?: string) => {
     setSelectedCourseForReg(courseId);
-    setIsRegModalOpen(true);
+    setCurrentView('register');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenBooking = (serviceId?: string) => {
@@ -110,6 +110,13 @@ const MainLayout: React.FC = () => {
 
         {currentView === 'contact' && <ContactView />}
 
+        {currentView === 'register' && (
+          <RegistrationView
+            preselectedCourseId={selectedCourseForReg}
+            onNavigateHome={() => setCurrentView('home')}
+          />
+        )}
+
         {currentView === 'admin' && <AdminView />}
       </main>
 
@@ -121,13 +128,6 @@ const MainLayout: React.FC = () => {
 
       {/* Cart Drawer */}
       <CartDrawer onOpenCheckout={() => setIsCheckoutModalOpen(true)} />
-
-      {/* Registration Modal */}
-      <RegistrationModal
-        isOpen={isRegModalOpen}
-        onClose={() => setIsRegModalOpen(false)}
-        preselectedCourseId={selectedCourseForReg}
-      />
 
       {/* Checkout Modal */}
       <CheckoutModal

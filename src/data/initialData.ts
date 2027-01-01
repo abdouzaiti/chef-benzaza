@@ -30,7 +30,7 @@ export const INITIAL_COURSES: Course[] = [
       ar: 'دورة تميز تحت إشراف الشيف بن زازة. تعلم اختيار المكسرات، العجائن الدقيقة، التعسيل المثالي، والتزيين العصري والمحترف للمناسبات والأعراس.',
       en: 'Masterclass led by Chef Benzaza. Learn nut selection, paper-thin pastry rolling, honey soaking, and delicate decorative finishes for celebrations.',
     },
-    image: '/chef%20benzaza%20.png',
+    image: '/benzaza3.jpeg',
     priceDZD: 38000,
     duration: {
       fr: '2 Mois (100 Heures pratiques)',
@@ -121,7 +121,7 @@ export const INITIAL_COURSES: Course[] = [
       ar: 'تحت إشراف الشيف وسيم، تعلم أرقى حلويات الفنادق العالمية: الموس الفاخر، الحشوات المبتكرة، الكرواسون المورق بالزبدة، والتزيين المخملي.',
       en: 'Guided by Chef Wassim, master international haute pâtisserie: fine mousse cakes, fruit inserts, honeycomb laminated croissants, and mirror glazes.',
     },
-    image: '/chef%20khaled.png',
+    image: '/wassim.53.44.jpeg',
     priceDZD: 42000,
     duration: {
       fr: '3 Mois (140 Heures pratiques)',
@@ -212,7 +212,7 @@ export const INITIAL_COURSES: Course[] = [
       ar: 'دورة مكثفة مع الشيف نونو لإعداد طهاة محترفين للمطاعم والفنادق. تعلم تنظيم المطبخ في أوقات الذروة، طهي اللحوم والأسماك الفاخرة، وإعداد أطباق جذابة.',
       en: 'Intensive culinary program with Chef Nounou for aspiring line and head chefs. Master rush-hour organization, prime meats, seafood cookery, and plate design.',
     },
-    image: '/chef%20nouou.png',
+    image: '/nounou2.53.44.jpeg',
     priceDZD: 48000,
     duration: {
       fr: '4 Mois (180 Heures en cuisine)',
@@ -303,7 +303,7 @@ export const INITIAL_COURSES: Course[] = [
       ar: 'دورة عريقة مع الشيف بن زازة لتعلم أسرار الطبخ التقليدي الجزائري. تعلم فتل الكسكسي والرشتة يدوياً، إعداد البهارات العطرية، والأطباق التي تشرفك في المناسبات والأعراس.',
       en: 'Immerse in authentic Algerian heritage cookery with Chef Benzaza. Learn hand-rolled couscous, steamed Rechta ribbons, aromatic spice roasting, and slow-simmered regional celebratory feasts.',
     },
-    image: '/benzaza.png',
+    image: '/benzaza2.jpeg',
     priceDZD: 40000,
     duration: {
       fr: '3 Mois (120 Heures pratiques)',
@@ -394,7 +394,7 @@ export const INITIAL_COURSES: Course[] = [
       ar: 'تكوين احترافي مع الشيف قراوي لتعلم أسرار البيتزا الإيطالية النابوليتانية. نغطي التخمير بالبيغا، الفتح اليدوي، اختيار الأجبان والصلصات، والخبز السريع.',
       en: 'Certified pizzaiolo masterclass led by Chef Garraoui. Master preferments Biga & Poolish, high-hydration doughs, sauce blending, and 90-second wood-fired baking.',
     },
-    image: '/chef%20garraoui.png',
+    image: '/garraoui.jpeg',
     priceDZD: 35000,
     duration: {
       fr: '1 Mois (60 Heures intensives)',
@@ -482,11 +482,11 @@ export const INITIAL_COURSES: Course[] = [
       en: 'Luminous balayage, bouncy blowouts, precision scissor cuts, and bridal up-dos.',
     },
     fullDesc: {
-      fr: 'Formation d’excellence dirigée par Djamila Laleg. Apprenez la colorimétrie pour réussir les décolorations sans abîmer la fibre capillaire, les mèches au pinceau, les brushings glamour et les attaches événementielles.',
-      ar: 'تكوين احترافي عالي المستوى مع الماستر جميلة لاليغ. تعلمي صبغات الشعر، سحب اللون الآمن، تركيب الخصلات المضيئة، القصات الحديثة وتسريحات الأعراس الراقية.',
-      en: 'Masterclass program led by Djamila Laleg. Learn hair color theory, safe lightener lifting, freehand balayage highlights, bouncy blowouts, and intricate bridal chignons.',
+      fr: 'Formation d’excellence dirigée par Ammaria. Apprenez la colorimétrie pour réussir les décolorations sans abîmer la fibre capillaire, les mèches au pinceau, les brushings glamour et les attaches événementielles.',
+      ar: 'تكوين احترافي عالي المستوى مع الماستر عمارية. تعلمي صبغات الشعر، سحب اللون الآمن، تركيب الخصلات المضيئة، القصات الحديثة وتسريحات الأعراس الراقية.',
+      en: 'Masterclass program led by Ammaria. Learn hair color theory, safe lightener lifting, freehand balayage highlights, bouncy blowouts, and intricate bridal chignons.',
     },
-    image: '/laleg%20djamila.png',
+    image: '/assets/aistudio/Ammaria_au_travail_chez_Chef_Benzaza_8a6f711b.png',
     priceDZD: 38000,
     duration: {
       fr: '3 Mois (120 Heures pratiques)',
@@ -545,11 +545,11 @@ export const INITIAL_COURSES: Course[] = [
       },
     ],
     instructor: {
-      name: 'Djamila Laleg',
+      name: 'Ammaria',
       role: {
-        fr: 'Formatrice Experte Haute Coiffure Femme',
-        ar: 'أستاذة خبيرة في التصفيف والتجميل النسائي',
-        en: 'Master Women’s Hairstylist & Educator',
+        fr: 'Formatrice en Coiffure Femme',
+        ar: 'مكوّنة في الحلاقة النسائية',
+        en: 'Women’s Hairdressing Trainer',
       },
       experience: {
         fr: '18 ans d’expertise en salons de prestige et événements de mode',
@@ -574,11 +574,11 @@ export const INITIAL_COURSES: Course[] = [
       en: 'American skin fades, straight razor shaves, and hot towel beard rejuvenation.',
     },
     fullDesc: {
-      fr: 'Sous le mentorat d’Adem Boukhatem, devenez un barbier d’exception. Formez-vous aux dégradés à blanc ultra-précis (Low, Mid, High Fade), au traçage de barbe au coupe-choux et aux soins du visage masculin.',
-      ar: 'تكوين تطبيقي احترافي مع الأستاذ آدم بوخاتم لتعلم الحلاقة الرجالية العصرية. تعلم التدرج السلس للقصات، التحديد بالموس، والعناية بالبشرة بالبخار والزيوت.',
-      en: 'Master men’s grooming with Adem Boukhatem. Learn seamless skin fades, straight razor beard sculpting, and luxury hot towel facial treatments.',
+      fr: 'Sous le mentorat de Coach Amine Chic Choc, devenez un barbier d’exception. Formez-vous aux dégradés à blanc ultra-précis (Low, Mid, High Fade), au traçage de barbe au coupe-choux et aux soins du visage masculin.',
+      ar: 'تكوين تطبيقي احترافي مع كوتش أمين شيك شوك لتعلم الحلاقة الرجالية العصرية. تعلم التدرج السلس للقصات، التحديد بالموس، والعناية بالبشرة بالبخار والزيوت.',
+      en: 'Master men’s grooming with Coach Amine Chic Choc. Learn seamless skin fades, straight razor beard sculpting, and luxury hot towel facial treatments.',
     },
-    image: '/adem.png',
+    image: '/amine.png',
     priceDZD: 32000,
     duration: {
       fr: '2 Mois (90 Heures en salon)',
@@ -637,7 +637,7 @@ export const INITIAL_COURSES: Course[] = [
       },
     ],
     instructor: {
-      name: 'Adem Boukhatem',
+      name: 'Coach Amine Chic Choc',
       role: {
         fr: 'Maître Barbier & Spécialiste Fade',
         ar: 'أستاذ حلاق متخصص في القصات العصرية والتدرج',

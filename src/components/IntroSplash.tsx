@@ -266,15 +266,6 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
             </div>
 
             <div className="mt-6 sm:mt-8 space-y-4">
-              <div className="flex items-center justify-center lg:justify-start gap-3">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B99A53]">
-                  {language === 'ar'
-                    ? 'الأكاديمية المهنية المعتمدة'
-                    : 'ACADÉMIE PROFESSIONNELLE AGRÉÉE'}
-                </span>
-                <span className="hidden sm:inline-block w-12 h-[1px] bg-[#B99A53]/55" />
-              </div>
-
               <p className="text-2xl sm:text-4xl lg:text-[2.65rem] font-medium font-display text-[#F6F4ED] leading-[1.15]">
                 {language === 'ar' ? (
                   <>
