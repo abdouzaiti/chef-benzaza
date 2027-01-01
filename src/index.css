@@ -257,6 +257,42 @@
   will-change: transform;
 }
 
+@keyframes waveStepRight {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  26% {
+    transform: translate3d(28%, 0, 0);
+  }
+  36% {
+    transform: translate3d(33%, 0, 0);
+  }
+  62% {
+    transform: translate3d(66%, 0, 0);
+  }
+  72% {
+    transform: translate3d(71%, 0, 0);
+  }
+  100% {
+    transform: translate3d(122%, 0, 0);
+  }
+}
+
+.animate-wave-curtain-exit-rtl {
+  animation: waveStepRight 0.96s cubic-bezier(0.32, 0.04, 0.24, 1) forwards;
+  will-change: transform;
+}
+
+.animate-wave-trail-1-rtl {
+  animation: waveStepRight 1.01s cubic-bezier(0.32, 0.04, 0.24, 1) 45ms forwards;
+  will-change: transform;
+}
+
+.animate-wave-trail-2-rtl {
+  animation: waveStepRight 1.05s cubic-bezier(0.32, 0.04, 0.24, 1) 95ms forwards;
+  will-change: transform;
+}
+
 @keyframes waveSweepOut {
   0% {
     clip-path: inset(0 0% 0 0);
@@ -795,6 +831,121 @@
   will-change: transform, opacity;
 }
 
+@keyframes pagePeelOutRtl {
+  0% {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%);
+  }
+  25% {
+    clip-path: polygon(50% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 50%);
+  }
+  50% {
+    clip-path: polygon(100% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 100%);
+  }
+  75% {
+    clip-path: polygon(100% 50%, 100% 50%, 100% 100%, 50% 100%, 50% 100%);
+  }
+  100% {
+    clip-path: polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%);
+  }
+}
+
+@keyframes pageCurlFlapRtl {
+  0% {
+    opacity: 0;
+    clip-path: polygon(0% 0%, 0% 0%, 0% 0%, 0% 0%);
+  }
+  8% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 1;
+    clip-path: polygon(50% 0%, 0% 50%, 40% 40%, 40% 40%);
+  }
+  50% {
+    opacity: 1;
+    clip-path: polygon(100% 0%, 0% 100%, 66% 66%, 66% 66%);
+  }
+  75% {
+    opacity: 0.95;
+    clip-path: polygon(100% 50%, 50% 100%, 87% 87%, 87% 87%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%);
+  }
+}
+
+@keyframes wavePanelGlideRtl {
+  0% {
+    opacity: 0.25;
+    transform: translate3d(-18px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageTurnSheetRtl {
+  0% {
+    opacity: 0.15;
+    transform: perspective(1200px) rotate3d(1, 1, 0, 14deg) translate(-12px, -12px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) rotate3d(0, 0, 0, 0deg) translate(0, 0);
+  }
+}
+
+html[dir="rtl"] .animate-page-peel-out {
+  animation-name: pagePeelOutRtl;
+}
+
+html[dir="rtl"] .animate-page-curl-flap {
+  background: linear-gradient(
+    135deg,
+    #F6F4ED 0%,
+    #EDE8DA 38%,
+    #D6CEBA 64%,
+    #B99A53 96%,
+    #8E7132 100%
+  );
+  animation-name: pageCurlFlapRtl;
+}
+
+html[dir="rtl"] .animate-pizza-wipe-out {
+  animation-name: pagePeelOutRtl;
+}
+
+html[dir="rtl"] .animate-pizza-green-curl {
+  background: linear-gradient(
+    135deg,
+    #184E40 0%,
+    #103B30 42%,
+    #0A261E 74%,
+    #B99A53 96%,
+    #8E7132 100%
+  );
+  animation-name: pageCurlFlapRtl;
+}
+
+html[dir="rtl"] .animate-wave-panel-glide {
+  animation-name: wavePanelGlideRtl;
+}
+
+html[dir="rtl"] .animate-page-turn-sheet {
+  transform-origin: bottom right;
+  animation-name: pageTurnSheetRtl;
+}
+
+html[dir="rtl"] .animate-reg-step-forward {
+  animation-name: regStepInBack;
+}
+
+html[dir="rtl"] .animate-reg-step-back {
+  animation-name: regStepInForward;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-editorial-reveal,
   .animate-page-peel-out,
@@ -805,6 +956,9 @@
   .animate-wave-curtain-exit,
   .animate-wave-trail-1,
   .animate-wave-trail-2,
+  .animate-wave-curtain-exit-rtl,
+  .animate-wave-trail-1-rtl,
+  .animate-wave-trail-2-rtl,
   .animate-wave-ripple,
   .animate-wave-sweep-out,
   .animate-wave-ambient-float,

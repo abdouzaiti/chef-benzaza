@@ -671,7 +671,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   className="inline-flex items-center gap-2 px-5 py-3 border border-[#103B30] text-[#103B30] hover:bg-[#103B30] hover:text-[#F6F4ED] text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer"
                 >
                   <span>{language === 'ar' ? 'عرض جميع البرامج' : 'Catalogue complet'}</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" />
                 </button>
               </div>
             </div>
@@ -1033,7 +1033,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           <div
                             key={`curl-${prevCourse.id}-${turnKey}`}
                             aria-hidden="true"
-                            className="absolute inset-0 z-30 pointer-events-none drop-shadow-[-10px_12px_14px_rgba(10,38,30,0.5)]"
+                            className="absolute inset-0 z-30 pointer-events-none drop-shadow-[-10px_12px_14px_rgba(10,38,30,0.5)] rtl:drop-shadow-[10px_12px_14px_rgba(10,38,30,0.5)]"
                           >
                             <div className="w-full h-full animate-page-curl-flap" />
                           </div>

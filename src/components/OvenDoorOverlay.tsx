@@ -1,4 +1,5 @@
 import React from 'react';
+import { useApp } from '../context/AppContext';
 
 interface OvenDoorSweepProps {
   /** Solid closed door mode for initial card reveals with no previous portrait */
@@ -14,6 +15,7 @@ interface OvenDoorSweepProps {
 export const OvenDoorSweep: React.FC<OvenDoorSweepProps> = ({
   solidTrail = false,
 }) => {
+  const { language } = useApp();
   return (
     <div
       dir="ltr"
@@ -95,7 +97,7 @@ export const OvenDoorSweep: React.FC<OvenDoorSweepProps> = ({
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center px-6">
                 <span className="w-8 h-px bg-[#B99A53]/75" />
                 <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#B99A53]">
-                  Atelier Culinaire
+                  {language === 'ar' ? 'ورشة الطهي' : 'Atelier Culinaire'}
                 </span>
                 <span className="w-8 h-px bg-[#B99A53]/75" />
               </div>

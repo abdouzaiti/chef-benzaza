@@ -115,103 +115,132 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
 
       {/* Split Curtain Canvas */}
       <div className="relative w-full h-full flex">
-        {/* TRAILING WAVE 2 (Warm Cream #F6F4ED — steps left last to create layered pastry-cream waves) */}
+        {/* TRAILING WAVE 2 (Warm Cream #F6F4ED — steps away last to create layered pastry-cream waves) */}
         {isFlying && (
           <div
             aria-hidden="true"
-            className="absolute inset-y-0 left-0 w-full lg:w-[60%] bg-[#F6F4ED] z-[18] animate-wave-trail-2"
+            className={`absolute inset-y-0 ${
+              isRtl ? 'right-0 animate-wave-trail-2-rtl' : 'left-0 animate-wave-trail-2'
+            } w-full lg:w-[60%] bg-[#F6F4ED] z-[18]`}
           >
-            <svg
-              viewBox="0 0 90 900"
-              preserveAspectRatio="none"
-              className="absolute -top-6 -bottom-6 left-[calc(100%-2px)] h-[calc(100%+3rem)] w-[92px] pointer-events-none animate-wave-ripple"
+            <div
+              className={`absolute -top-6 -bottom-6 h-[calc(100%+3rem)] w-[92px] pointer-events-none ${
+                isRtl ? 'right-[calc(100%-2px)] -scale-x-100' : 'left-[calc(100%-2px)]'
+              }`}
             >
-              <path
-                d="M 0 0 L 42 0 C 76 70, 78 140, 46 210 S 14 345, 48 415 S 80 555, 44 625 S 18 755, 52 900 L 0 900 Z"
-                fill="#F6F4ED"
-              />
-              <path
-                d="M 42 0 C 76 70, 78 140, 46 210 S 14 345, 48 415 S 80 555, 44 625 S 18 755, 52 900"
-                fill="none"
-                stroke="#B99A53"
-                strokeWidth="2"
-                strokeOpacity="0.8"
-                vectorEffect="nonScalingStroke"
-              />
-            </svg>
+              <svg
+                viewBox="0 0 90 900"
+                preserveAspectRatio="none"
+                className="w-full h-full animate-wave-ripple"
+              >
+                <path
+                  d="M 0 0 L 42 0 C 76 70, 78 140, 46 210 S 14 345, 48 415 S 80 555, 44 625 S 18 755, 52 900 L 0 900 Z"
+                  fill="#F6F4ED"
+                />
+                <path
+                  d="M 42 0 C 76 70, 78 140, 46 210 S 14 345, 48 415 S 80 555, 44 625 S 18 755, 52 900"
+                  fill="none"
+                  stroke="#B99A53"
+                  strokeWidth="2"
+                  strokeOpacity="0.8"
+                  vectorEffect="nonScalingStroke"
+                />
+              </svg>
+            </div>
           </div>
         )}
 
-        {/* TRAILING WAVE 1 (Deep Sage #184E40 — steps left middle wave) */}
+        {/* TRAILING WAVE 1 (Deep Sage #184E40 — steps away middle wave) */}
         {isFlying && (
           <div
             aria-hidden="true"
-            className="absolute inset-y-0 left-0 w-full lg:w-[60%] bg-[#184E40] z-[19] animate-wave-trail-1"
+            className={`absolute inset-y-0 ${
+              isRtl ? 'right-0 animate-wave-trail-1-rtl' : 'left-0 animate-wave-trail-1'
+            } w-full lg:w-[60%] bg-[#184E40] z-[19]`}
           >
-            <svg
-              viewBox="0 0 90 900"
-              preserveAspectRatio="none"
-              className="absolute -top-6 -bottom-6 left-[calc(100%-2px)] h-[calc(100%+3rem)] w-[88px] pointer-events-none animate-wave-ripple"
+            <div
+              className={`absolute -top-6 -bottom-6 h-[calc(100%+3rem)] w-[88px] pointer-events-none ${
+                isRtl ? 'right-[calc(100%-2px)] -scale-x-100' : 'left-[calc(100%-2px)]'
+              }`}
             >
-              <path
-                d="M 0 0 L 46 0 C 78 65, 76 135, 44 205 S 16 335, 50 405 S 78 545, 42 615 S 20 750, 54 900 L 0 900 Z"
-                fill="#184E40"
-              />
-              <path
-                d="M 46 0 C 78 65, 76 135, 44 205 S 16 335, 50 405 S 78 545, 42 615 S 20 750, 54 900"
-                fill="none"
-                stroke="#F6F4ED"
-                strokeWidth="1.5"
-                strokeOpacity="0.55"
-                vectorEffect="nonScalingStroke"
-              />
-            </svg>
+              <svg
+                viewBox="0 0 90 900"
+                preserveAspectRatio="none"
+                className="w-full h-full animate-wave-ripple"
+              >
+                <path
+                  d="M 0 0 L 46 0 C 78 65, 76 135, 44 205 S 16 335, 50 405 S 78 545, 42 615 S 20 750, 54 900 L 0 900 Z"
+                  fill="#184E40"
+                />
+                <path
+                  d="M 46 0 C 78 65, 76 135, 44 205 S 16 335, 50 405 S 78 545, 42 615 S 20 750, 54 900"
+                  fill="none"
+                  stroke="#F6F4ED"
+                  strokeWidth="1.5"
+                  strokeOpacity="0.55"
+                  vectorEffect="nonScalingStroke"
+                />
+              </svg>
+            </div>
           </div>
         )}
 
-        {/* LEFT WING (Forest Green #103B30 — 60% Desktop / 100% Mobile, steps left first with wavy leading edge) */}
+        {/* PRIMARY WING (Forest Green #103B30 — Left on LTR, Right on RTL) */}
         <div
-          className={`relative z-20 w-full lg:w-[60%] h-full bg-[#103B30] flex flex-col justify-between px-6 sm:px-10 lg:pl-14 lg:pr-12 py-6 sm:py-8 ${
-            isFlying ? 'animate-wave-curtain-exit' : ''
+          className={`relative z-20 w-full lg:w-[60%] h-full bg-[#103B30] flex flex-col justify-between px-6 sm:px-10 py-6 sm:py-8 ${
+            isRtl ? 'lg:ml-auto lg:pr-14 lg:pl-12' : 'lg:pl-14 lg:pr-12'
+          } ${
+            isFlying
+              ? isRtl
+                ? 'animate-wave-curtain-exit-rtl'
+                : 'animate-wave-curtain-exit'
+              : ''
           }`}
         >
-          {/* Wavy Pastry-Cream Edge Overhanging Right Wing */}
-          <svg
-            viewBox="0 0 90 900"
-            preserveAspectRatio="none"
+          {/* Wavy Pastry-Cream Edge Overhanging Adjacent White Wing */}
+          <div
             aria-hidden="true"
-            className={`absolute -top-6 -bottom-6 left-[calc(100%-2px)] h-[calc(100%+3rem)] w-[84px] pointer-events-none z-20 ${
-              isFlying ? 'animate-wave-ripple' : ''
+            className={`absolute -top-6 -bottom-6 h-[calc(100%+3rem)] w-[84px] pointer-events-none z-20 ${
+              isRtl ? 'right-[calc(100%-2px)] -scale-x-100' : 'left-[calc(100%-2px)]'
             }`}
           >
-            {/* Soft warm crème shadow ribbon ahead of main green wave */}
-            <path
-              d="M 0 0 L 54 0 C 84 65, 86 135, 56 200 S 28 330, 58 400 S 86 545, 54 615 S 28 745, 62 900 L 0 900 Z"
-              fill="#F6F4ED"
-              fillOpacity="0.28"
-            />
-            {/* Main Forest Green Wave seamlessly extending the left section */}
-            <path
-              d="M 0 0 L 42 0 C 72 65, 74 135, 46 200 S 18 330, 48 400 S 76 545, 42 615 S 18 745, 52 900 L 0 900 Z"
-              fill="#103B30"
-            />
-            {/* Gold piping contour along the wave crest */}
-            <path
-              d="M 42 0 C 72 65, 74 135, 46 200 S 18 330, 48 400 S 76 545, 42 615 S 18 745, 52 900"
-              fill="none"
-              stroke="#B99A53"
-              strokeWidth="1.75"
-              strokeOpacity="0.85"
-              vectorEffect="nonScalingStroke"
-            />
-          </svg>
+            <svg
+              viewBox="0 0 90 900"
+              preserveAspectRatio="none"
+              className={`w-full h-full ${isFlying ? 'animate-wave-ripple' : ''}`}
+            >
+              {/* Soft warm crème shadow ribbon ahead of main green wave */}
+              <path
+                d="M 0 0 L 54 0 C 84 65, 86 135, 56 200 S 28 330, 58 400 S 86 545, 54 615 S 28 745, 62 900 L 0 900 Z"
+                fill="#F6F4ED"
+                fillOpacity="0.28"
+              />
+              {/* Main Forest Green Wave seamlessly extending the primary wing */}
+              <path
+                d="M 0 0 L 42 0 C 72 65, 74 135, 46 200 S 18 330, 48 400 S 76 545, 42 615 S 18 745, 52 900 L 0 900 Z"
+                fill="#103B30"
+              />
+              {/* Gold piping contour along the wave crest */}
+              <path
+                d="M 42 0 C 72 65, 74 135, 46 200 S 18 330, 48 400 S 76 545, 42 615 S 18 745, 52 900"
+                fill="none"
+                stroke="#B99A53"
+                strokeWidth="1.75"
+                strokeOpacity="0.85"
+                vectorEffect="nonScalingStroke"
+              />
+            </svg>
+          </div>
 
           {/* Top Bar */}
-          <div className="relative z-10 flex items-center justify-between gap-4">
+          <div
+            dir={isRtl ? 'rtl' : 'ltr'}
+            className="relative z-10 flex items-center justify-between gap-4"
+          >
             <div className="flex items-center gap-3">
               <span className="w-7 h-[1px] bg-[#B99A53]" aria-hidden="true" />
               <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#B99A53]">
-                Mostaganem · Algérie
+                {language === 'ar' ? 'مستغانم · الجزائر' : 'Mostaganem · Algérie'}
               </span>
             </div>
 
@@ -241,10 +270,12 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
             </div>
           </div>
 
-          {/* Main Left Editorial Column */}
+          {/* Main Editorial Column */}
           <div
             dir={isRtl ? 'rtl' : 'ltr'}
-            className="relative z-10 max-w-xl mx-auto lg:mx-0 lg:ml-auto lg:mr-8 w-full flex flex-col items-center lg:items-start text-center lg:text-left rtl:lg:text-right my-auto py-4"
+            className={`relative z-10 max-w-xl mx-auto lg:mx-0 w-full flex flex-col items-center lg:items-start text-center lg:text-left rtl:lg:text-right my-auto py-4 ${
+              isRtl ? 'lg:mr-auto lg:ml-8' : 'lg:ml-auto lg:mr-8'
+            }`}
           >
             <h1 className="sr-only">
               Chef Benzaza — Académie Professionnelle Mostaganem
@@ -314,7 +345,10 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
           </div>
 
           {/* Bottom Bar */}
-          <div className="relative z-10 flex items-center justify-between text-[11px] tracking-[0.16em] uppercase text-[#F6F4ED]/55">
+          <div
+            dir={isRtl ? 'rtl' : 'ltr'}
+            className="relative z-10 flex items-center justify-between text-[11px] tracking-[0.16em] uppercase text-[#F6F4ED]/55"
+          >
             <span>
               {language === 'ar' ? 'مستغانم · التكوين المهني' : 'École Chef Benzaza · Mostaganem'}
             </span>
@@ -324,13 +358,19 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
           </div>
         </div>
 
-        {/* RIGHT WING (Crisp White #FFFFFF — sits seamlessly under the green wave overhang and clears smoothly on enter) */}
+        {/* ADJACENT WHITE WING (Crisp White #FFFFFF — Right on LTR, Left on RTL) */}
         <div
-          className={`hidden lg:flex absolute inset-y-0 right-0 z-10 w-[45%] h-full bg-[#FFFFFF] overflow-hidden flex-col justify-between px-10 py-8 transition-all duration-[380ms] ease-out ${
-            isFlying ? 'opacity-0 -translate-x-10' : 'opacity-100 translate-x-0'
+          className={`hidden lg:flex absolute inset-y-0 ${
+            isRtl ? 'left-0' : 'right-0'
+          } z-10 w-[45%] h-full bg-[#FFFFFF] overflow-hidden flex-col justify-between px-10 py-8 transition-all duration-[380ms] ease-out ${
+            isFlying
+              ? isRtl
+                ? 'opacity-0 translate-x-10'
+                : 'opacity-0 -translate-x-10'
+              : 'opacity-100 translate-x-0'
           }`}
         >
-          <div className="relative z-10 flex items-center justify-end">
+          <div className={`relative z-10 flex items-center ${isRtl ? 'justify-start' : 'justify-end'}`}>
             <div
               className="inline-flex items-center border border-[#103B30]/20 bg-[#FFFFFF]"
               role="group"
@@ -356,7 +396,11 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
             </div>
           </div>
 
-          <div className="relative z-10 flex items-center justify-end text-[11px] tracking-[0.16em] uppercase text-[#103B30]/75 font-medium">
+          <div
+            className={`relative z-10 flex items-center ${
+              isRtl ? 'justify-start' : 'justify-end'
+            } text-[11px] tracking-[0.16em] uppercase text-[#103B30]/75 font-medium`}
+          >
             <span>{language === 'ar' ? 'معتمد من طرف الدولة' : 'Agréé par l’État'}</span>
           </div>
         </div>

@@ -44,33 +44,37 @@ export const PastryWaveSeam: React.FC<PastryWaveSeamProps> = ({
   }
 
   return (
-    <svg
-      viewBox="0 0 70 600"
-      preserveAspectRatio="none"
+    <div
       aria-hidden="true"
-      className={`pointer-events-none select-none animate-wave-ambient-float ${className}`}
+      className={`pointer-events-none select-none ${className}`}
     >
-      {/* Warm cream secondary fold ahead of the green panel */}
-      <path
-        d="M 0 0 L 42 0 C 66 50, 68 100, 44 150 S 20 250, 46 300 S 68 400, 42 450 S 20 535, 48 600 L 0 600 Z"
-        fill="#F6F4ED"
-        fillOpacity="0.34"
-      />
-      {/* Main Forest Green pastry wave extending out from the left edge */}
-      <path
-        d="M 0 0 L 30 0 C 54 50, 56 100, 32 150 S 8 250, 34 300 S 56 400, 30 450 S 10 535, 38 600 L 0 600 Z"
-        fill="#103B30"
-      />
-      {/* Gold piping contour */}
-      <path
-        d="M 30 0 C 54 50, 56 100, 32 150 S 8 250, 34 300 S 56 400, 30 450 S 10 535, 38 600"
-        fill="none"
-        stroke="#B99A53"
-        strokeWidth="1.75"
-        strokeOpacity="0.9"
-        vectorEffect="nonScalingStroke"
-      />
-    </svg>
+      <svg
+        viewBox="0 0 70 600"
+        preserveAspectRatio="none"
+        className="w-full h-full animate-wave-ambient-float"
+      >
+        {/* Warm cream secondary fold ahead of the green panel */}
+        <path
+          d="M 0 0 L 42 0 C 66 50, 68 100, 44 150 S 20 250, 46 300 S 68 400, 42 450 S 20 535, 48 600 L 0 600 Z"
+          fill="#F6F4ED"
+          fillOpacity="0.34"
+        />
+        {/* Main Forest Green pastry wave extending out from the left edge */}
+        <path
+          d="M 0 0 L 30 0 C 54 50, 56 100, 32 150 S 8 250, 34 300 S 56 400, 30 450 S 10 535, 38 600 L 0 600 Z"
+          fill="#103B30"
+        />
+        {/* Gold piping contour */}
+        <path
+          d="M 30 0 C 54 50, 56 100, 32 150 S 8 250, 34 300 S 56 400, 30 450 S 10 535, 38 600"
+          fill="none"
+          stroke="#B99A53"
+          strokeWidth="1.75"
+          strokeOpacity="0.9"
+          vectorEffect="nonScalingStroke"
+        />
+      </svg>
+    </div>
   );
 };
 
@@ -94,7 +98,7 @@ export const PastryWaveSweep: React.FC<PastryWaveSweepProps> = ({ solidTrail = f
     <div
       dir="ltr"
       aria-hidden="true"
-      className="wave-transition-layer pointer-events-none absolute inset-0 overflow-hidden z-30"
+      className="wave-transition-layer pointer-events-none absolute inset-0 overflow-hidden z-30 rtl:-scale-x-100"
     >
       {/* Layer 1: Sheer Warm Cream Silk Under-Curtain (#F6F4ED) */}
       <div

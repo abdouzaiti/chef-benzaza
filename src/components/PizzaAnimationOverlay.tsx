@@ -19,7 +19,7 @@ export const PizzaSpinSweep: React.FC<PizzaSpinSweepProps> = ({
       aria-hidden="true"
       className="wave-transition-layer pointer-events-none absolute inset-0 overflow-hidden z-30"
     >
-      {/* Solid Forest Green page sheet on initial reveals (peels top-right -> bottom-left) */}
+      {/* Solid Forest Green page sheet on initial reveals (peels top-right -> bottom-left; mirrored in RTL) */}
       {solidTrail && (
         <div className="absolute inset-0 z-[1] bg-gradient-to-br from-[#103B30] via-[#0E3329] to-[#0A261E] animate-pizza-wipe-out">
           <div className="absolute inset-0 bg-gradient-to-bl from-[#B99A53]/15 via-transparent to-transparent" />
@@ -27,20 +27,21 @@ export const PizzaSpinSweep: React.FC<PizzaSpinSweepProps> = ({
       )}
 
       {/* Forest Green curled page-turn flap peeling along the diagonal axis */}
-      <div className="absolute inset-0 z-[2] drop-shadow-[-12px_14px_18px_rgba(10,38,30,0.62)]">
+      <div className="absolute inset-0 z-[2] drop-shadow-[-12px_14px_18px_rgba(10,38,30,0.62)] rtl:drop-shadow-[12px_14px_18px_rgba(10,38,30,0.62)]">
         <div className="w-full h-full animate-pizza-green-curl" />
       </div>
 
       {/* Drifting Wood-Fired "Dokhan" Smoke Clouds along the diagonal trail */}
-      <div className="absolute inset-0 z-[3] overflow-hidden">
+      <div className="absolute inset-0 z-[3] overflow-hidden rtl:-scale-x-100">
         <div className="absolute -top-2 right-0 w-44 h-44 sm:w-56 sm:h-56 rounded-full bg-[#F6F4ED]/55 blur-2xl animate-dokhan-cloud-1" />
         <div className="absolute top-[22%] right-[20%] w-48 h-48 sm:w-64 sm:h-60 rounded-full bg-[#EDE8DA]/50 blur-2xl animate-dokhan-cloud-2" />
         <div className="absolute top-[44%] left-[26%] w-48 h-44 sm:w-60 sm:h-56 rounded-full bg-[#184E40]/30 blur-2xl animate-dokhan-cloud-3" />
         <div className="absolute bottom-2 left-0 w-44 h-44 sm:w-56 sm:h-52 rounded-full bg-[#F6F4ED]/45 blur-2xl animate-dokhan-cloud-4" />
       </div>
 
-      {/* Diagonal carrier moving center-to-center from top-right (100%,0%) to bottom-left (0%,100%) */}
-      <div className="absolute inset-0 z-[4] animate-pizza-fly-across">
+      {/* Diagonal carrier moving center-to-center from top-right (100%,0%) to bottom-left (0%,100%) (mirrored in RTL) */}
+      <div className="absolute inset-0 z-[4] rtl:-scale-x-100">
+        <div className="absolute inset-0 animate-pizza-fly-across">
         <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 w-[112px] h-[112px] sm:w-[144px] sm:h-[144px]">
           {/* Trailing dokhan wisps streaming behind the green pizza toward upper-right */}
           <svg
@@ -129,6 +130,7 @@ export const PizzaSpinSweep: React.FC<PizzaSpinSweepProps> = ({
               <line x1="165" y1="35" x2="35" y2="165" />
             </g>
           </svg>
+        </div>
         </div>
       </div>
     </div>

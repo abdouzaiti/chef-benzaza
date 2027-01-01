@@ -421,30 +421,34 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
                                 solidTrail
                               />
                               {/* Desktop vertical white cream wave merging cleanly into the details column */}
-                              <svg
-                                viewBox="0 0 60 600"
-                                preserveAspectRatio="none"
+                              <div
                                 aria-hidden="true"
-                                className="hidden md:block absolute -top-5 -bottom-5 -right-[1px] rtl:right-auto rtl:-left-[1px] rtl:-scale-x-100 h-[calc(100%+2.5rem)] w-[40px] pointer-events-none z-20 animate-wave-ambient-float"
+                                className="hidden md:block absolute -top-5 -bottom-5 -right-[1px] rtl:right-auto rtl:-left-[1px] rtl:-scale-x-100 h-[calc(100%+2.5rem)] w-[40px] pointer-events-none z-20"
                               >
-                                <path
-                                  d="M 24 0 C 2 50, 0 100, 22 150 S 44 250, 20 300 S 0 400, 24 450 S 44 535, 18 600 L 60 600 L 60 0 Z"
-                                  fill="#F6F4ED"
-                                  fillOpacity="0.65"
-                                />
-                                <path
-                                  d="M 34 0 C 12 50, 10 100, 32 150 S 54 250, 30 300 S 10 400, 34 450 S 54 535, 28 600 L 60 600 L 60 0 Z"
-                                  fill="#FFFFFF"
-                                />
-                                <path
-                                  d="M 34 0 C 12 50, 10 100, 32 150 S 54 250, 30 300 S 10 400, 34 450 S 54 535, 28 600"
-                                  fill="none"
-                                  stroke="#B99A53"
-                                  strokeWidth="1.6"
-                                  strokeOpacity="0.85"
-                                  vectorEffect="nonScalingStroke"
-                                />
-                              </svg>
+                                <svg
+                                  viewBox="0 0 60 600"
+                                  preserveAspectRatio="none"
+                                  className="w-full h-full animate-wave-ambient-float"
+                                >
+                                  <path
+                                    d="M 24 0 C 2 50, 0 100, 22 150 S 44 250, 20 300 S 0 400, 24 450 S 44 535, 18 600 L 60 600 L 60 0 Z"
+                                    fill="#F6F4ED"
+                                    fillOpacity="0.65"
+                                  />
+                                  <path
+                                    d="M 34 0 C 12 50, 10 100, 32 150 S 54 250, 30 300 S 10 400, 34 450 S 54 535, 28 600 L 60 600 L 60 0 Z"
+                                    fill="#FFFFFF"
+                                  />
+                                  <path
+                                    d="M 34 0 C 12 50, 10 100, 32 150 S 54 250, 30 300 S 10 400, 34 450 S 54 535, 28 600"
+                                    fill="none"
+                                    stroke="#B99A53"
+                                    strokeWidth="1.6"
+                                    strokeOpacity="0.85"
+                                    vectorEffect="nonScalingStroke"
+                                  />
+                                </svg>
+                              </div>
                               {/* Mobile horizontal white cream wave merging down into card details */}
                               <PastryWaveSeam
                                 side="bottom"
