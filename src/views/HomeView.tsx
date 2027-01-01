@@ -5,6 +5,7 @@ import { PastryWaveSeam, PastryWaveSweep } from '../components/PastryWaveOverlay
 import { CoiffureStrandSweep } from '../components/CoiffureAnimationOverlay';
 import { OvenDoorSweep } from '../components/OvenDoorOverlay';
 import { PizzaSpinSweep } from '../components/PizzaAnimationOverlay';
+import { FormationStickFigure } from '../components/FormationStickFigure';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -861,7 +862,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </div>
 
                 {/* Right Portrait — pastry wave, coiffure scissor cut, or page peel */}
-                <div className="lg:col-span-6 order-1 lg:order-2 pb-4 lg:py-10">
+                <div className="lg:col-span-6 order-1 lg:order-2 relative pt-[86px] sm:pt-[98px] pb-4 lg:pt-[98px] lg:pb-10">
                   <div className="aspect-[4/3.6] relative overflow-hidden bg-[#0A261E] rounded-tl-[64px] sm:rounded-tl-[88px] rounded-br-[64px] sm:rounded-br-[88px] rounded-tr-[20px] rounded-bl-[20px] rtl:rounded-tl-[20px] rtl:rounded-br-[20px] rtl:rounded-tr-[64px] rtl:sm:rounded-tr-[88px] rtl:rounded-bl-[64px] rtl:sm:rounded-bl-[88px] border-[3px] border-[#B99A53] ring-[6px] ring-[#0A261E]/90 shadow-[0_24px_50px_-12px_rgba(10,38,30,0.55)]">
                     {/* Inner couture gold hairline passe-partout & diamond corner accents */}
                     <div
@@ -1041,6 +1042,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       )
                     )}
                   </div>
+
+                  {/* Motion-animated craft stick figure standing at the top of each formation picture */}
+                  <FormationStickFigure
+                    courseId={activeCourse.id}
+                    category={activeCourse.category}
+                  />
                 </div>
               </div>
             </div>
