@@ -99,19 +99,19 @@ export const AdminView: React.FC = () => {
   // If not logged in, show secure login screen
   if (!isAdminLoggedIn) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center px-4 py-16">
-        <div className="w-full max-w-md bg-white text-[#2D241E] p-8 rounded-2xl border border-[#E8DEC8] shadow-xl space-y-6">
-          <div className="text-center space-y-3">
+      <div className="min-h-[75vh] flex items-center justify-center px-5 py-16 bg-[#F6F4ED]">
+        <div className="w-full max-w-md bg-[#FFFFFF] text-[#10241E] border border-[#103B30]/18 overflow-hidden">
+          <div className="bg-[#103B30] px-8 py-7 text-center space-y-3 border-b border-[#B99A53]/35">
             <img
               src="/logo.png"
               alt="Logo Chef Benzaza"
-              className="h-24 w-auto mx-auto object-contain drop-shadow-[0_4px_12px_rgba(140,107,40,0.35)]"
+              className="h-16 w-auto mx-auto object-contain"
             />
-            <h2 className="text-xl font-bold font-display text-[#2D241E]">
+            <h2 className="text-2xl font-medium font-display text-[#F6F4ED]">
               {t('adminLoginTitle')}
             </h2>
-            <p className="text-xs text-[#7A6E63]">
-              Espace sécurisé d'administration — Mostaganem
+            <p className="text-[11px] uppercase tracking-[0.16em] text-[#B99A53]">
+              Espace d&apos;administration — Mostaganem
             </p>
           </div>
 
@@ -120,10 +120,10 @@ export const AdminView: React.FC = () => {
               e.preventDefault();
               adminLogin(email, password);
             }}
-            className="space-y-4"
+            className="p-8 space-y-4"
           >
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4F44] mb-1.5">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#103B30] mb-1.5">
                 {t('adminEmail')}
               </label>
               <input
@@ -131,12 +131,12 @@ export const AdminView: React.FC = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-[#FAF7F2] border border-[#E8DEC8] rounded px-3.5 py-2.5 text-xs text-[#2D241E] focus:outline-none focus:border-[#C9A45C]"
+                className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2.5 text-xs text-[#10241E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4F44] mb-1.5">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#103B30] mb-1.5">
                 {t('adminPassword')}
               </label>
               <input
@@ -144,17 +144,17 @@ export const AdminView: React.FC = () => {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-[#FAF7F2] border border-[#E8DEC8] rounded px-3.5 py-2.5 text-xs text-[#2D241E] focus:outline-none focus:border-[#C9A45C]"
+                className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2.5 text-xs text-[#10241E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
               />
             </div>
 
-            <div className="p-3 bg-[#FAF4E6] rounded border border-[#E8DEC8] text-[11px] text-[#8C6B28] font-medium">
-              💡 {t('adminDemoHelp')} (admin@chefbenzaza.dz / admin123)
+            <div className="p-3 bg-[#F6F4ED] border border-[#103B30]/14 text-[11px] text-[#525E58] font-medium">
+              {t('adminDemoHelp')} (admin@chefbenzaza.dz / admin123)
             </div>
 
             <button
               type="submit"
-              className="w-full py-3 bg-[#C9A45C] hover:bg-[#DFC283] text-white font-bold text-xs uppercase tracking-wider rounded-md transition-colors shadow-xs"
+              className="w-full py-3.5 bg-[#103B30] hover:bg-[#0A261E] text-[#F6F4ED] font-semibold text-xs uppercase tracking-[0.16em] transition-colors cursor-pointer"
             >
               {t('adminLoginButton')}
             </button>
@@ -197,37 +197,37 @@ export const AdminView: React.FC = () => {
   ] as const;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-8">
+    <div className="max-w-[1240px] mx-auto px-5 sm:px-8 py-10 space-y-8">
       
       {/* Top Admin Header Bar */}
-      <div className="bg-gradient-to-br from-white to-[#FAF7F2] text-[#2D241E] p-4 sm:p-6 rounded-2xl border border-[#E8DEC8] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-[#FAF4E6] text-[#8C6B28] border border-[#E8DEC8] flex items-center justify-center font-bold shrink-0">
-            <ShieldCheck className="w-6 h-6 text-[#C9A45C]" />
+      <div className="bg-[#FFFFFF] text-[#10241E] p-6 border border-[#103B30]/14 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-10 h-10 bg-[#103B30] text-[#B99A53] flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg sm:text-xl font-bold font-display text-[#2D241E]">
+            <h1 className="text-xl sm:text-2xl font-medium font-display text-[#103B30]">
               {t('adminTitle')}
             </h1>
-            <p className="text-xs text-[#7A6E63]">
+            <p className="text-xs text-[#525E58]">
               Mostaganem, Algérie — Connecté : admin@chefbenzaza.dz (Super Administrateur)
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
           <button
             onClick={resetToDemoData}
-            className="px-3.5 py-2 bg-white hover:bg-[#FAF4E6] text-[#6B5E52] border border-[#E8DEC8] text-xs font-semibold rounded flex items-center gap-1.5 transition-colors shadow-xs"
+            className="px-4 py-2 bg-[#F6F4ED] hover:bg-[#ECE8DB] text-[#103B30] border border-[#103B30]/20 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Réinitialiser toutes les données"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-[#C9A45C]" />
+            <RefreshCw className="w-3.5 h-3.5 text-[#8E7132]" />
             <span>{t('resetDemoData')}</span>
           </button>
 
           <button
             onClick={adminLogout}
-            className="px-3.5 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold rounded flex items-center gap-1.5 transition-colors"
+            className="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>{t('adminLogout')}</span>
@@ -236,7 +236,7 @@ export const AdminView: React.FC = () => {
       </div>
 
       {/* Tabs Navigation Bar */}
-      <div className="flex items-center gap-1.5 overflow-x-auto p-1.5 bg-white border border-[#E8DEC8] rounded-xl shadow-xs scrollbar-none">
+      <div className="flex items-center gap-1.5 overflow-x-auto p-1.5 bg-[#FFFFFF] border border-[#103B30]/14 scrollbar-none">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -244,10 +244,10 @@ export const AdminView: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+              className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isActive
-                  ? 'bg-[#C9A45C] text-white shadow-xs'
-                  : 'text-[#6B5E52] hover:text-[#8C6B28] hover:bg-[#FAF7F2]'
+                  ? 'bg-[#103B30] text-[#F6F4ED]'
+                  : 'text-[#525E58] hover:text-[#103B30] hover:bg-[#F6F4ED]'
               }`}
             >
               <Icon className="w-4 h-4" />

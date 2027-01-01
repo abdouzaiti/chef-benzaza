@@ -1,16 +1,5 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
-import {
-  GraduationCap,
-  Award,
-  Users,
-  Compass,
-  Building,
-  CheckCircle,
-  MapPin,
-  Flame,
-  Scissors,
-} from 'lucide-react';
 
 interface AboutViewProps {
   onNavigate: (view: string) => void;
@@ -18,175 +7,191 @@ interface AboutViewProps {
 }
 
 export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenRegistration }) => {
-  const { t, language, settings, courses } = useApp();
+  const { t, language, courses } = useApp();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-10 sm:space-y-16">
-      
-      {/* Header */}
-      <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="text-xs font-bold uppercase tracking-widest text-[#063B2E]">
-          Histoire & Savoir-Faire
-        </div>
-        <h1 className="text-2xl sm:text-4xl font-bold text-[#062B22] font-display text-balance">
-          L'Académie Professionnelle Chef Benzaza
-        </h1>
-        <p className="text-sm text-[#5C6660] leading-relaxed">
-          {t('slogan')} — Un engagement sans compromis pour l'excellence et la transmission des métiers manuels et techniques à Mostaganem.
-        </p>
-      </div>
+    <div className="bg-[#F6F4ED] text-[#10241E] py-12 sm:py-16">
+      <div className="max-w-[1240px] mx-auto px-5 sm:px-8 space-y-16 sm:space-y-24">
+        {/* Header */}
+        <header className="pb-8 border-b border-[#103B30]/14 space-y-3 max-w-3xl">
+          <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#8E7132]">
+            Histoire &amp; Savoir-Faire
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-medium text-[#103B30] font-display leading-[1.08]">
+            L&apos;Académie Professionnelle Chef Benzaza
+          </h1>
+          <p className="text-sm sm:text-base text-[#525E58] leading-relaxed">
+            {t('slogan')} — Un engagement institutionnel pour la transmission rigoureuse des arts culinaires, de la pâtisserie et des métiers d&apos;artisanat à Mostaganem.
+          </p>
+        </header>
 
-      {/* Founder Story Split */}
-      <div className="bg-white rounded-2xl border border-[#E8DEC8] overflow-hidden grid grid-cols-1 lg:grid-cols-2 items-center shadow-xs">
-        <div className="p-6 sm:p-10 lg:p-12 space-y-5 sm:space-y-6">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#063B2E]">
-            <Award className="w-4 h-4 text-[#D6AD4F]" />
-            <span>Fondation & Vision</span>
+        {/* Founder Narrative Overlapping Split */}
+        <section className="relative overflow-hidden">
+          <div className="hidden lg:block absolute top-0 bottom-0 left-0 rtl:left-auto rtl:right-0 w-[68%] bg-[#103B30]" />
+
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-6 bg-[#103B30] text-[#F6F4ED] p-8 sm:p-12 lg:p-14 lg:pr-16 rtl:lg:pr-14 rtl:lg:pl-16 space-y-6">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B99A53] block">
+                Fondation &amp; Vision
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-medium text-[#F6F4ED] font-display leading-tight">
+                {t('aboutHistoryTitle')}
+              </h2>
+              <p className="text-sm text-[#F6F4ED]/82 leading-relaxed">
+                {t('aboutHistoryDesc')}
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-[#F6F4ED]/15">
+                <div className="space-y-1.5">
+                  <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#B99A53] block">
+                    {t('aboutMissionTitle')}
+                  </span>
+                  <p className="text-xs text-[#F6F4ED]/78 leading-relaxed">
+                    {t('aboutMissionDesc')}
+                  </p>
+                </div>
+                <div className="space-y-1.5">
+                  <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#B99A53] block">
+                    {t('aboutVisionTitle')}
+                  </span>
+                  <p className="text-xs text-[#F6F4ED]/78 leading-relaxed">
+                    {t('aboutVisionDesc')}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 lg:py-10">
+              <div className="aspect-[4/3] bg-[#ECE8DB] overflow-hidden border border-[#103B30]/15 shadow-sm">
+                <img
+                  src="/src/assets/images/hero_chef_kitchen_1794418831073.jpg"
+                  alt="Chef Benzaza dans les cuisines de l'école"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Facilities & Classrooms */}
+        <section className="space-y-8">
+          <div className="max-w-2xl space-y-2">
+            <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#8E7132]">
+              Équipements Pédagogiques
+            </div>
+            <h2 className="text-3xl font-medium text-[#103B30] font-display">
+              {t('aboutFacilitiesTitle')}
+            </h2>
+            <p className="text-sm text-[#525E58]">{t('aboutFacilitiesDesc')}</p>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#062B22] font-display">
-            {t('aboutHistoryTitle')}
-          </h2>
-
-          <p className="text-xs sm:text-sm text-[#5C6660] leading-relaxed">
-            {t('aboutHistoryDesc')}
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#F1ECE1]">
-            <div className="space-y-1">
-              <span className="text-xs font-bold text-[#062B22] block">
-                {t('aboutMissionTitle')}
-              </span>
-              <p className="text-[11px] text-[#5C6660] leading-relaxed">
-                {t('aboutMissionDesc')}
+          <div className="grid grid-cols-1 md:grid-cols-3 border border-[#103B30]/14 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-[#103B30]/14 bg-[#FFFFFF]">
+            <div className="p-8 space-y-3">
+              <span className="text-2xl font-display italic text-[#B99A53] block">01</span>
+              <h3 className="text-xl font-medium text-[#103B30] font-display">
+                Laboratoire de Pâtisserie &amp; Boulangerie
+              </h3>
+              <p className="text-xs text-[#525E58] leading-relaxed">
+                Plans de travail en marbre et inox, laminoirs professionnels, cellules de refroidissement rapide, fours rotatifs et tempéreuses à chocolat.
               </p>
             </div>
-            <div className="space-y-1">
-              <span className="text-xs font-bold text-[#062B22] block">
-                {t('aboutVisionTitle')}
-              </span>
-              <p className="text-[11px] text-[#5C6660] leading-relaxed">
-                {t('aboutVisionDesc')}
+
+            <div className="p-8 space-y-3">
+              <span className="text-2xl font-display italic text-[#B99A53] block">02</span>
+              <h3 className="text-xl font-medium text-[#103B30] font-display">
+                Salon d&apos;Application Coiffure &amp; Barbier
+              </h3>
+              <p className="text-xs text-[#525E58] leading-relaxed">
+                Postes de coiffage individuels avec grands miroirs biseautés, fauteuils barbier en cuir, stérilisateurs UV et bacs massants.
+              </p>
+            </div>
+
+            <div className="p-8 space-y-3">
+              <span className="text-2xl font-display italic text-[#B99A53] block">03</span>
+              <h3 className="text-xl font-medium text-[#103B30] font-display">
+                Laboratoire Informatique &amp; Four à Bois
+              </h3>
+              <p className="text-xs text-[#525E58] leading-relaxed">
+                Postes informatiques modernes connectés, et espace pizzeria équipé d’un authentique four à sole napolitain.
               </p>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div className="h-80 lg:h-full relative overflow-hidden bg-[#021510]">
-          <img
-            src="/src/assets/images/hero_chef_kitchen_1794418831073.jpg"
-            alt="Chef Benzaza dans les cuisines de l'école"
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover object-center"
-          />
-        </div>
-      </div>
-
-      {/* Facilities & Classrooms */}
-      <div className="space-y-8">
-        <div className="text-center max-w-xl mx-auto space-y-2">
-          <h2 className="text-2xl font-bold text-[#062B22] font-display">
-            {t('aboutFacilitiesTitle')}
-          </h2>
-          <p className="text-xs text-[#5C6660]">
-            {t('aboutFacilitiesDesc')}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-xl border border-[#E8DEC8] hover:border-[#063B2E]/35 p-6 space-y-3 shadow-xs transition-colors">
-            <div className="w-10 h-10 rounded-lg bg-[#063B2E] text-[#E5BD5B] flex items-center justify-center font-bold border border-[#D6AD4F]/40">
-              <Flame className="w-5 h-5" />
+        {/* Master Chefs & Instructors */}
+        <section className="space-y-10">
+          <div className="max-w-2xl space-y-2">
+            <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#8E7132]">
+              Corps Pédagogique
             </div>
-            <h3 className="text-base font-bold text-[#062B22] font-display">
-              Laboratoire de Pâtisserie & Boulangerie
+            <h2 className="text-3xl font-medium text-[#103B30] font-display">
+              {t('aboutInstructorsTitle')}
+            </h2>
+            <p className="text-sm text-[#525E58]">{t('aboutInstructorsSubtitle')}</p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {courses.map((c) => (
+              <article
+                key={c.id}
+                className="bg-[#FFFFFF] border border-[#103B30]/14 flex flex-col"
+              >
+                <div className="aspect-[4/4.2] bg-[#ECE8DB] overflow-hidden border-b border-[#103B30]/10">
+                  <img
+                    src={c.image}
+                    alt={c.instructor.name}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+                <div className="p-6 space-y-2">
+                  <h4 className="text-xl font-medium text-[#103B30] font-display">
+                    {c.instructor.name}
+                  </h4>
+                  <p className="text-[11px] uppercase tracking-[0.12em] font-semibold text-[#8E7132]">
+                    {c.instructor.role[language] || c.instructor.role.fr}
+                  </p>
+                  <p className="text-xs text-[#525E58] leading-relaxed pt-1">
+                    {c.instructor.experience[language] || c.instructor.experience.fr}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* CTA Band */}
+        <section className="bg-[#103B30] text-[#F6F4ED] p-8 sm:p-14 border border-[#B99A53]/30 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+          <div className="space-y-2 max-w-xl">
+            <h3 className="text-2xl sm:text-3xl font-medium font-display text-[#F6F4ED]">
+              Prêt à transformer votre passion en carrière d&apos;avenir ?
             </h3>
-            <p className="text-xs text-[#5C6660] leading-relaxed">
-              Plan de travail en marbre et inox, laminoirs professionnels, cellules de refroidissement rapide, fours rotatifs et tempéreuses à chocolat.
+            <p className="text-xs sm:text-sm text-[#F6F4ED]/80 leading-relaxed">
+              Les inscriptions pour les prochaines promotions sont ouvertes. Places limitées par atelier pour garantir un encadrement individuel.
             </p>
           </div>
-
-          <div className="bg-white rounded-xl border border-[#E8DEC8] hover:border-[#063B2E]/35 p-6 space-y-3 shadow-xs transition-colors">
-            <div className="w-10 h-10 rounded-lg bg-[#063B2E] text-[#E5BD5B] flex items-center justify-center font-bold border border-[#D6AD4F]/40">
-              <Scissors className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-bold text-[#062B22] font-display">
-              Salon d'Application Coiffure & Barbier
-            </h3>
-            <p className="text-xs text-[#5C6660] leading-relaxed">
-              Postes de coiffage individuels avec grands miroirs biseautés, fauteuils barbier en cuir, stérilisateurs UV et bacs massants.
-            </p>
-          </div>
-
-          <div className="bg-white rounded-xl border border-[#E8DEC8] hover:border-[#063B2E]/35 p-6 space-y-3 shadow-xs transition-colors">
-            <div className="w-10 h-10 rounded-lg bg-[#063B2E] text-[#E5BD5B] flex items-center justify-center font-bold border border-[#D6AD4F]/40">
-              <Building className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-bold text-[#062B22] font-display">
-              Laboratoire Informatique & Four à Bois
-            </h3>
-            <p className="text-xs text-[#5C6660] leading-relaxed">
-              Postes de travail PC modernes connectés en fibre optique, et espace pizzeria équipé d’un authentique four à sole napolitain.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Instructors & Master Chefs */}
-      <div className="space-y-8">
-        <div className="text-center max-w-xl mx-auto space-y-2">
-          <div className="text-xs font-bold uppercase tracking-widest text-[#063B2E]">
-            L'Excellence de la Transmission
-          </div>
-          <h2 className="text-2xl font-bold text-[#062B22] font-display">
-            {t('aboutInstructorsTitle')}
-          </h2>
-          <p className="text-xs text-[#5C6660]">
-            {t('aboutInstructorsSubtitle')}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-          {courses.slice(0, 4).map((c) => (
-            <div
-              key={c.id}
-              className="bg-white p-5 sm:p-6 rounded-xl border border-[#E8DEC8] hover:border-[#063B2E]/35 space-y-3 text-center shadow-xs transition-colors"
+          <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto shrink-0">
+            <button
+              type="button"
+              onClick={onOpenRegistration}
+              className="px-7 py-3.5 bg-[#B99A53] hover:bg-[#C9AA63] text-[#0A261E] font-semibold text-xs uppercase tracking-[0.16em] transition-colors cursor-pointer"
             >
-              <div className="w-16 h-16 mx-auto rounded-full bg-[#063B2E] text-[#E5BD5B] flex items-center justify-center font-bold text-lg font-display border-2 border-[#D6AD4F] shadow-xs">
-                {c.instructor.name.split(' ').map((n) => n[0]).join('')}
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-[#062B22]">{c.instructor.name}</h4>
-                <p className="text-[11px] text-[#063B2E] font-bold mt-0.5">
-                  {c.instructor.role[language] || c.instructor.role.fr}
-                </p>
-              </div>
-              <p className="text-xs text-[#5C6660] leading-relaxed">
-                {c.instructor.experience[language] || c.instructor.experience.fr}
-              </p>
-            </div>
-          ))}
-        </div>
+              {t('registerNow')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onNavigate('contact');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="px-7 py-3.5 border border-[#F6F4ED]/35 hover:border-[#B99A53] text-[#F6F4ED] hover:text-[#B99A53] font-semibold text-xs uppercase tracking-[0.16em] transition-colors cursor-pointer"
+            >
+              {t('navContact')}
+            </button>
+          </div>
+        </section>
       </div>
-
-      {/* CTA Box */}
-      <div className="bg-gradient-to-br from-[#063B2E] via-[#062B22] to-[#021510] text-[#FAF6ED] p-6 sm:p-12 rounded-2xl border border-[#D6AD4F]/40 text-center space-y-5 shadow-lg">
-        <h3 className="text-xl sm:text-2xl font-bold font-display text-[#FAF6ED]">
-          Prêt à transformer votre passion en carrière d'avenir ?
-        </h3>
-        <p className="text-xs sm:text-sm text-[#EAE2CF]/90 max-w-xl mx-auto leading-relaxed">
-          Les inscriptions pour les prochaines promotions sont ouvertes. Nombre de places limité par atelier pour garantir un encadrement personnalisé.
-        </p>
-        <div className="pt-2 flex justify-center gap-4">
-          <button
-            onClick={onOpenRegistration}
-            className="w-full sm:w-auto px-7 py-3 bg-gradient-to-r from-[#D6AD4F] via-[#E5BD5B] to-[#C89B3C] hover:from-[#E5BD5B] hover:to-[#D6AD4F] text-[#05261D] font-bold text-xs uppercase tracking-wider rounded transition-all shadow-lg shadow-black/25"
-          >
-            {t('registerNow')}
-          </button>
-        </div>
-      </div>
-
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { X, CheckCircle, Printer, GraduationCap } from 'lucide-react';
 import { Registration } from '../types';
@@ -27,6 +27,12 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   const [submittedReg, setSubmittedReg] = useState<Registration | null>(null);
   const [errors, setErrors] = useState<{ fullName?: string; phone?: string }>({});
 
+  useEffect(() => {
+    if (preselectedCourseId) {
+      setCourseId(preselectedCourseId);
+    }
+  }, [preselectedCourseId]);
+
   if (!isOpen) return null;
 
   const selectedCourse = courses.find((c) => c.id === courseId) || courses[0];
@@ -35,9 +41,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     e.preventDefault();
     const newErrors: { fullName?: string; phone?: string } = {};
 
-    if (!fullName.trim()) {
-      newErrors.fullName = t('requiredField');
-    }
+    if (!fullName.trim()) newErrors.fullName = t('requiredField');
     if (!phone.trim()) {
       newErrors.phone = t('requiredField');
     } else if (phone.trim().length < 8) {
@@ -79,96 +83,104 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#021510]/60 backdrop-blur-xs flex items-start sm:items-center justify-center p-2 sm:p-4">
-      <div className="relative bg-white text-[#062B22] w-full max-w-xl rounded-2xl border border-[#D6AD4F]/50 shadow-2xl overflow-hidden my-4 sm:my-8">
-        
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#0A261E]/75 flex items-start sm:items-center justify-center p-3 sm:p-6">
+      <div className="relative bg-[#FFFFFF] text-[#10241E] w-full max-w-xl border border-[#B99A53]/45 overflow-hidden my-4">
         {/* Header */}
-        <div className="p-4 sm:p-6 bg-[#063B2E] border-b border-[#D6AD4F]/40 flex items-center justify-between gap-3">
+        <div className="px-6 py-5 bg-[#103B30] border-b border-[#B99A53]/35 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#D6AD4F] to-[#C89B3C] text-[#05261D] flex items-center justify-center font-bold shadow-xs shrink-0">
-              <GraduationCap className="w-5 h-5" />
-            </div>
+            <GraduationCap className="w-5 h-5 text-[#B99A53] shrink-0" />
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-bold text-[#FAF6ED] uppercase tracking-wider font-display truncate">
+              <h3 className="text-lg font-medium text-[#F6F4ED] font-display truncate">
                 {t('regModalTitle')}
               </h3>
-              <p className="text-[11px] sm:text-xs text-[#E5BD5B] font-semibold truncate">ECOLE CHEF BENZAZA — Mostaganem</p>
+              <p className="text-[11px] uppercase tracking-[0.14em] text-[#B99A53] truncate">
+                ECOLE CHEF BENZAZA — Mostaganem
+              </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={handleReset}
-            className="p-1.5 text-[#EAE2CF]/80 hover:text-[#E5BD5B] rounded-lg hover:bg-[#042119] transition-colors shrink-0"
+            className="p-1.5 text-[#F6F4ED]/80 hover:text-[#B99A53] transition-colors shrink-0 cursor-pointer"
+            aria-label={t('close')}
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-4 sm:p-6">
+        <div className="p-6">
           {submittedReg ? (
-            /* Success confirmation ticket */
-            <div className="space-y-5 sm:space-y-6 text-center py-2">
-              <div className="w-14 h-14 mx-auto rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
-                <CheckCircle className="w-8 h-8" />
+            <div className="space-y-6 text-center py-2">
+              <div className="w-12 h-12 mx-auto bg-[#103B30] text-[#B99A53] flex items-center justify-center">
+                <CheckCircle className="w-6 h-6" />
               </div>
 
               <div>
-                <h4 className="text-base sm:text-lg font-bold text-[#2D241E] font-display">
+                <h4 className="text-2xl font-medium text-[#103B30] font-display">
                   {t('regSuccessTitle')}
                 </h4>
-                <p className="text-xs text-[#5C4F44] mt-1 max-w-md mx-auto">
+                <p className="text-xs text-[#525E58] mt-1 max-w-md mx-auto">
                   {t('regSuccessDesc')}
                 </p>
               </div>
 
-              {/* Printable Registration Slip */}
               <div
                 id="registration-ticket"
-                className="bg-[#FAF7F2] border border-[#E8DEC8] p-4 sm:p-5 rounded-xl text-left rtl:text-right space-y-3 font-sans"
+                className="bg-[#F6F4ED] border border-[#103B30]/14 p-5 text-left rtl:text-right space-y-3"
               >
-                <div className="flex flex-wrap justify-between items-center gap-2 border-b border-[#E8DEC8] pb-3">
+                <div className="flex flex-wrap justify-between items-center gap-2 border-b border-[#103B30]/12 pb-3">
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-[#7A6E63] block font-semibold">
+                    <span className="text-[10px] uppercase tracking-[0.14em] text-[#525E58] block">
                       Code Dossier
                     </span>
-                    <span className="text-sm sm:text-base font-bold font-mono text-[#8C6B28]">
+                    <span className="text-base font-bold font-mono text-[#103B30]">
                       {submittedReg.registrationCode}
                     </span>
                   </div>
                   <div className="text-left sm:text-right rtl:sm:text-left">
-                    <span className="text-[10px] uppercase tracking-wider text-[#7A6E63] block font-semibold">
+                    <span className="text-[10px] uppercase tracking-[0.14em] text-[#525E58] block">
                       Statut
                     </span>
-                    <span className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded uppercase">
+                    <span className="text-xs font-semibold text-[#8E7132] uppercase">
                       {t('status_pending')}
                     </span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
                   <div>
-                    <span className="text-[#7A6E63] block">Candidat :</span>
-                    <strong className="text-[#2D241E] block mt-0.5 font-semibold break-words">{submittedReg.fullName}</strong>
+                    <span className="text-[#525E58] block">Candidat :</span>
+                    <strong className="text-[#103B30] block mt-0.5 font-semibold">
+                      {submittedReg.fullName}
+                    </strong>
                   </div>
                   <div>
-                    <span className="text-[#7A6E63] block">Téléphone :</span>
-                    <strong className="text-[#2D241E] block font-mono mt-0.5">{submittedReg.phone}</strong>
+                    <span className="text-[#525E58] block">Téléphone :</span>
+                    <strong className="text-[#103B30] block font-mono mt-0.5">
+                      {submittedReg.phone}
+                    </strong>
                   </div>
                   <div className="sm:col-span-2">
-                    <span className="text-[#7A6E63] block">Formation choisie :</span>
-                    <strong className="text-[#8C6B28] block mt-0.5 break-words">{submittedReg.courseTitle}</strong>
+                    <span className="text-[#525E58] block">Formation choisie :</span>
+                    <strong className="text-[#8E7132] block mt-0.5">
+                      {submittedReg.courseTitle}
+                    </strong>
                   </div>
                   <div>
-                    <span className="text-[#7A6E63] block">Session préférée :</span>
-                    <span className="text-[#2D241E] block mt-0.5">{submittedReg.preferredSchedule}</span>
+                    <span className="text-[#525E58] block">Session préférée :</span>
+                    <span className="text-[#10241E] block mt-0.5">
+                      {submittedReg.preferredSchedule}
+                    </span>
                   </div>
                   <div>
-                    <span className="text-[#7A6E63] block">Lieu de formation :</span>
-                    <span className="text-[#2D241E] block mt-0.5">Mostaganem (Siège Benzaza)</span>
+                    <span className="text-[#525E58] block">Lieu de formation :</span>
+                    <span className="text-[#10241E] block mt-0.5">
+                      Mostaganem (Siège Benzaza)
+                    </span>
                   </div>
                 </div>
 
-                <div className="text-[11px] text-[#7A6E63] pt-3 border-t border-[#E8DEC8] italic">
+                <div className="text-[11px] text-[#525E58] pt-3 border-t border-[#103B30]/12 italic">
                   {t('regSuccessNotice')}
                 </div>
               </div>
@@ -177,36 +189,32 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="flex-1 py-2.5 px-4 bg-white hover:bg-[#FAF7F2] text-[#062B22] border border-[#E8DEC8] text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors"
+                  className="flex-1 py-3 px-4 bg-[#F6F4ED] border border-[#103B30]/20 text-xs font-semibold uppercase tracking-[0.12em] text-[#103B30] flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Printer className="w-4 h-4 text-[#063B2E]" />
+                  <Printer className="w-4 h-4" />
                   <span>{t('downloadReceipt')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="flex-1 py-2.5 px-4 bg-[#063B2E] hover:bg-[#042119] text-[#FAF6ED] border border-[#D6AD4F]/50 text-xs font-bold uppercase tracking-wider rounded-lg transition-colors shadow-sm"
+                  className="flex-1 py-3 px-4 bg-[#103B30] hover:bg-[#0A261E] text-[#F6F4ED] text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer"
                 >
                   {t('close')}
                 </button>
               </div>
             </div>
           ) : (
-            /* Registration Form */
             <form onSubmit={handleSubmit} className="space-y-4">
-              <p className="text-xs text-[#5C4F44]">
-                {t('regSubtitle')}
-              </p>
+              <p className="text-xs text-[#525E58]">{t('regSubtitle')}</p>
 
-              {/* Course selection */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4F44] mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#103B30] mb-1.5">
                   {t('selectCourse')} *
                 </label>
                 <select
                   value={courseId}
                   onChange={(e) => setCourseId(e.target.value)}
-                  className="w-full bg-[#FAF7F2] border border-[#E8DEC8] rounded-lg px-3.5 py-2.5 text-xs text-[#2D241E] focus:bg-white focus:outline-none focus:border-[#C9A45C]"
+                  className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2.5 text-xs text-[#10241E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
                 >
                   {courses.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -216,10 +224,9 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 </select>
               </div>
 
-              {/* Full Name & Phone */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4F44] mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#103B30] mb-1.5">
                     {t('fullName')} *
                   </label>
                   <input
@@ -228,15 +235,15 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Ex: Karim Benali"
-                    className="w-full bg-[#FAF7F2] border border-[#E8DEC8] rounded-lg px-3.5 py-2 text-xs text-[#2D241E] placeholder:text-[#A89F91] focus:bg-white focus:outline-none focus:border-[#C9A45C]"
+                    className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2 text-xs text-[#10241E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
                   />
                   {errors.fullName && (
-                    <p className="text-[11px] text-red-500 mt-1">{errors.fullName}</p>
+                    <p className="text-[11px] text-red-700 mt-1">{errors.fullName}</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4F44] mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#103B30] mb-1.5">
                     {t('phone')} *
                   </label>
                   <input
@@ -245,18 +252,17 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder={t('phonePlaceholder')}
-                    className="w-full bg-[#FAF7F2] border border-[#E8DEC8] rounded-lg px-3.5 py-2 text-xs text-[#2D241E] font-mono placeholder:text-[#A89F91] focus:bg-white focus:outline-none focus:border-[#C9A45C]"
+                    className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2 text-xs text-[#10241E] font-mono focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
                   />
                   {errors.phone && (
-                    <p className="text-[11px] text-red-500 mt-1">{errors.phone}</p>
+                    <p className="text-[11px] text-red-700 mt-1">{errors.phone}</p>
                   )}
                 </div>
               </div>
 
-              {/* Email & Date of Birth */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4F44] mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#103B30] mb-1.5">
                     {t('email')}
                   </label>
                   <input
@@ -264,26 +270,25 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="email@domaine.com"
-                    className="w-full bg-[#FAF7F2] border border-[#E8DEC8] rounded-lg px-3.5 py-2 text-xs text-[#2D241E] placeholder:text-[#A89F91] focus:bg-white focus:outline-none focus:border-[#C9A45C]"
+                    className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2 text-xs text-[#10241E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4F44] mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#103B30] mb-1.5">
                     {t('dob')}
                   </label>
                   <input
                     type="date"
                     value={dateOfBirth}
                     onChange={(e) => setDateOfBirth(e.target.value)}
-                    className="w-full bg-[#FAF7F2] border border-[#E8DEC8] rounded-lg px-3.5 py-2 text-xs text-[#2D241E] focus:bg-white focus:outline-none focus:border-[#C9A45C]"
+                    className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2 text-xs text-[#10241E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
                   />
                 </div>
               </div>
 
-              {/* Schedule selection */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4F44] mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#103B30] mb-1.5">
                   {t('selectSchedule')}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -295,10 +300,10 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                   ].map((item) => (
                     <label
                       key={item}
-                      className={`flex items-center gap-2 p-2.5 rounded-lg border cursor-pointer text-xs transition-colors ${
+                      className={`flex items-center gap-2 p-2.5 border cursor-pointer text-xs transition-colors ${
                         schedule === item
-                          ? 'border-[#063B2E] bg-[#063B2E] text-[#E5BD5B] font-semibold'
-                          : 'border-[#E8DEC8] bg-[#FAF7F2] text-[#062B22] hover:bg-white hover:border-[#063B2E]/50'
+                          ? 'border-[#103B30] bg-[#103B30] text-[#F6F4ED] font-semibold'
+                          : 'border-[#103B30]/20 bg-[#F6F4ED] text-[#103B30] hover:bg-[#FFFFFF]'
                       }`}
                     >
                       <input
@@ -307,7 +312,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                         value={item}
                         checked={schedule === item}
                         onChange={(e) => setSchedule(e.target.value)}
-                        className="accent-[#D6AD4F]"
+                        className="accent-[#B99A53]"
                       />
                       <span>{item}</span>
                     </label>
@@ -315,9 +320,8 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 </div>
               </div>
 
-              {/* Additional message */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#062B22] mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#103B30] mb-1.5">
                   {t('message')}
                 </label>
                 <textarea
@@ -325,18 +329,16 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Questions sur le matériel, projet professionnel, facilités de paiement..."
-                  className="w-full bg-[#FAF7F2] border border-[#E8DEC8] rounded-lg p-3 text-xs text-[#062B22] placeholder:text-[#A89F91] focus:bg-white focus:outline-none focus:border-[#063B2E] resize-none"
+                  className="w-full bg-[#F6F4ED] border border-[#103B30]/20 p-3 text-xs text-[#10241E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30] resize-none"
                 />
               </div>
 
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  className="w-full py-3 bg-[#063B2E] hover:bg-[#042119] text-[#FAF6ED] border border-[#D6AD4F]/50 font-bold text-xs uppercase tracking-wider rounded-lg transition-all shadow-md shadow-[#063B2E]/20"
-                >
-                  {t('submitRegistration')}
-                </button>
-              </div>
+              <button
+                type="submit"
+                className="w-full py-3.5 bg-[#103B30] hover:bg-[#0A261E] text-[#F6F4ED] font-semibold text-xs uppercase tracking-[0.16em] transition-colors cursor-pointer"
+              >
+                {t('submitRegistration')}
+              </button>
             </form>
           )}
         </div>

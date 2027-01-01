@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { GalleryItem } from '../types';
-import { Sparkles, X, ZoomIn, User } from 'lucide-react';
+import { X, ZoomIn } from 'lucide-react';
 
 export const GalleryView: React.FC = () => {
   const { gallery, t, language } = useApp();
@@ -23,121 +23,121 @@ export const GalleryView: React.FC = () => {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-8 sm:space-y-12">
-      
-      {/* Header */}
-      <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="text-xs font-bold uppercase tracking-widest text-[#063B2E]">
-          Portfolio & Travaux Pratiques
-        </div>
-        <h1 className="text-2xl sm:text-4xl font-bold text-[#062B22] font-display text-balance">
-          {t('galleryTitle')}
-        </h1>
-        <p className="text-sm text-[#5C6660] leading-relaxed">
-          {t('gallerySubtitle')}. Des réalisations 100% exécutées par nos apprenants en conditions réelles d'atelier.
-        </p>
-      </div>
+    <div className="bg-[#F6F4ED] text-[#10241E] py-12 sm:py-16">
+      <div className="max-w-[1240px] mx-auto px-5 sm:px-8 space-y-10">
+        {/* Header */}
+        <header className="pb-8 border-b border-[#103B30]/14 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#8E7132]">
+              Portfolio &amp; Travaux Pratiques
+            </div>
+            <h1 className="text-3xl sm:text-5xl font-medium text-[#103B30] font-display leading-[1.08]">
+              {t('galleryTitle')}
+            </h1>
+            <p className="text-sm text-[#525E58] leading-relaxed">
+              {t('gallerySubtitle')}. Réalisations exécutées par nos apprenants en conditions réelles d&apos;atelier à Mostaganem.
+            </p>
+          </div>
+        </header>
 
-      {/* Filter Tabs */}
-      <div className="flex justify-center">
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none p-1.5 bg-white border border-[#E8DEC8] rounded-lg shadow-xs max-w-full">
+        {/* Filter Tabs */}
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1">
           {categories.map((cat) => (
             <button
               key={cat.id}
+              type="button"
               onClick={() => setActiveCategory(cat.id)}
-              className={`px-4 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeCategory === cat.id
-                  ? 'bg-[#063B2E] text-[#E5BD5B] border border-[#D6AD4F]/50 shadow-xs'
-                  : 'text-[#5C6660] hover:text-[#063B2E] hover:bg-[#FAF7F2]'
+                  ? 'bg-[#103B30] text-[#F6F4ED] border-[#103B30]'
+                  : 'bg-[#FFFFFF] text-[#525E58] border-[#103B30]/14 hover:border-[#103B30] hover:text-[#103B30]'
               }`}
             >
               {cat.label}
             </button>
           ))}
         </div>
-      </div>
 
-      {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredGallery.map((item) => (
-          <div
-            key={item.id}
-            onClick={() => setPreviewItem(item)}
-            className="group relative h-72 rounded-xl overflow-hidden cursor-pointer bg-[#021510] border border-[#E8DEC8] hover:border-[#D6AD4F]/60 shadow-xs transition-colors"
-          >
-            <img
-              src={item.image}
-              alt={item.title[language] || item.title.fr}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#021510]/95 via-[#042119]/30 to-transparent opacity-85 group-hover:opacity-95 transition-opacity" />
-            
-            <div className="absolute bottom-4 left-4 right-4">
-              <span className="text-[10px] uppercase font-mono tracking-widest text-[#E5BD5B] font-bold block mb-1">
-                {item.category.toUpperCase()}
-              </span>
-              <h3 className="text-sm font-bold text-[#FAF6ED] font-display">
-                {item.title[language] || item.title.fr}
-              </h3>
-              {item.studentName && (
-                <p className="text-[11px] text-[#EAE2CF]/90 mt-1 flex items-center gap-1.5">
-                  <User className="w-3 h-3 text-[#E5BD5B]" />
-                  <span>{item.studentName}</span>
-                </p>
-              )}
-            </div>
+        {/* Structured Photography Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          {filteredGallery.map((item) => (
+            <figure
+              key={item.id}
+              onClick={() => setPreviewItem(item)}
+              className="group cursor-pointer space-y-3"
+            >
+              <div className="relative aspect-[4/3] overflow-hidden bg-[#ECE8DB] border border-[#103B30]/14">
+                <img
+                  src={item.image}
+                  alt={item.title[language] || item.title.fr}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                <div className="absolute top-3 right-3 rtl:right-auto rtl:left-3 opacity-0 group-hover:opacity-100 transition-opacity p-2 bg-[#103B30] text-[#B99A53]">
+                  <ZoomIn className="w-4 h-4" />
+                </div>
+              </div>
 
-            <div className="absolute top-3 right-3 rtl:right-auto rtl:left-3 opacity-85 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity p-2 bg-[#062B22]/90 border border-[#D6AD4F]/40 text-[#E5BD5B] rounded-full shadow-sm">
-              <ZoomIn className="w-4 h-4" />
-            </div>
-          </div>
-        ))}
+              <figcaption className="space-y-1">
+                <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#8E7132]">
+                  {item.category}
+                </div>
+                <h3 className="text-lg font-medium text-[#103B30] font-display leading-snug">
+                  {item.title[language] || item.title.fr}
+                </h3>
+                {item.studentName && (
+                  <p className="text-xs text-[#525E58]">{item.studentName}</p>
+                )}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
 
       {/* Lightbox Modal */}
       {previewItem && (
         <div
-          className="fixed inset-0 z-50 bg-[#021510]/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
+          className="fixed inset-0 z-50 bg-[#0A261E]/85 flex items-center justify-center p-4 sm:p-6"
           onClick={() => setPreviewItem(null)}
         >
           <div
-            className="relative w-full max-w-4xl max-h-[90vh] bg-white rounded-xl overflow-hidden border border-[#D6AD4F]/50 shadow-2xl flex flex-col"
+            className="relative w-full max-w-4xl bg-[#FFFFFF] border border-[#B99A53]/40 overflow-hidden flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <button
+              type="button"
               onClick={() => setPreviewItem(null)}
-              className="absolute top-3 right-3 sm:top-4 sm:right-4 rtl:right-auto rtl:left-3 sm:rtl:left-4 z-10 p-2 bg-white/95 text-[#063B2E] rounded-full hover:bg-white shadow-md transition-colors border border-[#E8DEC8]"
+              className="absolute top-3 right-3 rtl:right-auto rtl:left-3 z-10 p-2 bg-[#103B30] text-[#F6F4ED] hover:text-[#B99A53] transition-colors cursor-pointer"
+              aria-label={t('close')}
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="overflow-hidden bg-[#FAF7F2] flex items-center justify-center p-2 sm:p-4">
+            <div className="bg-[#F6F4ED] flex items-center justify-center p-4 sm:p-6">
               <img
                 src={previewItem.image}
                 alt={previewItem.title[language] || previewItem.title.fr}
                 referrerPolicy="no-referrer"
-                className="max-h-[60vh] sm:max-h-[70vh] w-full object-contain rounded"
+                className="max-h-[68vh] w-full object-contain"
               />
             </div>
 
-            <div className="p-5 bg-white border-t border-[#E8DEC8]">
-              <span className="text-xs uppercase font-mono text-[#063B2E] font-bold block mb-1">
-                Réalisation Étudiante — {previewItem.category.toUpperCase()}
-              </span>
-              <h3 className="text-lg font-bold text-[#062B22] font-display">
-                {previewItem.title[language] || previewItem.title.fr}
-              </h3>
+            <div className="p-6 bg-[#FFFFFF] border-t border-[#103B30]/14 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.16em] text-[#8E7132] font-semibold block mb-1">
+                  Réalisation Étudiante · {previewItem.category}
+                </span>
+                <h3 className="text-xl font-medium text-[#103B30] font-display">
+                  {previewItem.title[language] || previewItem.title.fr}
+                </h3>
+              </div>
               {previewItem.studentName && (
-                <p className="text-xs text-[#5C6660] mt-1">
-                  Atelier / Promotion : {previewItem.studentName}
-                </p>
+                <p className="text-xs text-[#525E58]">{previewItem.studentName}</p>
               )}
             </div>
           </div>
         </div>
       )}
-
     </div>
   );
 };

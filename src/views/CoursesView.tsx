@@ -3,14 +3,11 @@ import { useApp } from '../context/AppContext';
 import { Course } from '../types';
 import {
   Clock,
-  User,
   GraduationCap,
   ArrowRight,
   Search,
   X,
   CheckCircle2,
-  Sparkles,
-  Award,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -57,7 +54,6 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
     filteredCourses.findIndex((c) => c.id === activeCourseId)
   );
 
-  // Set default active course ID when filtered list changes
   useEffect(() => {
     if (
       filteredCourses.length > 0 &&
@@ -67,7 +63,6 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
     }
   }, [filteredCourses, activeCourseId]);
 
-  // Scrollspy via IntersectionObserver (horizontal carousel on mobile, vertical viewport on sm+)
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
@@ -94,9 +89,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             const id = entry.target.getAttribute('data-course-id');
-            if (id) {
-              setActiveCourseId(id);
-            }
+            if (id) setActiveCourseId(id);
           }
         });
       }, observerOptions);
@@ -114,7 +107,6 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
     };
   }, [filteredCourses]);
 
-  // Ensure active sidebar item and mobile tab scroll smoothly into view
   useEffect(() => {
     if (!activeCourseId) return;
     if (sidebarRef.current && window.innerWidth >= 640) {
@@ -147,7 +139,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
       const delta = targetRect.left - carouselRect.left - (carouselRect.width - targetRect.width) / 2;
       carousel.scrollBy({ left: delta, behavior: 'smooth' });
     } else {
-      const yOffset = -90;
+      const yOffset = -96;
       const y = targetEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
       window.scrollTo({ top: y, behavior: 'smooth' });
     }
@@ -157,429 +149,440 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
     if (filteredCourses.length === 0) return;
     const nextIndex = Math.min(filteredCourses.length - 1, Math.max(0, activeCourseIndex + direction));
     const nextCourse = filteredCourses[nextIndex];
-    if (nextCourse) {
-      handleSelectCoursePath(nextCourse.id);
-    }
+    if (nextCourse) handleSelectCoursePath(nextCourse.id);
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-8 py-6 sm:py-10 space-y-6 sm:space-y-10">
-      
-      {/* 1. SECTION HEADER */}
-      <div className="text-center max-w-3xl mx-auto">
-        <h1 className="text-2xl sm:text-4xl font-bold text-[#062B22] font-display text-balance">
-          {t('featuredCoursesTitle')}
-        </h1>
-      </div>
-
-      {/* 2. CATEGORY FILTERS & SEARCH BAR */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white p-4 rounded-xl border border-[#E8DEC8] shadow-xs">
-        <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 scrollbar-none">
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setActiveCategory(cat.id)}
-              className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                activeCategory === cat.id
-                  ? 'bg-[#063B2E] text-[#E5BD5B] border border-[#D6AD4F]/50 shadow-xs'
-                  : 'text-[#5C6660] hover:text-[#063B2E] hover:bg-[#FAF7F2]'
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="relative w-full md:w-72 shrink-0">
-          <Search className="w-4 h-4 text-[#063B2E] absolute left-3 rtl:left-auto rtl:right-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Rechercher formation ou formateur..."
-            className="w-full pl-9 pr-4 rtl:pl-4 rtl:pr-9 py-2 text-xs bg-[#FAF7F2] border border-[#E8DEC8] text-[#062B22] rounded-md focus:outline-none focus:border-[#063B2E]"
-          />
-        </div>
-      </div>
-
-      {/* 4. SPLIT LAYOUT: LEFT STICKY FORMATION LIST & RIGHT CARD DETAILS — VISIBLE ON ALL SCREEN SIZES */}
-      {filteredCourses.length === 0 ? (
-        <div className="text-center py-20 bg-white rounded-xl border border-[#E8DEC8]">
-          <GraduationCap className="w-12 h-12 mx-auto text-[#063B2E] opacity-60 mb-3" />
-          <h3 className="text-base font-bold text-[#062B22]">Aucune formation trouvée</h3>
-          <p className="text-xs text-[#5C6660] mt-1">Essayez de modifier vos filtres ou termes de recherche.</p>
-        </div>
-      ) : (
-        <div className="space-y-4 sm:space-y-0">
-          {/* MOBILE HEADER & HORIZONTAL FORMATION SELECTOR (< 640px) */}
-          <div className="sm:hidden space-y-3">
-            <div className="bg-[#063B2E] border border-[#D6AD4F]/50 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
-              <div className="flex items-center gap-2 min-w-0">
-                <h3 className="text-xs font-bold text-[#E5BD5B] font-display uppercase tracking-wider truncate">
-                  Nos Formations
-                </h3>
-                <span className="text-[11px] font-mono font-bold text-[#FAF6ED]/85 bg-[#042119] border border-[#D6AD4F]/40 px-2 py-0.5 rounded">
-                  {activeCourseIndex + 1} / {filteredCourses.length}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => handleStepMobileCourse(-1)}
-                  disabled={activeCourseIndex <= 0}
-                  aria-label="Formation précédente"
-                  className="w-8 h-8 rounded-lg bg-[#042119] border border-[#D6AD4F]/50 text-[#E5BD5B] flex items-center justify-center disabled:opacity-35 transition-opacity cursor-pointer"
-                >
-                  <ChevronLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleStepMobileCourse(1)}
-                  disabled={activeCourseIndex >= filteredCourses.length - 1}
-                  aria-label="Formation suivante"
-                  className="w-8 h-8 rounded-lg bg-[#042119] border border-[#D6AD4F]/50 text-[#E5BD5B] flex items-center justify-center disabled:opacity-35 transition-opacity cursor-pointer"
-                >
-                  <ChevronRight className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
-                </button>
-              </div>
+    <div className="bg-[#F6F4ED] text-[#10241E] py-12 sm:py-16">
+      <div className="max-w-[1240px] mx-auto px-5 sm:px-8 space-y-10">
+        {/* Editorial Page Header */}
+        <header className="pb-8 border-b border-[#103B30]/14 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#8E7132]">
+              {language === 'ar' ? 'الأكاديمية المهنية · مستغانم' : 'Programme Pédagogique · Mostaganem'}
             </div>
+            <h1 className="text-3xl sm:text-5xl font-medium text-[#103B30] font-display leading-[1.08]">
+              {t('featuredCoursesTitle')}
+            </h1>
+            <p className="text-sm text-[#525E58] leading-relaxed">
+              {t('featuredCoursesSubtitle')}
+            </p>
+          </div>
+          <div className="text-xs text-[#525E58] tabular-nums">
+            {filteredCourses.length}{' '}
+            {language === 'ar' ? 'تكوينات متاحة' : 'formations disponibles'}
+          </div>
+        </header>
 
-            <div
-              ref={mobileTabsRef}
-              className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1"
-            >
-              {filteredCourses.map((course) => {
-                const isActive = activeCourseId === course.id;
-                return (
-                  <button
-                    key={`course-mobile-tab-${course.id}`}
-                    id={`course-mobile-tab-${course.id}`}
-                    type="button"
-                    onClick={() => handleSelectCoursePath(course.id)}
-                    className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-[#063B2E] text-[#E5BD5B] border-[#D6AD4F] shadow-xs'
-                        : 'bg-white text-[#062B22] border-[#E8DEC8] hover:border-[#063B2E]/40'
-                    }`}
-                  >
-                    {course.title[language] || course.title.fr}
-                  </button>
-                );
-              })}
-            </div>
+        {/* Category Filters & Search Bar */}
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveCategory(cat.id)}
+                className={`px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeCategory === cat.id
+                    ? 'bg-[#103B30] text-[#F6F4ED] border-[#103B30]'
+                    : 'bg-[#FFFFFF] text-[#525E58] border-[#103B30]/14 hover:border-[#103B30] hover:text-[#103B30]'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-start">
-            
-            {/* LEFT SIDEBAR: Simple Rectangular Formation & Formateur Path List (Tablet & Desktop) */}
-            <div className="hidden sm:block sm:col-span-4 lg:col-span-4 sticky top-16 sm:top-24 self-start">
-              <div className="bg-white border border-[#E8DEC8] rounded-xl flex flex-col shadow-xs overflow-hidden">
-                
-                {/* Sidebar Header */}
-                <div className="p-2.5 sm:p-4 bg-[#063B2E] border-b border-[#D6AD4F]/40">
-                  <h3 className="text-[11px] sm:text-sm font-bold text-[#E5BD5B] font-display uppercase tracking-wider">
-                    Nos Formations
-                  </h3>
+          <div className="relative w-full md:w-72 shrink-0">
+            <Search className="w-4 h-4 text-[#525E58] absolute left-3.5 rtl:left-auto rtl:right-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={
+                language === 'ar'
+                  ? 'ابحث عن دورة أو أستاذ...'
+                  : 'Rechercher formation ou formateur...'
+              }
+              className="w-full pl-10 pr-4 rtl:pl-4 rtl:pr-10 py-2.5 text-xs bg-[#FFFFFF] border border-[#103B30]/20 text-[#10241E] focus:outline-none focus:border-[#103B30]"
+            />
+          </div>
+        </div>
+
+        {/* Content Grid */}
+        {filteredCourses.length === 0 ? (
+          <div className="text-center py-20 bg-[#FFFFFF] border border-[#103B30]/14">
+            <GraduationCap className="w-10 h-10 mx-auto text-[#103B30]/50 mb-3" />
+            <h3 className="text-xl font-medium font-display text-[#103B30]">
+              Aucune formation trouvée
+            </h3>
+            <p className="text-xs text-[#525E58] mt-1">
+              Essayez de modifier vos filtres ou termes de recherche.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4 sm:space-y-0">
+            {/* Mobile Stepper & Tabs */}
+            <div className="sm:hidden space-y-3">
+              <div className="bg-[#103B30] text-[#F6F4ED] px-4 py-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#B99A53] truncate">
+                    {t('navCourses')}
+                  </span>
+                  <span className="text-xs font-mono tabular-nums text-[#F6F4ED]/80">
+                    {activeCourseIndex + 1} / {filteredCourses.length}
+                  </span>
                 </div>
-
-                {/* Scrollable Path List */}
-                <div
-                  ref={sidebarRef}
-                  className="max-h-[calc(100vh-120px)] sm:max-h-[calc(100vh-180px)] overflow-y-auto divide-y divide-[#E8DEC8]"
-                >
-                  {filteredCourses.map((course) => {
-                    const isActive = activeCourseId === course.id;
-                    return (
-                      <button
-                        key={`path-item-${course.id}`}
-                        id={`path-item-${course.id}`}
-                        onClick={() => handleSelectCoursePath(course.id)}
-                        className={`w-full text-left rtl:text-right p-2 sm:p-4 transition-colors flex flex-col cursor-pointer ${
-                          isActive
-                            ? 'bg-[#063B2E] border-l-2 sm:border-l-4 rtl:border-l-0 rtl:border-r-2 sm:rtl:border-r-4 border-l-[#D6AD4F] rtl:border-r-[#D6AD4F] text-[#FAF6ED]'
-                            : 'bg-white hover:bg-[#FAF7F2] text-[#062B22]'
-                        }`}
-                      >
-                        {/* BIG BOLD FORMATION TITLE */}
-                        <span className={`text-[11px] sm:text-base font-bold font-display leading-tight line-clamp-2 break-words ${
-                          isActive ? 'text-[#E5BD5B]' : 'text-[#062B22]'
-                        }`}>
-                          {course.title[language] || course.title.fr}
-                        </span>
-
-                        {/* FORMATEUR NAME DOWNSIDE THE FORMATION NAME */}
-                        <span className={`text-[10px] sm:text-xs font-semibold mt-1 block truncate w-full ${
-                          isActive ? 'text-[#FAF6ED]/90' : 'text-[#063B2E]'
-                        }`}>
-                          {course.instructor.name}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-              </div>
-            </div>
-
-            {/* RIGHT COLUMN: Horizontal Swipeable Carousel on Mobile (<640px) / Vertical List on Tablet & Desktop */}
-            <div className="sm:col-span-8 lg:col-span-8 min-w-0">
-              <div
-                ref={mobileCarouselRef}
-                className="flex sm:block overflow-x-auto sm:overflow-visible snap-x snap-mandatory gap-4 sm:gap-0 sm:space-y-10 -mx-3 px-3 sm:mx-0 sm:px-0 pb-2 sm:pb-0 scrollbar-none scroll-smooth"
-              >
-                {filteredCourses.map((course) => (
-                  <div
-                    key={course.id}
-                    id={`course-card-${course.id}`}
-                    data-course-id={course.id}
-                    className={`shrink-0 w-[86vw] max-w-[360px] sm:w-full sm:max-w-[280px] md:max-w-[320px] lg:max-w-[350px] snap-center bg-white rounded-xl sm:rounded-2xl border transition-all duration-300 overflow-hidden shadow-sm hover:shadow-md ${
-                      activeCourseId === course.id ? 'border-[#063B2E] ring-2 ring-[#063B2E]/20' : 'border-[#E8DEC8]'
-                    }`}
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleStepMobileCourse(-1)}
+                    disabled={activeCourseIndex <= 0}
+                    aria-label="Formation précédente"
+                    className="w-8 h-8 border border-[#F6F4ED]/25 text-[#F6F4ED] flex items-center justify-center disabled:opacity-30 cursor-pointer"
                   >
-                    {/* Card Banner Photo */}
-                    <div className="relative w-full overflow-hidden bg-white">
-                      <img
-                        src={course.image}
-                        alt={course.title[language] || course.title.fr}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-auto object-contain object-center block"
-                      />
-                      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#021510]/90 via-[#042119]/45 to-transparent pointer-events-none" />
-                      
-                      {/* Price Tag Badge */}
-                      <div className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 rtl:right-auto rtl:left-2.5 sm:rtl:left-4 bg-[#062B22]/95 backdrop-blur-md text-[#E5BD5B] text-[10px] sm:text-xs font-mono font-bold px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg border border-[#D6AD4F]/50 shadow-md">
-                        {course.priceDZD} {t('dzd')}
-                      </div>
-
-                      {/* Formateur Badge over Banner */}
-                      <div className="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-4 sm:left-4 sm:right-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
-                        <div className="min-w-0">
-                          <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-widest text-[#E5BD5B] block">
-                            Formation dirigée par
-                          </span>
-                          <h4 className="text-xs sm:text-base font-bold text-[#FAF6ED] font-display flex items-center gap-1 sm:gap-1.5 truncate">
-                            <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#E5BD5B] shrink-0" />
-                            <span className="truncate">{course.instructor.name}</span>
-                          </h4>
-                        </div>
-
-                        <div className="self-start sm:self-auto bg-[#021510]/60 backdrop-blur-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded text-[10px] sm:text-xs text-[#FAF6ED] font-medium flex items-center gap-1 sm:gap-1.5 border border-[#D6AD4F]/40 max-w-full">
-                          <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#E5BD5B] shrink-0" />
-                          <span className="truncate">{course.duration[language] || course.duration.fr}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Card Body */}
-                    <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
-                      
-                      {/* Title & Short Description */}
-                      <div>
-                        <h2 className="text-base sm:text-2xl font-bold text-[#062B22] font-display leading-tight">
-                          {course.title[language] || course.title.fr}
-                        </h2>
-                        <p className="text-xs sm:text-sm text-[#5C6660] mt-1.5 sm:mt-2 leading-relaxed">
-                          {course.fullDesc[language] || course.fullDesc.fr}
-                        </p>
-                      </div>
-
-                      {/* Objectives Highlights */}
-                      <div className="bg-[#FAF7F2] p-3 sm:p-4 rounded-xl border border-[#E8DEC8] space-y-2">
-                        <h4 className="text-[11px] sm:text-xs font-bold text-[#062B22] uppercase tracking-wider font-display flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#063B2E] shrink-0" />
-                          <span>Compétences clés acquises</span>
-                        </h4>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 pt-1">
-                          {(course.objectives[language] || course.objectives.fr).map((obj, i) => (
-                            <div key={i} className="flex items-start gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-[#5C6660]">
-                              <span className="text-[#D6AD4F] font-bold">•</span>
-                              <span>{obj}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Action CTAs */}
-                      <div className="pt-3 sm:pt-4 border-t border-[#F1ECE1] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-4">
-                        <button
-                          onClick={() => setSelectedCourse(course)}
-                          className="w-full sm:w-auto px-3 sm:px-4 py-2 sm:py-2.5 bg-white hover:bg-[#FAF7F2] text-[#063B2E] border border-[#063B2E]/35 text-[11px] sm:text-xs font-bold uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
-                        >
-                          <span>{t('viewDetails')}</span>
-                          <ArrowRight className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
-                        </button>
-
-                        <button
-                          onClick={() => onOpenRegistration(course.id)}
-                          className="w-full sm:w-auto px-4 sm:px-6 py-2 sm:py-2.5 bg-[#063B2E] hover:bg-[#042119] text-[#FAF6ED] border border-[#D6AD4F]/50 text-[11px] sm:text-xs font-bold uppercase tracking-wider rounded-lg transition-colors shadow-md shadow-[#063B2E]/15 text-center cursor-pointer"
-                        >
-                          {t('registerNow')} — {course.priceDZD} {t('dzd')}
-                        </button>
-                      </div>
-
-                    </div>
-                  </div>
-                ))}
+                    <ChevronLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleStepMobileCourse(1)}
+                    disabled={activeCourseIndex >= filteredCourses.length - 1}
+                    aria-label="Formation suivante"
+                    className="w-8 h-8 border border-[#F6F4ED]/25 text-[#F6F4ED] flex items-center justify-center disabled:opacity-30 cursor-pointer"
+                  >
+                    <ChevronRight className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
+                  </button>
+                </div>
               </div>
 
-              {/* Mobile Carousel Indicator Dots */}
-              <div className="sm:hidden flex items-center justify-center gap-1.5 pt-3">
+              <div
+                ref={mobileTabsRef}
+                className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1"
+              >
                 {filteredCourses.map((course) => {
                   const isActive = activeCourseId === course.id;
                   return (
                     <button
-                      key={`course-dot-${course.id}`}
+                      key={`course-mobile-tab-${course.id}`}
+                      id={`course-mobile-tab-${course.id}`}
                       type="button"
                       onClick={() => handleSelectCoursePath(course.id)}
-                      aria-label={course.title[language] || course.title.fr}
-                      className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                        isActive ? 'w-6 bg-[#063B2E]' : 'w-1.5 bg-[#D6AD4F]/45'
+                      className={`shrink-0 px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[#103B30] text-[#F6F4ED] border-[#103B30]'
+                          : 'bg-[#FFFFFF] text-[#103B30] border-[#103B30]/18'
                       }`}
-                    />
+                    >
+                      {course.title[language] || course.title.fr}
+                    </button>
                   );
                 })}
               </div>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-8 items-start">
+              {/* Left Sticky Directory */}
+              <aside className="hidden sm:block sm:col-span-4 sticky top-24 self-start">
+                <div className="bg-[#FFFFFF] border border-[#103B30]/14 overflow-hidden">
+                  <div className="px-5 py-4 bg-[#103B30] text-[#F6F4ED] border-b border-[#B99A53]/30">
+                    <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B99A53]">
+                      {language === 'ar' ? 'قائمة التخصصات' : 'Index des Formations'}
+                    </h3>
+                  </div>
+
+                  <div
+                    ref={sidebarRef}
+                    className="max-h-[calc(100vh-190px)] overflow-y-auto divide-y divide-[#103B30]/10"
+                  >
+                    {filteredCourses.map((course, idx) => {
+                      const isActive = activeCourseId === course.id;
+                      return (
+                        <button
+                          key={`path-item-${course.id}`}
+                          id={`path-item-${course.id}`}
+                          type="button"
+                          onClick={() => handleSelectCoursePath(course.id)}
+                          className={`w-full text-left rtl:text-right px-5 py-4 transition-colors flex flex-col gap-1 cursor-pointer ${
+                            isActive
+                              ? 'bg-[#103B30] text-[#F6F4ED]'
+                              : 'bg-[#FFFFFF] hover:bg-[#F6F4ED] text-[#103B30]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2 w-full">
+                            <span
+                              className={`text-[10px] font-mono uppercase tracking-wider ${
+                                isActive ? 'text-[#B99A53]' : 'text-[#8E7132]'
+                              }`}
+                            >
+                              {String(idx + 1).padStart(2, '0')} ·{' '}
+                              {t(`courseCategory_${course.category}` as any)}
+                            </span>
+                            <span
+                              className={`text-[11px] font-mono tabular-nums ${
+                                isActive ? 'text-[#F6F4ED]/80' : 'text-[#525E58]'
+                              }`}
+                            >
+                              {course.priceDZD} {t('dzd')}
+                            </span>
+                          </div>
+                          <span className="text-lg font-medium font-display leading-snug">
+                            {course.title[language] || course.title.fr}
+                          </span>
+                          <span
+                            className={`text-xs ${
+                              isActive ? 'text-[#F6F4ED]/75' : 'text-[#525E58]'
+                            }`}
+                          >
+                            {course.instructor.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </aside>
+
+              {/* Right Course Monograph Cards */}
+              <div className="sm:col-span-8 min-w-0">
+                <div
+                  ref={mobileCarouselRef}
+                  className="flex sm:block overflow-x-auto sm:overflow-visible snap-x snap-mandatory gap-4 sm:gap-0 sm:space-y-8 -mx-5 px-5 sm:mx-0 sm:px-0 pb-2 sm:pb-0 scrollbar-none"
+                >
+                  {filteredCourses.map((course) => (
+                    <article
+                      key={course.id}
+                      id={`course-card-${course.id}`}
+                      data-course-id={course.id}
+                      className={`shrink-0 w-[88vw] max-w-[380px] sm:w-full sm:max-w-none snap-center bg-[#FFFFFF] border transition-colors ${
+                        activeCourseId === course.id
+                          ? 'border-[#103B30]'
+                          : 'border-[#103B30]/14'
+                      }`}
+                    >
+                      <div className="grid grid-cols-1 md:grid-cols-12">
+                        {/* Course Image */}
+                        <div className="md:col-span-5 aspect-[4/4.5] md:aspect-auto bg-[#ECE8DB] overflow-hidden border-b md:border-b-0 md:border-r rtl:md:border-r-0 rtl:md:border-l border-[#103B30]/12">
+                          <img
+                            src={course.image}
+                            alt={course.title[language] || course.title.fr}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover object-top"
+                          />
+                        </div>
+
+                        {/* Course Details */}
+                        <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                          <div className="space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase tracking-[0.14em] text-[#8E7132] font-medium">
+                              <span className="flex items-center gap-1.5">
+                                <Clock className="w-3.5 h-3.5" />
+                                <span>{course.duration[language] || course.duration.fr}</span>
+                              </span>
+                              <span className="font-mono tabular-nums font-semibold text-[#103B30]">
+                                {course.priceDZD.toLocaleString()} {t('dzd')}
+                              </span>
+                            </div>
+
+                            <div>
+                              <h2 className="text-2xl sm:text-3xl font-medium text-[#103B30] font-display leading-tight">
+                                {course.title[language] || course.title.fr}
+                              </h2>
+                              <div className="text-xs font-semibold text-[#10241E] mt-1.5">
+                                {course.instructor.name} —{' '}
+                                <span className="font-normal text-[#525E58]">
+                                  {course.instructor.role[language] || course.instructor.role.fr}
+                                </span>
+                              </div>
+                            </div>
+
+                            <p className="text-xs sm:text-sm text-[#525E58] leading-relaxed">
+                              {course.fullDesc[language] || course.fullDesc.fr}
+                            </p>
+
+                            <div className="pt-3 border-t border-[#103B30]/10 space-y-2">
+                              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#103B30]">
+                                {t('courseObjectives')}
+                              </div>
+                              <ul className="space-y-1.5">
+                                {(course.objectives[language] || course.objectives.fr)
+                                  .slice(0, 3)
+                                  .map((obj, i) => (
+                                    <li
+                                      key={i}
+                                      className="flex items-start gap-2 text-xs text-[#525E58]"
+                                    >
+                                      <span className="text-[#B99A53] mt-0.5">—</span>
+                                      <span>{obj}</span>
+                                    </li>
+                                  ))}
+                              </ul>
+                            </div>
+                          </div>
+
+                          <div className="pt-4 border-t border-[#103B30]/12 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedCourse(course)}
+                              className="px-4 py-2.5 border border-[#103B30]/30 hover:border-[#103B30] text-[#103B30] text-xs font-semibold uppercase tracking-[0.12em] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                            >
+                              <span>{t('viewDetails')}</span>
+                              <ArrowRight className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => onOpenRegistration(course.id)}
+                              className="px-5 py-2.5 bg-[#103B30] hover:bg-[#0A261E] text-[#F6F4ED] text-xs font-semibold uppercase tracking-[0.12em] transition-colors text-center cursor-pointer"
+                            >
+                              {t('registerNow')}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* 5. DETAILED SYLLABUS MODAL */}
+      {/* Detailed Syllabus Modal */}
       {selectedCourse && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#021510]/60 backdrop-blur-xs flex items-start sm:items-center justify-center p-2 sm:p-4">
-          <div className="relative bg-white text-[#062B22] w-full max-w-3xl rounded-2xl border border-[#D6AD4F]/40 shadow-2xl overflow-hidden my-4 sm:my-8 max-h-[92vh] flex flex-col">
-            
-            {/* Modal Header */}
-            <div className="relative w-full aspect-[9/10] max-h-[45vh] sm:max-h-[55vh] bg-[#FAF7F2] flex items-center justify-center overflow-hidden shrink-0">
-              <img
-                src={selectedCourse.image}
-                alt={selectedCourse.title[language] || selectedCourse.title.fr}
-                referrerPolicy="no-referrer"
-                className="w-full h-auto max-h-full object-contain object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent pointer-events-none" />
-              
-              <button
-                onClick={() => setSelectedCourse(null)}
-                className="absolute top-3 right-3 sm:top-4 sm:right-4 rtl:right-auto rtl:left-3 sm:rtl:left-4 p-2 bg-white/95 text-[#062B22] rounded-full hover:bg-white shadow-md transition-colors border border-[#E8DEC8]"
-              >
-                <X className="w-5 h-5 text-[#063B2E]" />
-              </button>
-
-              <div className="absolute bottom-3 left-4 right-4 sm:bottom-4 sm:left-6 sm:right-6">
-                <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[#063B2E] block mb-1">
-                  Programme de Formation Certifiante — Mostaganem
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-[#0A261E]/75 flex items-start sm:items-center justify-center p-3 sm:p-6"
+          onClick={() => setSelectedCourse(null)}
+        >
+          <div
+            className="relative bg-[#FFFFFF] text-[#10241E] w-full max-w-3xl border border-[#B99A53]/50 my-4 max-h-[90vh] flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-5 bg-[#103B30] text-[#F6F4ED] flex items-center justify-between gap-4 border-b border-[#B99A53]/40 shrink-0">
+              <div className="min-w-0">
+                <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#B99A53] block mb-1">
+                  Programme de Formation Certifiante
                 </span>
-                <h3 className="text-lg sm:text-2xl font-bold font-display text-[#062B22]">
+                <h3 className="text-xl sm:text-2xl font-medium font-display text-[#F6F4ED] truncate">
                   {selectedCourse.title[language] || selectedCourse.title.fr}
                 </h3>
               </div>
+              <button
+                type="button"
+                onClick={() => setSelectedCourse(null)}
+                className="p-2 text-[#F6F4ED]/80 hover:text-[#B99A53] transition-colors shrink-0 cursor-pointer"
+                aria-label={t('close')}
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
 
-            {/* Modal Scrollable Body */}
-            <div className="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6">
-              
-              {/* Key Metadata Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 p-3.5 sm:p-4 bg-[#FAF7F2] rounded-xl border border-[#E8DEC8]">
-                <div>
-                  <span className="text-[10px] uppercase text-[#5C6660] block">{t('courseDuration')}</span>
-                  <strong className="text-xs text-[#062B22] block mt-0.5">
+            <div className="p-6 sm:p-8 overflow-y-auto space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 border border-[#103B30]/14 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-[#103B30]/14 bg-[#F6F4ED]">
+                <div className="p-4">
+                  <span className="text-[10px] uppercase tracking-[0.14em] text-[#525E58] block">
+                    {t('courseDuration')}
+                  </span>
+                  <strong className="text-xs text-[#103B30] block mt-1">
                     {selectedCourse.duration[language] || selectedCourse.duration.fr}
                   </strong>
                 </div>
-                <div>
-                  <span className="text-[10px] uppercase text-[#5C6660] block">{t('coursePrice')}</span>
-                  <strong className="text-xs text-[#063B2E] font-mono block mt-0.5 font-bold">
-                    {selectedCourse.priceDZD} {t('dzd')}
+                <div className="p-4">
+                  <span className="text-[10px] uppercase tracking-[0.14em] text-[#525E58] block">
+                    {t('coursePrice')}
+                  </span>
+                  <strong className="text-xs text-[#103B30] font-mono tabular-nums block mt-1">
+                    {selectedCourse.priceDZD.toLocaleString()} {t('dzd')}
                   </strong>
                 </div>
-                <div>
-                  <span className="text-[10px] uppercase text-[#5C6660] block">{t('courseInstructor')}</span>
-                  <strong className="text-xs text-[#062B22] block mt-0.5">
+                <div className="p-4">
+                  <span className="text-[10px] uppercase tracking-[0.14em] text-[#525E58] block">
+                    {t('courseInstructor')}
+                  </span>
+                  <strong className="text-xs text-[#103B30] block mt-1">
                     {selectedCourse.instructor.name}
                   </strong>
                 </div>
               </div>
 
-              {/* Full Description */}
-              <div>
-                <h4 className="text-sm font-bold text-[#062B22] uppercase tracking-wider mb-2 font-display">
+              <div className="space-y-2">
+                <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8E7132]">
                   Présentation de la formation
                 </h4>
-                <p className="text-xs text-[#5C6660] leading-relaxed">
+                <p className="text-sm text-[#525E58] leading-relaxed">
                   {selectedCourse.fullDesc[language] || selectedCourse.fullDesc.fr}
                 </p>
               </div>
 
-              {/* Objectives */}
-              <div>
-                <h4 className="text-sm font-bold text-[#062B22] uppercase tracking-wider mb-3 font-display">
+              <div className="space-y-3">
+                <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8E7132]">
                   {t('courseObjectives')}
                 </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {(selectedCourse.objectives[language] || selectedCourse.objectives.fr).map((obj, i) => (
-                    <div key={i} className="flex items-start gap-2 text-xs text-[#5C6660]">
-                      <CheckCircle2 className="w-4 h-4 text-[#063B2E] shrink-0 mt-0.5" />
-                      <span>{obj}</span>
-                    </div>
-                  ))}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {(selectedCourse.objectives[language] || selectedCourse.objectives.fr).map(
+                    (obj, i) => (
+                      <div key={i} className="flex items-start gap-2 text-xs text-[#10241E]">
+                        <CheckCircle2 className="w-4 h-4 text-[#103B30] shrink-0 mt-0.5" />
+                        <span>{obj}</span>
+                      </div>
+                    )
+                  )}
                 </div>
               </div>
 
-              {/* Schedules */}
-              <div>
-                <h4 className="text-sm font-bold text-[#062B22] uppercase tracking-wider mb-2 font-display">
+              <div className="space-y-2">
+                <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8E7132]">
                   {t('courseSchedules')}
                 </h4>
                 <div className="flex flex-wrap gap-2">
-                  {(selectedCourse.schedules[language] || selectedCourse.schedules.fr).map((sch, i) => (
-                    <span
-                      key={i}
-                      className="px-3 py-1 bg-[#FAF7F2] border border-[#E8DEC8] rounded-md text-xs text-[#063B2E] font-medium"
-                    >
-                      {sch}
-                    </span>
-                  ))}
+                  {(selectedCourse.schedules[language] || selectedCourse.schedules.fr).map(
+                    (sch, i) => (
+                      <span
+                        key={i}
+                        className="px-3 py-1.5 bg-[#F6F4ED] border border-[#103B30]/14 text-xs text-[#103B30] font-medium"
+                      >
+                        {sch}
+                      </span>
+                    )
+                  )}
                 </div>
               </div>
             </div>
 
-            {/* Modal Footer CTA */}
-            <div className="p-4 bg-[#FAF7F2] border-t border-[#E8DEC8] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 shrink-0">
+            <div className="px-6 py-4 bg-[#F6F4ED] border-t border-[#103B30]/14 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 shrink-0">
               <div>
-                <span className="text-[10px] uppercase text-[#5C6660] block">Tarif de la session</span>
-                <span className="text-base font-bold font-mono text-[#063B2E] tabular-nums">
-                  {selectedCourse.priceDZD} {t('dzd')}
+                <span className="text-[10px] uppercase tracking-[0.14em] text-[#525E58] block">
+                  Tarif de la session
+                </span>
+                <span className="text-lg font-semibold font-mono text-[#103B30] tabular-nums">
+                  {selectedCourse.priceDZD.toLocaleString()} {t('dzd')}
                 </span>
               </div>
 
-              <div className="flex gap-2.5 sm:gap-3">
+              <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={() => setSelectedCourse(null)}
-                  className="flex-1 sm:flex-none px-4 py-2.5 sm:py-2 bg-white hover:bg-[#F5EEDB] text-[#063B2E] border border-[#E8DEC8] text-xs font-semibold rounded-lg shadow-xs text-center"
+                  className="px-5 py-2.5 bg-[#FFFFFF] border border-[#103B30]/25 text-xs font-semibold uppercase tracking-[0.12em] text-[#103B30] cursor-pointer"
                 >
                   {t('close')}
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     const id = selectedCourse.id;
                     setSelectedCourse(null);
                     onOpenRegistration(id);
                   }}
-                  className="flex-1 sm:flex-none px-5 py-2.5 sm:py-2 bg-[#063B2E] hover:bg-[#042119] text-[#FAF6ED] border border-[#D6AD4F]/50 text-xs font-bold uppercase tracking-wider rounded-lg transition-colors shadow-xs text-center"
+                  className="px-6 py-2.5 bg-[#103B30] hover:bg-[#0A261E] text-[#F6F4ED] text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer"
                 >
                   {t('registerNow')}
                 </button>
               </div>
             </div>
-
           </div>
         </div>
       )}
-
     </div>
   );
 };
-

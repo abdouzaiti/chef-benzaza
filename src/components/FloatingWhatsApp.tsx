@@ -24,11 +24,11 @@ export const FloatingWhatsApp: React.FC = () => {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Contacter l'École Chef Benzaza sur WhatsApp"
-        className="group flex items-center gap-2.5 bg-[#25D366] hover:bg-[#20ba59] text-white p-3 sm:px-4 sm:py-3 rounded-full shadow-lg hover:shadow-2xl hover:scale-105 transition-all duration-200 border-2 border-white/20"
+        className="flex items-center gap-2.5 bg-[#103B30] hover:bg-[#0A261E] text-[#F6F4ED] px-4 py-3 border border-[#B99A53]/60 shadow-md transition-colors"
       >
-        <MessageCircle className="w-6 h-6 fill-white text-[#25D366]" />
-        <span className="hidden sm:inline text-xs font-bold tracking-wide">
-          WhatsApp Mostaganem
+        <MessageCircle className="w-4 h-4 text-[#B99A53]" />
+        <span className="hidden sm:inline text-[11px] font-semibold uppercase tracking-[0.14em]">
+          WhatsApp
         </span>
       </a>
     </aside>

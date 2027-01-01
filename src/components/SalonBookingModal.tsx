@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { X, CheckCircle, Printer, Scissors, AlertCircle } from 'lucide-react';
 import { AppointmentBooking, HairSalonService } from '../types';
@@ -14,14 +14,7 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
   onClose,
   preselectedServiceId,
 }) => {
-  const {
-    services,
-    appointments,
-    createAppointment,
-    t,
-    settings,
-    language,
-  } = useApp();
+  const { services, appointments, createAppointment, t, settings, language } = useApp();
 
   const [serviceId, setServiceId] = useState(preselectedServiceId || (services[0]?.id || ''));
   const [customerName, setCustomerName] = useState('');
@@ -38,22 +31,18 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ customerName?: string; customerPhone?: string }>({});
 
+  useEffect(() => {
+    if (preselectedServiceId) {
+      setServiceId(preselectedServiceId);
+    }
+  }, [preselectedServiceId]);
+
   if (!isOpen) return null;
 
   const selectedService: HairSalonService =
     services.find((s: HairSalonService) => s.id === serviceId) || services[0];
 
-  const timeSlots = [
-    '09:00',
-    '10:00',
-    '11:00',
-    '12:00',
-    '14:00',
-    '15:00',
-    '16:00',
-    '17:00',
-    '18:00',
-  ];
+  const timeSlots = ['09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
 
   const isSlotBooked = (slot: string) => {
     return appointments.some(
@@ -66,9 +55,7 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
     setErrorMessage(null);
 
     const newErrors: { customerName?: string; customerPhone?: string } = {};
-    if (!customerName.trim()) {
-      newErrors.customerName = t('requiredField');
-    }
+    if (!customerName.trim()) newErrors.customerName = t('requiredField');
     if (!customerPhone.trim()) {
       newErrors.customerPhone = t('requiredField');
     } else if (customerPhone.trim().length < 8) {
@@ -113,87 +100,88 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#021510]/60 backdrop-blur-xs flex items-start sm:items-center justify-center p-2 sm:p-4">
-      <div className="relative bg-white text-[#062B22] w-full max-w-lg rounded-2xl border border-[#D6AD4F]/50 shadow-2xl overflow-hidden my-4 sm:my-8">
-        
-        {/* Header */}
-        <div className="p-4 sm:p-6 bg-[#063B2E] border-b border-[#D6AD4F]/40 flex items-center justify-between gap-3">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#0A261E]/75 flex items-start sm:items-center justify-center p-3 sm:p-6">
+      <div className="relative bg-[#FFFFFF] text-[#10241E] w-full max-w-lg border border-[#B99A53]/45 overflow-hidden my-4">
+        <div className="px-6 py-5 bg-[#103B30] border-b border-[#B99A53]/35 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#D6AD4F] to-[#C89B3C] text-[#05261D] flex items-center justify-center font-bold shadow-xs shrink-0">
-              <Scissors className="w-5 h-5" />
-            </div>
+            <Scissors className="w-5 h-5 text-[#B99A53] shrink-0" />
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-bold text-[#FAF6ED] uppercase tracking-wider font-display truncate">
+              <h3 className="text-lg font-medium text-[#F6F4ED] font-display truncate">
                 {t('bookAppointment')}
               </h3>
-              <p className="text-[11px] sm:text-xs text-[#E5BD5B] font-semibold truncate">Atelier Coiffure Femme — Mostaganem</p>
+              <p className="text-[11px] uppercase tracking-[0.14em] text-[#B99A53] truncate">
+                Salon d&apos;Application — Mostaganem
+              </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={handleReset}
-            className="p-1.5 text-[#EAE2CF]/80 hover:text-[#E5BD5B] rounded-lg hover:bg-[#042119] transition-colors shrink-0"
+            className="p-1.5 text-[#F6F4ED]/80 hover:text-[#B99A53] transition-colors shrink-0 cursor-pointer"
+            aria-label={t('close')}
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-4 sm:p-6">
+        <div className="p-6">
           {confirmedBooking ? (
-            /* Success confirmation ticket */
-            <div className="space-y-5 sm:space-y-6 text-center py-2">
-              <div className="w-14 h-14 mx-auto rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
-                <CheckCircle className="w-8 h-8" />
+            <div className="space-y-6 text-center py-2">
+              <div className="w-12 h-12 mx-auto bg-[#103B30] text-[#B99A53] flex items-center justify-center">
+                <CheckCircle className="w-6 h-6" />
               </div>
 
               <div>
-                <h4 className="text-base sm:text-lg font-bold text-[#2D241E] font-display">
+                <h4 className="text-2xl font-medium text-[#103B30] font-display">
                   {t('bookingSuccessTitle')}
                 </h4>
-                <p className="text-xs text-[#5C4F44] mt-1">
-                  {t('bookingSuccessDesc')}
-                </p>
+                <p className="text-xs text-[#525E58] mt-1">{t('bookingSuccessDesc')}</p>
               </div>
 
-              {/* Printable Appointment Pass */}
-              <div className="bg-[#FAF7F2] border border-[#E8DEC8] p-4 sm:p-5 rounded-xl text-left rtl:text-right space-y-3 font-sans">
-                <div className="flex flex-wrap justify-between items-center gap-2 border-b border-[#E8DEC8] pb-3">
+              <div className="bg-[#F6F4ED] border border-[#103B30]/14 p-5 text-left rtl:text-right space-y-3">
+                <div className="flex flex-wrap justify-between items-center gap-2 border-b border-[#103B30]/12 pb-3">
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-[#7A6E63] block font-semibold">
+                    <span className="text-[10px] uppercase tracking-[0.14em] text-[#525E58] block">
                       Code Rendez-vous
                     </span>
-                    <span className="text-sm sm:text-base font-bold font-mono text-[#8C6B28]">
+                    <span className="text-base font-bold font-mono text-[#103B30]">
                       {confirmedBooking.bookingCode}
                     </span>
                   </div>
                   <div className="text-left sm:text-right rtl:sm:text-left">
-                    <span className="text-[10px] uppercase tracking-wider text-[#7A6E63] block font-semibold">
-                      Date & Heure
+                    <span className="text-[10px] uppercase tracking-[0.14em] text-[#525E58] block">
+                      Date &amp; Heure
                     </span>
-                    <span className="text-xs font-semibold text-[#2D241E] font-mono">
-                      {confirmedBooking.date} @ {confirmedBooking.timeSlot}
+                    <span className="text-xs font-semibold text-[#103B30] font-mono">
+                      {confirmedBooking.date} · {confirmedBooking.timeSlot}
                     </span>
                   </div>
                 </div>
 
                 <div className="space-y-2 py-1 text-xs">
                   <div>
-                    <span className="text-[#7A6E63] block">Prestation :</span>
-                    <strong className="text-[#2D241E] block mt-0.5 font-semibold break-words">{confirmedBooking.serviceTitle}</strong>
+                    <span className="text-[#525E58] block">Prestation :</span>
+                    <strong className="text-[#103B30] block mt-0.5 font-semibold">
+                      {confirmedBooking.serviceTitle}
+                    </strong>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
-                      <span className="text-[#7A6E63] block">Client :</span>
-                      <span className="text-[#2D241E] block mt-0.5 break-words">{confirmedBooking.customerName}</span>
+                      <span className="text-[#525E58] block">Client :</span>
+                      <span className="text-[#10241E] block mt-0.5">
+                        {confirmedBooking.customerName}
+                      </span>
                     </div>
                     <div>
-                      <span className="text-[#7A6E63] block">Téléphone :</span>
-                      <span className="text-[#2D241E] font-mono block mt-0.5">{confirmedBooking.customerPhone}</span>
+                      <span className="text-[#525E58] block">Téléphone :</span>
+                      <span className="text-[#10241E] font-mono block mt-0.5">
+                        {confirmedBooking.customerPhone}
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="text-[11px] text-[#7A6E63] pt-3 border-t border-[#E8DEC8]">
+                <div className="text-[11px] text-[#525E58] pt-3 border-t border-[#103B30]/12">
                   Lieu : Salon d’application École Chef Benzaza, {settings.address}, Mostaganem.
                 </div>
               </div>
@@ -202,53 +190,50 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="flex-1 py-2.5 px-4 bg-white hover:bg-[#FAF7F2] text-[#062B22] border border-[#E8DEC8] text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors"
+                  className="flex-1 py-3 px-4 bg-[#F6F4ED] border border-[#103B30]/20 text-xs font-semibold uppercase tracking-[0.12em] text-[#103B30] flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Printer className="w-4 h-4 text-[#063B2E]" />
+                  <Printer className="w-4 h-4" />
                   <span>Imprimer le coupon</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="flex-1 py-2.5 px-4 bg-[#063B2E] hover:bg-[#042119] text-[#FAF6ED] border border-[#D6AD4F]/50 text-xs font-bold uppercase tracking-wider rounded-lg transition-colors shadow-sm"
+                  className="flex-1 py-3 px-4 bg-[#103B30] hover:bg-[#0A261E] text-[#F6F4ED] text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer"
                 >
                   {t('close')}
                 </button>
               </div>
             </div>
           ) : (
-            /* Booking Form */
             <form onSubmit={handleSubmit} className="space-y-4">
-              
               {errorMessage && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600 flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
+                <div className="p-3 bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{errorMessage}</span>
                 </div>
               )}
 
-              {/* Service selection */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4F44] mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#103B30] mb-1.5">
                   Prestation souhaitée *
                 </label>
                 <select
                   value={serviceId}
                   onChange={(e) => setServiceId(e.target.value)}
-                  className="w-full bg-[#FAF7F2] border border-[#E8DEC8] rounded-lg px-3.5 py-2.5 text-xs text-[#2D241E] focus:bg-white focus:outline-none focus:border-[#C9A45C]"
+                  className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2.5 text-xs text-[#10241E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
                 >
                   {services.map((s: HairSalonService) => (
                     <option key={s.id} value={s.id}>
-                      {s.title[language] || s.title.fr} ({s.durationMinutes} min) — {s.priceDZD} {t('dzd')}
+                      {s.title[language] || s.title.fr} ({s.durationMinutes} min) — {s.priceDZD}{' '}
+                      {t('dzd')}
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* Date selection */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4F44] mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#103B30] mb-1.5">
                     {t('appointmentDate')} *
                   </label>
                   <input
@@ -257,18 +242,18 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
                     min={new Date().toISOString().split('T')[0]}
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full bg-[#FAF7F2] border border-[#E8DEC8] rounded-lg px-3.5 py-2 text-xs text-[#2D241E] focus:bg-white focus:outline-none focus:border-[#C9A45C]"
+                    className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2 text-xs text-[#10241E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4F44] mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#103B30] mb-1.5">
                     {t('appointmentTime')} *
                   </label>
                   <select
                     value={timeSlot}
                     onChange={(e) => setTimeSlot(e.target.value)}
-                    className="w-full bg-[#FAF7F2] border border-[#E8DEC8] rounded-lg px-3.5 py-2 text-xs text-[#2D241E] font-mono focus:bg-white focus:outline-none focus:border-[#C9A45C]"
+                    className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2 text-xs text-[#10241E] font-mono focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
                   >
                     {timeSlots.map((slot) => {
                       const booked = isSlotBooked(slot);
@@ -282,10 +267,9 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
                 </div>
               </div>
 
-              {/* Customer Info */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4F44] mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#103B30] mb-1.5">
                     {t('fullName')} *
                   </label>
                   <input
@@ -294,15 +278,15 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Ex: Bilal Mehdi"
-                    className="w-full bg-[#FAF7F2] border border-[#E8DEC8] rounded-lg px-3.5 py-2 text-xs text-[#2D241E] placeholder:text-[#A89F91] focus:bg-white focus:outline-none focus:border-[#C9A45C]"
+                    className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2 text-xs text-[#10241E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
                   />
                   {errors.customerName && (
-                    <p className="text-[11px] text-red-500 mt-1">{errors.customerName}</p>
+                    <p className="text-[11px] text-red-700 mt-1">{errors.customerName}</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4F44] mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#103B30] mb-1.5">
                     {t('phone')} *
                   </label>
                   <input
@@ -311,17 +295,16 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder={t('phonePlaceholder')}
-                    className="w-full bg-[#FAF7F2] border border-[#E8DEC8] rounded-lg px-3.5 py-2 text-xs text-[#2D241E] font-mono placeholder:text-[#A89F91] focus:bg-white focus:outline-none focus:border-[#C9A45C]"
+                    className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2 text-xs text-[#10241E] font-mono focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
                   />
                   {errors.customerPhone && (
-                    <p className="text-[11px] text-red-500 mt-1">{errors.customerPhone}</p>
+                    <p className="text-[11px] text-red-700 mt-1">{errors.customerPhone}</p>
                   )}
                 </div>
               </div>
 
-              {/* Notes */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C4F44] mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#103B30] mb-1.5">
                   {t('notes')}
                 </label>
                 <input
@@ -329,23 +312,21 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Ex: Dégradé progressif, barbe longue..."
-                  className="w-full bg-[#FAF7F2] border border-[#E8DEC8] rounded-lg px-3.5 py-2 text-xs text-[#2D241E] placeholder:text-[#A89F91] focus:bg-white focus:outline-none focus:border-[#C9A45C]"
+                  className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2 text-xs text-[#10241E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
                 />
               </div>
 
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={isSlotBooked(timeSlot)}
-                  className={`w-full py-3 font-bold text-xs uppercase tracking-wider rounded-lg transition-all shadow-md ${
-                    isSlotBooked(timeSlot)
-                      ? 'bg-neutral-200 text-neutral-400 cursor-not-allowed'
-                      : 'bg-[#063B2E] hover:bg-[#042119] text-[#FAF6ED] border border-[#D6AD4F]/50 shadow-[#063B2E]/20'
-                  }`}
-                >
-                  {isSlotBooked(timeSlot) ? 'Créneau non disponible' : t('submitBooking')}
-                </button>
-              </div>
+              <button
+                type="submit"
+                disabled={isSlotBooked(timeSlot)}
+                className={`w-full py-3.5 font-semibold text-xs uppercase tracking-[0.16em] transition-colors cursor-pointer ${
+                  isSlotBooked(timeSlot)
+                    ? 'bg-[#ECE8DB] text-[#525E58] cursor-not-allowed'
+                    : 'bg-[#103B30] hover:bg-[#0A261E] text-[#F6F4ED]'
+                }`}
+              >
+                {isSlotBooked(timeSlot) ? 'Créneau non disponible' : t('submitBooking')}
+              </button>
             </form>
           )}
         </div>

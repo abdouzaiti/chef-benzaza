@@ -2,16 +2,29 @@
 
 @layer base {
   :root {
-    --font-display: 'Playfair Display', Georgia, serif;
-    --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
-    --font-arabic: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+    --color-primary: #103B30;
+    --color-primary-deep: #0A261E;
+    --color-ivory: #F6F4ED;
+    --color-ivory-dark: #ECE8DB;
+    --color-gold: #B99A53;
+    --color-gold-ink: #8E7132;
+    --color-ink: #10241E;
+    --color-muted: #525E58;
+    --color-hairline: rgba(16, 59, 48, 0.14);
+
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Manrope', system-ui, -apple-system, sans-serif;
+    --font-arabic: 'Cairo', 'Manrope', sans-serif;
   }
 
   html, body {
     scroll-behavior: smooth;
     font-family: var(--font-body);
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
     overflow-x: clip;
     max-width: 100%;
+    font-feature-settings: "kern" 1, "liga" 1;
   }
 
   html[dir="rtl"] {
@@ -20,6 +33,7 @@
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.015em;
   }
 
   html[dir="rtl"] h1,
@@ -27,10 +41,11 @@
   html[dir="rtl"] h3,
   html[dir="rtl"] .font-display {
     font-family: var(--font-arabic);
+    letter-spacing: 0;
   }
 }
 
-/* Hide scrollbars for horizontal mobile filter strips */
+/* Hide scrollbars for horizontal strips */
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
@@ -39,20 +54,19 @@
   scrollbar-width: none;
 }
 
-/* Custom scrollbars */
+/* Architectural Swiss editorial scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1ede4;
+  background: #F6F4ED;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c9a45c;
-  border-radius: 4px;
+  background: #B99A53;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a9833b;
+  background: #103B30;
 }
 
 /* Print styles for student registration ticket and order invoices */
@@ -66,11 +80,11 @@
   }
 }
 
-/* Luxury Welcome / Intro Page animations */
-@keyframes benzazaFadeIn {
+/* Restrained Editorial Entrance */
+@keyframes editorialReveal {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -78,58 +92,182 @@
   }
 }
 
-@keyframes benzazaFloatSlow {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
+.animate-editorial-reveal {
+  animation: editorialReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pagePeelOut {
+  0% {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 100% 100%, 0% 100%);
+  }
+  25% {
+    clip-path: polygon(0% 0%, 50% 0%, 100% 50%, 100% 100%, 0% 100%);
   }
   50% {
-    transform: translate3d(0, -6px, 0);
+    clip-path: polygon(0% 0%, 0% 0%, 100% 100%, 100% 100%, 0% 100%);
+  }
+  75% {
+    clip-path: polygon(0% 50%, 0% 50%, 50% 100%, 50% 100%, 0% 100%);
+  }
+  100% {
+    clip-path: polygon(0% 100%, 0% 100%, 0% 100%, 0% 100%, 0% 100%);
   }
 }
 
-@keyframes benzazaShimmer {
+@keyframes pageCurlFlap {
   0% {
-    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+    clip-path: polygon(100% 0%, 100% 0%, 100% 0%, 100% 0%);
   }
-  45%, 100% {
-    transform: translateX(240%) skewX(-18deg);
+  8% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 1;
+    clip-path: polygon(50% 0%, 100% 50%, 60% 40%, 60% 40%);
+  }
+  50% {
+    opacity: 1;
+    clip-path: polygon(0% 0%, 100% 100%, 34% 66%, 34% 66%);
+  }
+  75% {
+    opacity: 0.95;
+    clip-path: polygon(0% 50%, 50% 100%, 13% 87%, 13% 87%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: polygon(0% 100%, 0% 100%, 0% 100%, 0% 100%);
   }
 }
 
-.animate-benzaza-fade {
-  animation: benzazaFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+@keyframes pageUnderReveal {
+  0% {
+    transform: scale(1.035);
+    filter: brightness(0.84);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
 }
 
-.animate-benzaza-float {
-  animation: benzazaFloatSlow 7s ease-in-out infinite;
+@keyframes pageTurnSheet {
+  0% {
+    opacity: 0.15;
+    transform: perspective(1200px) rotate3d(1, -1, 0, 14deg) translate(12px, -12px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) rotate3d(0, 0, 0, 0deg) translate(0, 0);
+  }
 }
 
-.animate-benzaza-float-delayed {
-  animation: benzazaFloatSlow 8.5s ease-in-out 1.5s infinite;
+@keyframes caretBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
 }
 
-.btn-gold-shimmer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 45%;
+.animate-page-peel-out {
+  animation: pagePeelOut 0.92s cubic-bezier(0.38, 0.06, 0.22, 1) forwards;
+}
+
+.animate-page-curl-flap {
   background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.38) 50%,
-    transparent 100%
+    225deg,
+    #F6F4ED 0%,
+    #EDE8DA 38%,
+    #D6CEBA 64%,
+    #B99A53 96%,
+    #8E7132 100%
   );
-  transform: translateX(-140%) skewX(-18deg);
-  animation: benzazaShimmer 4.5s ease-in-out infinite;
-  pointer-events: none;
+  animation: pageCurlFlap 0.92s cubic-bezier(0.38, 0.06, 0.22, 1) forwards;
+}
+
+.animate-page-under-reveal {
+  animation: pageUnderReveal 0.92s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-page-turn-sheet {
+  transform-origin: bottom left;
+  animation: pageTurnSheet 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-writing-caret {
+  animation: caretBlink 0.75s step-end infinite;
+}
+
+@keyframes waveStepLeft {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  26% {
+    transform: translate3d(-28%, 0, 0);
+  }
+  36% {
+    transform: translate3d(-33%, 0, 0);
+  }
+  62% {
+    transform: translate3d(-66%, 0, 0);
+  }
+  72% {
+    transform: translate3d(-71%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-122%, 0, 0);
+  }
+}
+
+@keyframes waveRippleEdge {
+  0% {
+    transform: translateY(0%) scaleX(1);
+  }
+  30% {
+    transform: translateY(-2.2%) scaleX(1.08);
+  }
+  65% {
+    transform: translateY(1.8%) scaleX(1.14);
+  }
+  100% {
+    transform: translateY(-1.5%) scaleX(1.04);
+  }
+}
+
+.animate-wave-curtain-exit {
+  animation: waveStepLeft 0.96s cubic-bezier(0.32, 0.04, 0.24, 1) forwards;
+  will-change: transform;
+}
+
+.animate-wave-trail-1 {
+  animation: waveStepLeft 1.01s cubic-bezier(0.32, 0.04, 0.24, 1) 45ms forwards;
+  will-change: transform;
+}
+
+.animate-wave-trail-2 {
+  animation: waveStepLeft 1.05s cubic-bezier(0.32, 0.04, 0.24, 1) 95ms forwards;
+  will-change: transform;
+}
+
+.animate-wave-ripple {
+  transform-origin: left center;
+  animation: waveRippleEdge 0.96s ease-in-out forwards;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-benzaza-fade,
-  .animate-benzaza-float,
-  .animate-benzaza-float-delayed,
-  .btn-gold-shimmer::after {
+  .animate-editorial-reveal,
+  .animate-page-peel-out,
+  .animate-page-curl-flap,
+  .animate-page-under-reveal,
+  .animate-page-turn-sheet,
+  .animate-writing-caret,
+  .animate-wave-curtain-exit,
+  .animate-wave-trail-1,
+  .animate-wave-trail-2,
+  .animate-wave-ripple {
     animation: none !important;
   }
 }
-
