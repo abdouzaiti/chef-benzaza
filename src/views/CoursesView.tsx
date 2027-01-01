@@ -2,7 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { Course } from '../types';
 import { PastryWaveSeam, PastryWaveSweep } from '../components/PastryWaveOverlay';
-import { CoiffureStrandSeam, CoiffureStrandSweep } from '../components/CoiffureAnimationOverlay';
+import { CoiffureStrandSweep } from '../components/CoiffureAnimationOverlay';
+import { OvenDoorSweep } from '../components/OvenDoorOverlay';
+import { PizzaSpinSweep } from '../components/PizzaAnimationOverlay';
 import {
   Clock,
   GraduationCap,
@@ -360,6 +362,12 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
                       course.id === 'course-coiffure-homme' ||
                       course.category === 'hairdressing' ||
                       course.category === 'barber';
+                    const isCulinary =
+                      course.id === 'course-cuisine-traditionnelle' ||
+                      course.id === 'course-cuisine-restauration' ||
+                      course.category === 'culinary';
+                    const isPizza =
+                      course.id === 'course-pizza' || course.category === 'pizza';
 
                     return (
                     <article
@@ -376,7 +384,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
                         {/* Course Image */}
                         <div
                           className={`relative md:col-span-5 aspect-[4/4.5] md:aspect-auto bg-[#ECE8DB] overflow-hidden ${
-                            isPastry || isCoiffure
+                            isPastry
                               ? ''
                               : 'border-b md:border-b-0 md:border-r rtl:md:border-r-0 rtl:md:border-l border-[#103B30]/12'
                           }`}
@@ -446,24 +454,24 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
                           )}
 
                           {isCoiffure && (
-                            <>
-                              <CoiffureStrandSweep
-                                key={`catalog-coiffure-${course.id}-${activeCategory}`}
-                                solidTrail
-                              />
-                              {/* Desktop vertical big green half-ciseau seam into the details column */}
-                              <CoiffureStrandSeam
-                                side="right"
-                                variant="white"
-                                className="hidden md:block absolute -top-5 -bottom-5 -right-[1px] rtl:right-auto rtl:-left-[1px] rtl:-scale-x-100 h-[calc(100%+2.5rem)] w-[62px] z-20"
-                              />
-                              {/* Mobile horizontal silky S-strand seam into card details */}
-                              <CoiffureStrandSeam
-                                side="bottom"
-                                variant="white"
-                                className="md:hidden absolute -bottom-[1px] inset-x-0 z-20"
-                              />
-                            </>
+                            <CoiffureStrandSweep
+                              key={`catalog-coiffure-${course.id}-${activeCategory}`}
+                              solidTrail
+                            />
+                          )}
+
+                          {isCulinary && (
+                            <OvenDoorSweep
+                              key={`catalog-oven-${course.id}-${activeCategory}`}
+                              solidTrail
+                            />
+                          )}
+
+                          {isPizza && (
+                            <PizzaSpinSweep
+                              key={`catalog-pizza-${course.id}-${activeCategory}`}
+                              solidTrail
+                            />
                           )}
                         </div>
 

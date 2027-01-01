@@ -1,146 +1,13 @@
 import React from 'react';
 
-interface CoiffureStrandSeamProps {
-  side?: 'right' | 'bottom';
-  variant?: 'forest' | 'white';
-  className?: string;
-}
-
-/**
- * Big green half-ciseau (precision barber/coiffure half-scissor) SVG shape:
- * narrow honed upper blade, gold pivot screw medallion, hollow ergonomic handle ring,
- * and sculpted pinky-rest tang.
- */
-const HalfScissorShape: React.FC<{
-  className?: string;
-  showWhiteBackdrop?: boolean;
-}> = ({ className = '', showWhiteBackdrop = false }) => (
-  <svg
-    viewBox="0 0 120 600"
-    preserveAspectRatio="none"
-    aria-hidden="true"
-    className={className}
-  >
-    {/* For CoursesView cards: crisp white backing on the right side so the big green half-ciseau pops against the photo seam */}
-    {showWhiteBackdrop && (
-      <path
-        d="M 24 0 L 120 0 L 120 600 L 0 600 L 0 560 C 30 550, 48 518, 48 468 C 48 418, 30 374, 24 352 Z"
-        fill="#FFFFFF"
-      />
-    )}
-
-    {/* Soft warm ivory metallic shadow rim behind the big green half-scissor */}
-    <path
-      d="M 0 0 L 30 0 L 42 22 C 52 130, 58 245, 60 350 C 98 370, 114 416, 112 468 C 110 520, 88 554, 56 566 C 74 578, 92 588, 102 600 L 0 600 Z"
-      fill="#F6F4ED"
-      fillOpacity="0.28"
-    />
-
-    {/* Big Forest Green (#103B30) Half-Ciseau body with true hollow handle ring */}
-    <path
-      fillRule="evenodd"
-      d="M 0 0 L 22 0 L 34 24 C 44 132, 50 246, 52 350 C 90 368, 106 416, 104 468 C 102 520, 80 554, 48 566 C 68 578, 86 588, 96 600 L 0 600 Z M 52 404 C 34 404, 22 432, 22 468 C 22 504, 34 530, 54 530 C 72 530, 84 502, 84 468 C 84 434, 72 404, 52 404 Z"
-      fill="#103B30"
-    />
-
-    {/* Honed specular steel bevel along the scissor blade */}
-    <path
-      d="M 14 0 L 22 0 L 34 24 C 44 132, 50 246, 52 350 L 34 350 C 32 246, 26 132, 14 0 Z"
-      fill="#F6F4ED"
-      fillOpacity="0.14"
-    />
-
-    {/* Continuous golden cutting edge + handle ring outline */}
-    <path
-      d="M 22 0 L 34 24 C 44 132, 50 246, 52 350 C 90 368, 106 416, 104 468 C 102 520, 80 554, 48 566 C 68 578, 86 588, 96 600"
-      fill="none"
-      stroke="#B99A53"
-      strokeWidth="2"
-      strokeOpacity="0.95"
-      vectorEffect="nonScalingStroke"
-    />
-
-    {/* Inner handle ring gold rim */}
-    <path
-      d="M 52 404 C 34 404, 22 432, 22 468 C 22 504, 34 530, 54 530 C 72 530, 84 502, 84 468 C 84 434, 72 404, 52 404 Z"
-      fill="none"
-      stroke="#B99A53"
-      strokeWidth="1.7"
-      strokeOpacity="0.9"
-      vectorEffect="nonScalingStroke"
-    />
-
-    {/* Precision gold pivot screw */}
-    <circle cx="28" cy="350" r="8" fill="#B99A53" stroke="#F6F4ED" strokeWidth="1.2" />
-    <circle cx="28" cy="350" r="3.2" fill="#103B30" />
-  </svg>
-);
-
-/**
- * Resting ambient Big Green Half-Ciseau seam divider
- * for Coiffure femme & Coiffure homme formations.
- */
-export const CoiffureStrandSeam: React.FC<CoiffureStrandSeamProps> = ({
-  side = 'right',
-  variant = 'forest',
-  className = '',
-}) => {
-  if (side === 'bottom') {
-    return (
-      <svg
-        viewBox="0 0 600 96"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        className={`pointer-events-none select-none w-full h-14 ${className}`}
-      >
-        {/* Card white background seam underneath */}
-        <path
-          d="M 0 96 L 0 72 L 600 72 L 600 96 Z"
-          fill="#FFFFFF"
-        />
-        {/* Horizontal Big Green Half-Ciseau along mobile portrait bottom */}
-        <path
-          fillRule="evenodd"
-          d="M 0 96 L 0 74 L 24 62 C 132 52, 246 46, 350 44 C 368 12, 416 0, 468 2 C 520 4, 554 22, 566 50 C 578 34, 588 18, 600 10 L 600 96 Z M 404 46 C 404 62, 432 72, 468 72 C 504 72, 530 62, 530 44 C 530 28, 502 18, 468 18 C 434 18, 404 28, 404 46 Z"
-          fill="#103B30"
-        />
-        <path
-          d="M 0 74 L 24 62 C 132 52, 246 46, 350 44 C 368 12, 416 0, 468 2 C 520 4, 554 22, 566 50 C 578 34, 588 18, 600 10"
-          fill="none"
-          stroke="#B99A53"
-          strokeWidth="1.9"
-          strokeOpacity="0.95"
-          vectorEffect="nonScalingStroke"
-        />
-        <path
-          d="M 404 46 C 404 62, 432 72, 468 72 C 504 72, 530 62, 530 44 C 530 28, 502 18, 468 18 C 434 18, 404 28, 404 46 Z"
-          fill="none"
-          stroke="#B99A53"
-          strokeWidth="1.6"
-          strokeOpacity="0.88"
-          vectorEffect="nonScalingStroke"
-        />
-        <circle cx="350" cy="64" r="7" fill="#B99A53" stroke="#F6F4ED" strokeWidth="1.2" />
-        <circle cx="350" cy="64" r="2.8" fill="#103B30" />
-      </svg>
-    );
-  }
-
-  return (
-    <HalfScissorShape
-      showWhiteBackdrop={variant === 'white'}
-      className={`pointer-events-none select-none animate-coiffure-silk-float ${className}`}
-    />
-  );
-};
-
 interface CoiffureStrandSweepProps {
   /** Solid cover mode for initial card reveals with no previous portrait */
   solidTrail?: boolean;
 }
 
 /**
- * Big Green Half-Ciseau sweep transition moving right -> left across the portrait.
+ * Complete two-blade Forest Green & Gold barber scissor transition rising from
+ * the bottom edge, snipping shut as it climbs to cut away the outgoing photo.
  */
 export const CoiffureStrandSweep: React.FC<CoiffureStrandSweepProps> = ({
   solidTrail = false,
@@ -151,67 +18,114 @@ export const CoiffureStrandSweep: React.FC<CoiffureStrandSweepProps> = ({
       aria-hidden="true"
       className="wave-transition-layer pointer-events-none absolute inset-0 overflow-hidden z-30"
     >
-      {/* Trailing Ivory Metallic Steel Sheen Blade (#F6F4ED) */}
-      <div
-        className={`absolute inset-y-0 left-0 w-full z-[1] animate-coiffure-trail-2 ${
-          solidTrail ? 'bg-[#F6F4ED]' : ''
-        }`}
-      >
-        <svg
-          viewBox="0 0 120 600"
-          preserveAspectRatio="none"
-          className="absolute -top-6 -bottom-6 left-[calc(100%-2px)] h-[calc(100%+3rem)] w-[94px] sm:w-[116px] animate-coiffure-silk-flow"
-        >
-          <path
-            fillRule="evenodd"
-            d="M 0 0 L 24 0 L 38 24 C 48 132, 54 246, 56 350 C 94 368, 110 416, 108 468 C 106 520, 84 554, 52 566 C 72 578, 90 588, 100 600 L 0 600 Z M 56 404 C 38 404, 26 432, 26 468 C 26 504, 38 530, 58 530 C 76 530, 88 502, 88 468 C 88 434, 76 404, 56 404 Z"
-            fill="#F6F4ED"
-          />
-          <path
-            d="M 24 0 L 38 24 C 48 132, 54 246, 56 350 C 94 368, 110 416, 108 468 C 106 520, 84 554, 52 566 C 72 578, 90 588, 100 600"
-            fill="none"
-            stroke="#B99A53"
-            strokeWidth="2"
-            strokeOpacity="0.9"
-            vectorEffect="nonScalingStroke"
-          />
-        </svg>
-      </div>
+      {/* Solid Forest Green cover curtain for initial card reveals (cut away bottom -> top) */}
+      {solidTrail && (
+        <div className="absolute inset-0 bg-[#103B30] z-[1] animate-coiffure-comb-out">
+          <div className="absolute inset-0 bg-gradient-to-t from-[#F6F4ED]/12 via-transparent to-transparent" />
+        </div>
+      )}
 
-      {/* Trailing Deep Emerald Half-Ciseau Shadow (#184E40) */}
-      <div
-        className={`absolute inset-y-0 left-0 w-full z-[2] animate-coiffure-trail-1 ${
-          solidTrail ? 'bg-[#184E40]' : ''
-        }`}
-      >
-        <svg
-          viewBox="0 0 120 600"
-          preserveAspectRatio="none"
-          className="absolute -top-6 -bottom-6 left-[calc(100%-2px)] h-[calc(100%+3rem)] w-[88px] sm:w-[108px] animate-coiffure-silk-flow"
-        >
-          <path
-            fillRule="evenodd"
-            d="M 0 0 L 22 0 L 34 24 C 44 132, 50 246, 52 350 C 90 368, 106 416, 104 468 C 102 520, 80 554, 48 566 C 68 578, 86 588, 96 600 L 0 600 Z M 52 404 C 34 404, 22 432, 22 468 C 22 504, 34 530, 54 530 C 72 530, 84 502, 84 468 C 84 434, 72 404, 52 404 Z"
-            fill="#184E40"
-          />
-          <path
-            d="M 22 0 L 34 24 C 44 132, 50 246, 52 350 C 90 368, 106 416, 104 468 C 102 520, 80 554, 48 566 C 68 578, 86 588, 96 600"
-            fill="none"
-            stroke="#F6F4ED"
-            strokeWidth="1.5"
-            strokeOpacity="0.6"
-            vectorEffect="nonScalingStroke"
-          />
-        </svg>
-      </div>
+      {/* Rising cut plane synced 1:1 with the bottom-up photo clip */}
+      <div className="absolute inset-0 z-[2] animate-coiffure-scissor-climb">
+        {/* Crisp horizontal gold & ivory cut edge slicing upward */}
+        <div className="absolute bottom-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#B99A53] to-transparent opacity-95 shadow-[0_0_8px_rgba(185,154,83,0.65)]" />
+        {/* Soft shadow cast onto the newly uncovered picture below the cut line */}
+        <div className="absolute top-full inset-x-0 h-5 bg-gradient-to-b from-[#0A261E]/38 to-transparent" />
 
-      {/* Leading Big Forest Green Half-Ciseau (#103B30) + Gold Pivot & Blade Edge */}
-      <div
-        className={`absolute inset-y-0 left-0 w-full z-[3] animate-coiffure-curtain-exit ${
-          solidTrail ? 'bg-[#103B30]' : ''
-        }`}
-      >
-        <HalfScissorShape className="absolute -top-6 -bottom-6 left-[calc(100%-2px)] h-[calc(100%+3rem)] w-[82px] sm:w-[100px] animate-coiffure-silk-flow" />
+        {/* Complete Articulated Forest Green (#103B30) & Gold (#B99A53) Scissor */}
+        <svg
+          viewBox="0 0 240 420"
+          aria-hidden="true"
+          className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[62%] w-[160px] h-[280px] sm:w-[196px] sm:h-[343px] drop-shadow-[0_12px_20px_rgba(10,38,30,0.48)]"
+        >
+          {/* Left-handle / Right-tip blade */}
+          <g className="animate-coiffure-blade-left">
+            <path
+              fillRule="evenodd"
+              d="M 121 16 L 120 194 C 124 204, 124 218, 118 228 C 115 268, 114 310, 116 346 C 118 372, 106 386, 90 385 C 72 384, 65 364, 72 344 C 78 326, 94 282, 106 232 C 104 218, 104 202, 108 192 C 110 132, 114 72, 121 16 Z M 92 345 A 14 14 0 1 0 92 373 A 14 14 0 1 0 92 345 Z"
+              fill="#103B30"
+            />
+            <path
+              d="M 121 16 L 120 194 L 113 194 C 114 134, 117 74, 121 16 Z"
+              fill="#F6F4ED"
+              fillOpacity="0.16"
+            />
+            <path
+              d="M 121 16 L 120 194"
+              fill="none"
+              stroke="#B99A53"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 121 16 C 114 72, 110 132, 108 192 C 104 202, 104 218, 106 232 C 94 282, 78 326, 72 344 C 65 364, 72 384, 90 385 C 106 386, 118 372, 116 346"
+              fill="none"
+              stroke="#B99A53"
+              strokeWidth="1.6"
+              strokeOpacity="0.9"
+            />
+            <circle
+              cx="92"
+              cy="359"
+              r="14"
+              fill="none"
+              stroke="#B99A53"
+              strokeWidth="1.7"
+              strokeOpacity="0.9"
+            />
+          </g>
+
+          {/* Right-handle / Left-tip blade (symmetrically mirrored) + barber pinky rest */}
+          <g className="animate-coiffure-blade-right">
+            <g transform="translate(240, 0) scale(-1, 1)">
+              <path
+                fillRule="evenodd"
+                d="M 121 16 L 120 194 C 124 204, 124 218, 118 228 C 115 268, 114 310, 116 346 C 118 372, 106 386, 90 385 C 72 384, 65 364, 72 344 C 78 326, 94 282, 106 232 C 104 218, 104 202, 108 192 C 110 132, 114 72, 121 16 Z M 92 345 A 14 14 0 1 0 92 373 A 14 14 0 1 0 92 345 Z"
+                fill="#184E40"
+              />
+              <path
+                d="M 121 16 L 120 194 L 113 194 C 114 134, 117 74, 121 16 Z"
+                fill="#F6F4ED"
+                fillOpacity="0.2"
+              />
+              <path
+                d="M 121 16 L 120 194"
+                fill="none"
+                stroke="#B99A53"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 121 16 C 114 72, 110 132, 108 192 C 104 202, 104 218, 106 232 C 94 282, 78 326, 72 344 C 65 364, 72 384, 90 385 C 106 386, 118 372, 116 346"
+                fill="none"
+                stroke="#B99A53"
+                strokeWidth="1.6"
+                strokeOpacity="0.9"
+              />
+              <circle
+                cx="92"
+                cy="359"
+                r="14"
+                fill="none"
+                stroke="#B99A53"
+                strokeWidth="1.7"
+                strokeOpacity="0.9"
+              />
+            </g>
+            <path
+              d="M 164 366 C 176 373, 184 386, 179 396 C 175 397, 169 387, 158 380 Z"
+              fill="#103B30"
+              stroke="#B99A53"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+          </g>
+
+          {/* Precision Gold Pivot Screw Medallion */}
+          <circle cx="120" cy="210" r="9" fill="#B99A53" stroke="#F6F4ED" strokeWidth="1.3" />
+          <circle cx="120" cy="210" r="5.5" fill="none" stroke="#103B30" strokeWidth="0.9" strokeOpacity="0.45" />
+          <line x1="115.5" y1="206.5" x2="124.5" y2="213.5" stroke="#103B30" strokeWidth="2.1" strokeLinecap="round" />
+        </svg>
       </div>
     </div>
   );

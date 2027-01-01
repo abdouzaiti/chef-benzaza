@@ -2,7 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
 import { Course } from '../types';
 import { PastryWaveSeam, PastryWaveSweep } from '../components/PastryWaveOverlay';
-import { CoiffureStrandSeam, CoiffureStrandSweep } from '../components/CoiffureAnimationOverlay';
+import { CoiffureStrandSweep } from '../components/CoiffureAnimationOverlay';
+import { OvenDoorSweep } from '../components/OvenDoorOverlay';
+import { PizzaSpinSweep } from '../components/PizzaAnimationOverlay';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -140,6 +142,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
         activeCourse.id === 'course-coiffure-homme' ||
         activeCourse.category === 'hairdressing' ||
         activeCourse.category === 'barber')
+  );
+  const isCulinaryFormation = Boolean(
+    activeCourse &&
+      (activeCourse.id === 'course-cuisine-traditionnelle' ||
+        activeCourse.id === 'course-cuisine-restauration' ||
+        activeCourse.category === 'culinary')
+  );
+  const isPizzaFormation = Boolean(
+    activeCourse &&
+      (activeCourse.id === 'course-pizza' || activeCourse.category === 'pizza')
   );
 
   const triggerFormationChange = useCallback(
@@ -706,7 +718,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     key={`sheet-${activeCourse.id}-${turnKey}`}
                     className={`space-y-5 ${
                       turnKey > 0
-                        ? isPastryFormation || isCoiffureFormation
+                        ? isPastryFormation ||
+                          isCoiffureFormation ||
+                          isCulinaryFormation ||
+                          isPizzaFormation
                           ? 'animate-wave-panel-glide'
                           : 'animate-page-turn-sheet'
                         : ''
@@ -845,21 +860,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   </div>
                 </div>
 
-                {/* Right Portrait — pastry wave, coiffure silk-comb sweep, or page peel */}
-                <div className="lg:col-span-6 order-1 lg:order-2 lg:py-10">
-                  <div className="aspect-[4/3.6] relative overflow-hidden bg-[#0A261E] border border-[#103B30]/20 shadow-sm">
+                {/* Right Portrait — pastry wave, coiffure scissor cut, or page peel */}
+                <div className="lg:col-span-6 order-1 lg:order-2 pb-4 lg:py-10">
+                  <div className="aspect-[4/3.6] relative overflow-hidden bg-[#0A261E] rounded-tl-[64px] sm:rounded-tl-[88px] rounded-br-[64px] sm:rounded-br-[88px] rounded-tr-[20px] rounded-bl-[20px] rtl:rounded-tl-[20px] rtl:rounded-br-[20px] rtl:rounded-tr-[64px] rtl:sm:rounded-tr-[88px] rtl:rounded-bl-[64px] rtl:sm:rounded-bl-[88px] border-[3px] border-[#B99A53] ring-[6px] ring-[#0A261E]/90 shadow-[0_24px_50px_-12px_rgba(10,38,30,0.55)]">
+                    {/* Inner couture gold hairline passe-partout & diamond corner accents */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-[10px] sm:inset-[12px] z-[26] rounded-tl-[52px] sm:rounded-tl-[74px] rounded-br-[52px] sm:rounded-br-[74px] rounded-tr-[11px] rounded-bl-[11px] rtl:rounded-tl-[11px] rtl:rounded-br-[11px] rtl:rounded-tr-[52px] rtl:sm:rounded-tr-[74px] rtl:rounded-bl-[52px] rtl:sm:rounded-bl-[74px] border border-[#B99A53]/55 shadow-[inset_0_0_28px_rgba(10,38,30,0.28)]"
+                    >
+                      <span className="absolute top-2.5 right-2.5 rtl:right-auto rtl:left-2.5 w-2 h-2 rotate-45 bg-[#B99A53] shadow-[0_0_8px_rgba(185,154,83,0.75)]" />
+                      <span className="absolute bottom-2.5 left-2.5 rtl:left-auto rtl:right-2.5 w-2 h-2 rotate-45 bg-[#B99A53] shadow-[0_0_8px_rgba(185,154,83,0.75)]" />
+                    </div>
+
                     {/* Ambient seam extending the #103B30 panel on desktop */}
                     {isPastryFormation && (
                       <PastryWaveSeam
                         side="right"
                         className="hidden lg:block absolute -top-5 -bottom-5 -left-[2px] rtl:left-auto rtl:-right-[2px] rtl:-scale-x-100 h-[calc(100%+2.5rem)] w-[52px] z-[25]"
-                      />
-                    )}
-                    {isCoiffureFormation && (
-                      <CoiffureStrandSeam
-                        side="right"
-                        variant="forest"
-                        className="hidden lg:block absolute -top-5 -bottom-5 -left-[2px] rtl:left-auto rtl:-right-[2px] rtl:-scale-x-100 h-[calc(100%+2.5rem)] w-[74px] z-[25]"
                       />
                     )}
 
@@ -871,14 +888,30 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         alt={activeCourse.title[language] || activeCourse.title.fr}
                         referrerPolicy="no-referrer"
                         className={`absolute inset-0 w-full h-full object-cover object-top z-10 ${
-                          turnKey > 0 ? 'animate-page-under-reveal' : ''
+                          turnKey > 0 && prevCourse && prevCourse.id !== activeCourse.id
+                            ? isCulinaryFormation
+                              ? 'animate-oven-next-in'
+                              : isPastryFormation
+                              ? 'animate-sitar-next-reveal'
+                              : 'animate-page-under-reveal'
+                            : turnKey > 0
+                            ? 'animate-page-under-reveal'
+                            : ''
                         }`}
                       />
                     ) : (
                       <div
                         key={`in-empty-${activeCourse.id}-${turnKey}`}
                         className={`absolute inset-0 z-10 bg-[#103B30] flex flex-col items-center justify-center p-8 text-center gap-4 ${
-                          turnKey > 0 ? 'animate-page-under-reveal' : ''
+                          turnKey > 0 && prevCourse && prevCourse.id !== activeCourse.id
+                            ? isCulinaryFormation
+                              ? 'animate-oven-next-in'
+                              : isPastryFormation
+                              ? 'animate-sitar-next-reveal'
+                              : 'animate-page-under-reveal'
+                            : turnKey > 0
+                            ? 'animate-page-under-reveal'
+                            : ''
                         }`}
                       >
                         <img
@@ -910,6 +943,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         solidTrail
                       />
                     )}
+                    {turnKey === 0 && isCulinaryFormation && (
+                      <OvenDoorSweep
+                        key={`oven-init-${activeCourse.id}`}
+                        solidTrail
+                      />
+                    )}
+                    {turnKey === 0 && isPizzaFormation && (
+                      <PizzaSpinSweep
+                        key={`pizza-init-${activeCourse.id}`}
+                        solidTrail
+                      />
+                    )}
 
                     {/* Transition animation when switching formations */}
                     {prevCourse && prevCourse.id !== activeCourse.id && (
@@ -921,7 +966,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                               src={prevCourse.image}
                               alt={prevCourse.title[language] || prevCourse.title.fr}
                               referrerPolicy="no-referrer"
-                              className="absolute inset-0 w-full h-full object-cover object-top z-20 pointer-events-none animate-wave-sweep-out"
+                              className="absolute inset-0 w-full h-full object-cover object-top z-20 pointer-events-none animate-sitar-prev-hide"
                             />
                           )}
                           <PastryWaveSweep key={`wave-sweep-${activeCourse.id}-${turnKey}`} />
@@ -937,7 +982,42 @@ export const HomeView: React.FC<HomeViewProps> = ({
                               className="absolute inset-0 w-full h-full object-cover object-top z-20 pointer-events-none animate-coiffure-comb-out"
                             />
                           )}
-                          <CoiffureStrandSweep key={`coiffure-sweep-${activeCourse.id}-${turnKey}`} />
+                          <CoiffureStrandSweep
+                            key={`coiffure-sweep-${activeCourse.id}-${turnKey}`}
+                            solidTrail={!prevCourse.image}
+                          />
+                        </>
+                      ) : isCulinaryFormation ? (
+                        <>
+                          {prevCourse.image && (
+                            <img
+                              key={`oven-out-${prevCourse.id}-${turnKey}`}
+                              src={prevCourse.image}
+                              alt={prevCourse.title[language] || prevCourse.title.fr}
+                              referrerPolicy="no-referrer"
+                              className="absolute inset-0 w-full h-full object-cover object-top z-20 pointer-events-none animate-oven-prev-out"
+                            />
+                          )}
+                          <OvenDoorSweep
+                            key={`oven-sweep-${activeCourse.id}-${turnKey}`}
+                            solidTrail={!prevCourse.image}
+                          />
+                        </>
+                      ) : isPizzaFormation ? (
+                        <>
+                          {prevCourse.image && (
+                            <img
+                              key={`pizza-out-${prevCourse.id}-${turnKey}`}
+                              src={prevCourse.image}
+                              alt={prevCourse.title[language] || prevCourse.title.fr}
+                              referrerPolicy="no-referrer"
+                              className="absolute inset-0 w-full h-full object-cover object-top z-20 pointer-events-none animate-pizza-wipe-out"
+                            />
+                          )}
+                          <PizzaSpinSweep
+                            key={`pizza-sweep-${activeCourse.id}-${turnKey}`}
+                            solidTrail={!prevCourse.image}
+                          />
                         </>
                       ) : (
                         <>

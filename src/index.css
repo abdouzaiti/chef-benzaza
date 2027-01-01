@@ -314,89 +314,187 @@
   will-change: transform, opacity;
 }
 
-@keyframes coiffureCombSwipe {
+@keyframes sitarDrawCycle {
   0% {
-    transform: translate3d(0%, 0, 0);
+    transform: translate3d(-112%, 0, 0);
   }
-  18% {
-    transform: translate3d(-12%, 0, 0);
+  34% {
+    transform: translate3d(2%, 0, 0);
   }
-  58% {
-    transform: translate3d(-66%, 0, 0);
+  44% {
+    transform: translate3d(2%, 0, 0);
+  }
+  62% {
+    transform: translate3d(-32%, 0, 0);
+  }
+  78% {
+    transform: translate3d(-68%, 0, 0);
   }
   100% {
     transform: translate3d(-124%, 0, 0);
   }
 }
 
-@keyframes coiffureCombClipOut {
-  0% {
-    clip-path: inset(0 0% 0 0);
+@keyframes sitarPrevHide {
+  0%, 34% {
+    opacity: 1;
   }
-  18% {
-    clip-path: inset(0 12% 0 0);
-  }
-  58% {
-    clip-path: inset(0 66% 0 0);
-  }
-  100% {
-    clip-path: inset(0 100% 0 0);
+  39%, 100% {
+    opacity: 0;
   }
 }
 
-@keyframes coiffureScissorGlide {
-  0% {
-    transform: translateY(0%) rotate(0deg);
+@keyframes sitarNextReveal {
+  0%, 35% {
+    opacity: 0;
   }
-  28% {
-    transform: translateY(-1%) rotate(-2.5deg);
-  }
-  58% {
-    transform: translateY(0.8%) rotate(1.2deg);
-  }
-  100% {
-    transform: translateY(0%) rotate(0deg);
+  40%, 100% {
+    opacity: 1;
   }
 }
 
-@keyframes coiffureScissorIdle {
-  0%, 100% {
-    transform: rotate(-1.2deg) translateY(-1%);
+.animate-sitar-curtain-cycle {
+  animation: sitarDrawCycle 1.48s cubic-bezier(0.34, 0.06, 0.24, 1) forwards;
+  will-change: transform;
+}
+
+.animate-sitar-trail-1 {
+  animation: sitarDrawCycle 1.48s cubic-bezier(0.34, 0.06, 0.24, 1) 30ms forwards;
+  will-change: transform;
+}
+
+.animate-sitar-trail-2 {
+  animation: sitarDrawCycle 1.48s cubic-bezier(0.34, 0.06, 0.24, 1) 60ms forwards;
+  will-change: transform;
+}
+
+.animate-sitar-prev-hide {
+  animation: sitarPrevHide 1.48s linear forwards;
+  will-change: opacity;
+}
+
+.animate-sitar-next-reveal {
+  animation: sitarNextReveal 1.48s linear forwards;
+  will-change: opacity;
+}
+
+@keyframes coiffureCutPhotoOut {
+  0% {
+    clip-path: inset(0 0 0% 0);
   }
-  50% {
-    transform: rotate(1.4deg) translateY(1%);
+  10% {
+    clip-path: inset(0 0 0% 0);
+  }
+  24% {
+    clip-path: inset(0 0 32% 0);
+  }
+  38% {
+    clip-path: inset(0 0 38% 0);
+  }
+  54% {
+    clip-path: inset(0 0 68% 0);
+  }
+  68% {
+    clip-path: inset(0 0 74% 0);
+  }
+  84% {
+    clip-path: inset(0 0 100% 0);
+  }
+  100% {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@keyframes coiffureScissorClimb {
+  0% {
+    transform: translate3d(0, 34%, 0);
+  }
+  10% {
+    transform: translate3d(0, 0%, 0);
+  }
+  24% {
+    transform: translate3d(0, -32%, 0);
+  }
+  38% {
+    transform: translate3d(0, -38%, 0);
+  }
+  54% {
+    transform: translate3d(0, -68%, 0);
+  }
+  68% {
+    transform: translate3d(0, -74%, 0);
+  }
+  84% {
+    transform: translate3d(0, -102%, 0);
+  }
+  100% {
+    transform: translate3d(0, -185%, 0);
+  }
+}
+
+@keyframes coiffureBladeLeftSnip {
+  0%, 10% {
+    transform: rotate(22deg);
+  }
+  24% {
+    transform: rotate(0deg);
+  }
+  38% {
+    transform: rotate(20deg);
+  }
+  54% {
+    transform: rotate(0deg);
+  }
+  68% {
+    transform: rotate(18deg);
+  }
+  84%, 100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes coiffureBladeRightSnip {
+  0%, 10% {
+    transform: rotate(-22deg);
+  }
+  24% {
+    transform: rotate(0deg);
+  }
+  38% {
+    transform: rotate(-20deg);
+  }
+  54% {
+    transform: rotate(0deg);
+  }
+  68% {
+    transform: rotate(-18deg);
+  }
+  84%, 100% {
+    transform: rotate(0deg);
   }
 }
 
 .animate-coiffure-comb-out {
-  animation: coiffureCombClipOut 0.96s cubic-bezier(0.28, 0.08, 0.2, 1) forwards;
+  animation: coiffureCutPhotoOut 1.12s linear forwards;
   will-change: clip-path;
 }
 
-.animate-coiffure-curtain-exit {
-  animation: coiffureCombSwipe 0.96s cubic-bezier(0.28, 0.08, 0.2, 1) forwards;
+.animate-coiffure-scissor-climb {
+  animation: coiffureScissorClimb 1.12s linear forwards;
   will-change: transform;
 }
 
-.animate-coiffure-trail-1 {
-  animation: coiffureCombSwipe 1.02s cubic-bezier(0.28, 0.08, 0.2, 1) 45ms forwards;
+.animate-coiffure-blade-left {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: coiffureBladeLeftSnip 1.12s ease-in-out forwards;
   will-change: transform;
 }
 
-.animate-coiffure-trail-2 {
-  animation: coiffureCombSwipe 1.08s cubic-bezier(0.28, 0.08, 0.2, 1) 95ms forwards;
-  will-change: transform;
-}
-
-.animate-coiffure-silk-flow {
-  transform-origin: 28px 58%;
-  animation: coiffureScissorGlide 0.96s ease-in-out forwards;
-  will-change: transform;
-}
-
-.animate-coiffure-silk-float {
-  transform-origin: 28px 58%;
-  animation: coiffureScissorIdle 4.4s ease-in-out infinite;
+.animate-coiffure-blade-right {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: coiffureBladeRightSnip 1.12s ease-in-out forwards;
   will-change: transform;
 }
 
@@ -432,6 +530,271 @@
   will-change: transform, opacity;
 }
 
+@keyframes ovenPrevOut {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: brightness(1);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(0.98) translateY(0);
+    filter: brightness(0.96);
+  }
+  42% {
+    opacity: 0;
+    transform: scale(0.84) translateY(10px);
+    filter: brightness(0.45) blur(2px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.84) translateY(10px);
+  }
+}
+
+@keyframes ovenNextIn {
+  0%, 42% {
+    opacity: 0;
+    transform: scale(0.86) translateY(6px);
+    filter: brightness(0.72);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: brightness(1.06);
+  }
+  88%, 100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes ovenDoorCycle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1) rotateX(0deg);
+  }
+  10% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotateX(0deg);
+  }
+  40% {
+    opacity: 1;
+    transform: translate3d(0, -4%, -95px) scale(0.78) rotateX(-72deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(0, -4%, -95px) scale(0.78) rotateX(-72deg);
+  }
+  86% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotateX(0deg);
+  }
+  92% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotateX(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1) rotateX(0deg);
+  }
+}
+
+@keyframes ovenDoorOpenReveal {
+  0%, 14% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotateX(0deg);
+  }
+  74% {
+    opacity: 1;
+    transform: translate3d(0, -4%, -95px) scale(0.78) rotateX(-76deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -4%, -105px) scale(0.74) rotateX(-82deg);
+  }
+}
+
+@keyframes ovenHeatGlow {
+  0%, 12% {
+    opacity: 0;
+  }
+  38%, 62% {
+    opacity: 0.95;
+  }
+  88%, 100% {
+    opacity: 0;
+  }
+}
+
+.animate-oven-prev-out {
+  animation: ovenPrevOut 2.25s ease-in-out forwards;
+  will-change: transform, opacity, filter;
+}
+
+.animate-oven-next-in {
+  animation: ovenNextIn 2.25s ease-out forwards;
+  will-change: transform, opacity, filter;
+}
+
+.animate-oven-door-cycle {
+  animation: ovenDoorCycle 2.25s cubic-bezier(0.36, 0.06, 0.24, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-oven-door-open-reveal {
+  animation: ovenDoorOpenReveal 1.55s cubic-bezier(0.28, 0.08, 0.22, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-oven-heat-glow {
+  animation: ovenHeatGlow 2.25s ease-in-out forwards;
+  will-change: opacity;
+}
+
+@keyframes pizzaFlyAcross {
+  0% {
+    opacity: 0;
+    transform: translate3d(102%, -2%, 0) scale(0.84);
+  }
+  8% {
+    opacity: 1;
+    transform: translate3d(92%, 8%, 0) scale(0.92);
+  }
+  25% {
+    opacity: 1;
+    transform: translate3d(75%, 25%, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(50%, 50%, 0) scale(1.06);
+  }
+  75% {
+    opacity: 1;
+    transform: translate3d(25%, 75%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-12%, 112%, 0) scale(0.84);
+  }
+}
+
+@keyframes pizzaWheelSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(-540deg);
+  }
+}
+
+@keyframes pizzaWipeOut {
+  0% {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 100% 100%, 0% 100%);
+  }
+  25% {
+    clip-path: polygon(0% 0%, 50% 0%, 100% 50%, 100% 100%, 0% 100%);
+  }
+  50% {
+    clip-path: polygon(0% 0%, 0% 0%, 100% 100%, 100% 100%, 0% 100%);
+  }
+  75% {
+    clip-path: polygon(0% 50%, 0% 50%, 50% 100%, 50% 100%, 0% 100%);
+  }
+  100% {
+    clip-path: polygon(0% 100%, 0% 100%, 0% 100%, 0% 100%, 0% 100%);
+  }
+}
+
+@keyframes dokhanFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 14px, 0) scale(0.62);
+  }
+  25% {
+    opacity: 0.78;
+  }
+  65% {
+    opacity: 0.5;
+    transform: translate3d(-16px, -22px, 0) scale(1.24);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-34px, -54px, 0) scale(1.55);
+  }
+}
+
+@keyframes dokhanTrailWisp {
+  0% {
+    opacity: 0;
+    transform: translate3d(-6px, 6px, 0) scale(0.75);
+  }
+  20% {
+    opacity: 0.92;
+  }
+  75% {
+    opacity: 0.72;
+    transform: translate3d(12px, -12px, 0) scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(24px, -24px, 0) scale(1.28);
+  }
+}
+
+.animate-pizza-fly-across {
+  animation: pizzaFlyAcross 1.28s cubic-bezier(0.38, 0.06, 0.22, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-pizza-wheel-spin {
+  animation: pizzaWheelSpin 1.28s linear forwards;
+  will-change: transform;
+}
+
+.animate-pizza-wipe-out {
+  animation: pizzaWipeOut 1.28s cubic-bezier(0.38, 0.06, 0.22, 1) forwards;
+  will-change: clip-path;
+}
+
+.animate-pizza-green-curl {
+  background: linear-gradient(
+    225deg,
+    #184E40 0%,
+    #103B30 42%,
+    #0A261E 74%,
+    #B99A53 96%,
+    #8E7132 100%
+  );
+  animation: pageCurlFlap 1.28s cubic-bezier(0.38, 0.06, 0.22, 1) forwards;
+}
+
+.animate-dokhan-cloud-1 {
+  animation: dokhanFloat 1.2s ease-out 40ms forwards;
+  will-change: transform, opacity;
+}
+
+.animate-dokhan-cloud-2 {
+  animation: dokhanFloat 1.26s ease-out 180ms forwards;
+  will-change: transform, opacity;
+}
+
+.animate-dokhan-cloud-3 {
+  animation: dokhanFloat 1.3s ease-out 340ms forwards;
+  will-change: transform, opacity;
+}
+
+.animate-dokhan-cloud-4 {
+  animation: dokhanFloat 1.24s ease-out 520ms forwards;
+  will-change: transform, opacity;
+}
+
+.animate-dokhan-trail-wisp {
+  animation: dokhanTrailWisp 1.28s ease-out forwards;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-editorial-reveal,
   .animate-page-peel-out,
@@ -446,14 +809,31 @@
   .animate-wave-sweep-out,
   .animate-wave-ambient-float,
   .animate-wave-panel-glide,
+  .animate-sitar-curtain-cycle,
+  .animate-sitar-trail-1,
+  .animate-sitar-trail-2,
+  .animate-sitar-prev-hide,
+  .animate-sitar-next-reveal,
   .animate-coiffure-comb-out,
-  .animate-coiffure-curtain-exit,
-  .animate-coiffure-trail-1,
-  .animate-coiffure-trail-2,
-  .animate-coiffure-silk-flow,
-  .animate-coiffure-silk-float,
+  .animate-coiffure-scissor-climb,
+  .animate-coiffure-blade-left,
+  .animate-coiffure-blade-right,
   .animate-reg-step-forward,
-  .animate-reg-step-back {
+  .animate-reg-step-back,
+  .animate-oven-prev-out,
+  .animate-oven-next-in,
+  .animate-oven-door-cycle,
+  .animate-oven-door-open-reveal,
+  .animate-oven-heat-glow,
+  .animate-pizza-fly-across,
+  .animate-pizza-wheel-spin,
+  .animate-pizza-wipe-out,
+  .animate-pizza-green-curl,
+  .animate-dokhan-cloud-1,
+  .animate-dokhan-cloud-2,
+  .animate-dokhan-cloud-3,
+  .animate-dokhan-cloud-4,
+  .animate-dokhan-trail-wisp {
     animation: none !important;
   }
   .wave-transition-layer {

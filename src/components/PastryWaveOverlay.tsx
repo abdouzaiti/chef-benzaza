@@ -75,31 +75,41 @@ export const PastryWaveSeam: React.FC<PastryWaveSeamProps> = ({
 };
 
 interface PastryWaveSweepProps {
-  /** Solid cream cover mode for initial card reveals with no previous image */
+  /** Initial-reveal mode starts closed and parts right -> left */
   solidTrail?: boolean;
 }
 
 /**
- * Synchronized layered stepped-wave sweep moving right -> left.
- * Pairs pixel-for-pixel with `.animate-wave-sweep-out` on the outgoing photo.
+ * Multi-layered pleated Forest Green "Sitar" (curtain) transition:
+ * vertical velvet folds always keep the left side lush Forest Green while
+ * layered gold-trimmed waves draw across and part to reveal the portrait.
  */
 export const PastryWaveSweep: React.FC<PastryWaveSweepProps> = ({ solidTrail = false }) => {
+  const velvetPleatGradient =
+    'repeating-linear-gradient(90deg, #09221B 0px, #103B30 18px, #175242 32px, #103B30 46px, #0A261E 60px)';
+  const emeraldLiningGradient =
+    'repeating-linear-gradient(90deg, #103B30 0px, #184E40 22px, #216453 36px, #144337 52px)';
+
   return (
     <div
       dir="ltr"
       aria-hidden="true"
       className="wave-transition-layer pointer-events-none absolute inset-0 overflow-hidden z-30"
     >
-      {/* Trailing Warm Cream wave (#F6F4ED) */}
+      {/* Layer 1: Sheer Warm Cream Silk Under-Curtain (#F6F4ED) */}
       <div
-        className={`absolute inset-y-0 left-0 w-full z-[1] animate-wave-trail-2 ${
-          solidTrail ? 'bg-[#F6F4ED]' : ''
+        className={`absolute inset-y-0 left-0 w-full z-[1] ${
+          solidTrail ? 'animate-wave-trail-2' : 'animate-sitar-trail-2'
         }`}
+        style={{
+          background:
+            'repeating-linear-gradient(90deg, #EDE8DA 0px, #F6F4ED 20px, #E6DEC8 40px, #F6F4ED 56px)',
+        }}
       >
         <svg
           viewBox="0 0 90 600"
           preserveAspectRatio="none"
-          className="absolute -top-6 -bottom-6 left-[calc(100%-2px)] h-[calc(100%+3rem)] w-[72px] sm:w-[88px] animate-wave-ripple"
+          className="absolute -top-6 -bottom-6 left-[calc(100%-2px)] h-[calc(100%+3rem)] w-[70px] sm:w-[86px] animate-wave-ripple"
         >
           <path
             d="M 0 0 L 42 0 C 76 50, 78 100, 46 150 S 14 250, 48 300 S 80 400, 44 450 S 18 530, 52 600 L 0 600 Z"
@@ -110,17 +120,18 @@ export const PastryWaveSweep: React.FC<PastryWaveSweepProps> = ({ solidTrail = f
             fill="none"
             stroke="#B99A53"
             strokeWidth="2"
-            strokeOpacity="0.85"
+            strokeOpacity="0.88"
             vectorEffect="nonScalingStroke"
           />
         </svg>
       </div>
 
-      {/* Trailing Deep Sage wave (#184E40) */}
+      {/* Layer 2: Deep Emerald Satin Mid-Drape (#184E40) */}
       <div
-        className={`absolute inset-y-0 left-0 w-full z-[2] animate-wave-trail-1 ${
-          solidTrail ? 'bg-[#184E40]' : ''
+        className={`absolute inset-y-0 left-0 w-full z-[2] ${
+          solidTrail ? 'animate-wave-trail-1' : 'animate-sitar-trail-1'
         }`}
+        style={{ background: emeraldLiningGradient }}
       >
         <svg
           viewBox="0 0 90 600"
@@ -142,16 +153,28 @@ export const PastryWaveSweep: React.FC<PastryWaveSweepProps> = ({ solidTrail = f
         </svg>
       </div>
 
-      {/* Leading Forest Green wave crest (#103B30) */}
+      {/* Layer 3: Main Pleated Forest Green Velvet Sitar (#103B30) + Gold Bullion Trim */}
       <div
-        className={`absolute inset-y-0 left-0 w-full z-[3] animate-wave-curtain-exit ${
-          solidTrail ? 'bg-[#103B30]' : ''
+        className={`absolute inset-y-0 left-0 w-full z-[3] shadow-[16px_0_32px_rgba(10,38,30,0.45)] ${
+          solidTrail ? 'animate-wave-curtain-exit' : 'animate-sitar-curtain-cycle'
         }`}
+        style={{ background: velvetPleatGradient }}
       >
+        {/* Soft horizontal satin sheen across the curtain folds */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(246,244,237,0.08) 0%, rgba(16,59,48,0) 28%, rgba(10,38,30,0.22) 100%)',
+          }}
+        />
+        {/* Vertical gold thread accent near the trailing edge */}
+        <div className="absolute inset-y-0 right-1 w-[2px] bg-gradient-to-b from-[#B99A53]/25 via-[#B99A53]/65 to-[#B99A53]/25" />
+
         <svg
           viewBox="0 0 90 600"
           preserveAspectRatio="none"
-          className="absolute -top-6 -bottom-6 left-[calc(100%-2px)] h-[calc(100%+3rem)] w-[60px] sm:w-[76px] animate-wave-ripple"
+          className="absolute -top-6 -bottom-6 left-[calc(100%-2px)] h-[calc(100%+3rem)] w-[62px] sm:w-[78px] animate-wave-ripple"
         >
           <path
             d="M 0 0 L 54 0 C 84 46, 86 96, 56 146 S 28 240, 58 290 S 86 390, 54 440 S 28 520, 62 600 L 0 600 Z"
@@ -162,12 +185,18 @@ export const PastryWaveSweep: React.FC<PastryWaveSweepProps> = ({ solidTrail = f
             d="M 0 0 L 42 0 C 72 46, 74 96, 46 146 S 18 240, 48 290 S 76 390, 42 440 S 18 520, 52 600 L 0 600 Z"
             fill="#103B30"
           />
+          {/* Subtle inner vertical velvet fold highlight inside the scalloped crest */}
+          <path
+            d="M 14 0 L 24 0 C 48 48, 50 96, 26 146 S 4 240, 28 290 S 52 390, 22 440 S 4 520, 32 600 L 14 600 Z"
+            fill="#184E40"
+            fillOpacity="0.55"
+          />
           <path
             d="M 42 0 C 72 46, 74 96, 46 146 S 18 240, 48 290 S 76 390, 42 440 S 18 520, 52 600"
             fill="none"
             stroke="#B99A53"
-            strokeWidth="1.75"
-            strokeOpacity="0.9"
+            strokeWidth="2"
+            strokeOpacity="0.95"
             vectorEffect="nonScalingStroke"
           />
         </svg>
