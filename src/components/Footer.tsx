@@ -224,6 +224,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenRegistration }
             </button>
           </div>
         </div>
+
+        <div className="pt-5 text-center text-[9px] uppercase tracking-[0.22em] text-[#F6F4ED]/35">
+          DEVELOPED BY ZAITI &amp; OSTMANE
+        </div>
       </div>
     </footer>
   );
