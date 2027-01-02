@@ -32,14 +32,23 @@ export function getSavedSupabaseCredentials(): { url: string; anonKey: string } 
   return { url, anonKey };
 }
 
-export function saveSupabaseCredentials(url: string, anonKey: string) {
+export function saveSupabaseCredentials(url: string, anonKey: string): { success: boolean; error?: string } {
+  const trimmedKey = anonKey.trim();
+  if (trimmedKey.startsWith('sb_secret_') || trimmedKey.includes('service_role') || trimmedKey.startsWith('sbp_')) {
+    return {
+      success: false,
+      error: "Erreur : Vous avez utilisé une clé secrète (Secret key). Le navigateur n'autorise que la clé publique (Publishable key)."
+    };
+  }
+
   if (typeof window !== 'undefined') {
     if (url) localStorage.setItem(STORAGE_URL_KEY, url.trim());
     else localStorage.removeItem(STORAGE_URL_KEY);
 
-    if (anonKey) localStorage.setItem(STORAGE_KEY_KEY, anonKey.trim());
+    if (trimmedKey) localStorage.setItem(STORAGE_KEY_KEY, trimmedKey);
     else localStorage.removeItem(STORAGE_KEY_KEY);
   }
+  return { success: true };
 }
 
 let activeClient: SupabaseClient | null = null;
@@ -145,7 +154,7 @@ export async function fetchAllDataFromSupabase() {
       galleryRes,
       messagesRes,
       settingsRes,
-      adminsRes,
+      rawAdminsRes,
     ] = await Promise.all([
       client.from('courses').select('*'),
       client.from('registrations').select('*').order('created_at', { ascending: false }),
@@ -157,6 +166,7 @@ export async function fetchAllDataFromSupabase() {
       client.from('site_settings').select('*').limit(1),
       client.from('admin_users').select('*'),
     ]);
+    let adminsRes = rawAdminsRes;
 
     const result: {
       courses?: Course[];
@@ -309,14 +319,21 @@ export async function fetchAllDataFromSupabase() {
       };
     }
 
+    if (!adminsRes.data || adminsRes.data.length === 0) {
+      const fallbackAdmins = await client.from('admins').select('*');
+      if (fallbackAdmins.data && fallbackAdmins.data.length > 0) {
+        adminsRes = fallbackAdmins;
+      }
+    }
+
     if (adminsRes.data && adminsRes.data.length > 0) {
       result.adminUsers = adminsRes.data.map((u: any) => ({
-        id: u.id,
-        adminName: u.admin_name,
-        username: u.username,
-        passwordHash: u.password_hash,
-        role: u.role,
-        updatedAt: u.updated_at,
+        id: u.id || 'adm-1',
+        adminName: u.admin_name || u.name || 'Admin Direction',
+        username: u.username || u.user_name || u.email || 'admin@chefbenzaza.dz',
+        passwordHash: u.password_hash || u.password || 'admin123',
+        role: u.role || 'Direction Générale',
+        updatedAt: u.updated_at || new Date().toISOString(),
       }));
     }
 
@@ -432,20 +449,217 @@ export async function pushMessageToSupabase(msg: ContactMessage) {
   }
 }
 
-export async function pushAdminUserToSupabase(user: AdminUser) {
+export const ADMIN_USERS_SQL = `-- ========================================================
+-- Table des Administrateurs pour Chef Benzaza
+-- Exécutez ce script dans Supabase -> SQL Editor
+-- ========================================================
+
+-- (Optionnel) Supprimer l'ancienne table si elle a des colonnes manquantes
+-- DROP TABLE IF EXISTS public.admin_users CASCADE;
+
+CREATE TABLE IF NOT EXISTS public.admin_users (
+  id TEXT PRIMARY KEY DEFAULT ('adm-' || substr(gen_random_uuid()::text, 1, 8)),
+  admin_name TEXT NOT NULL DEFAULT 'Administrateur',
+  username TEXT UNIQUE NOT NULL,
+  password_hash TEXT,
+  password TEXT,
+  role TEXT DEFAULT 'Direction Générale',
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- S'assurer que les colonnes password et password_hash existent si la table existait déjà
+ALTER TABLE public.admin_users ADD COLUMN IF NOT EXISTS password_hash TEXT;
+ALTER TABLE public.admin_users ADD COLUMN IF NOT EXISTS password TEXT;
+ALTER TABLE public.admin_users ADD COLUMN IF NOT EXISTS admin_name TEXT;
+ALTER TABLE public.admin_users ADD COLUMN IF NOT EXISTS role TEXT;
+
+-- Désactiver le RLS pour autoriser les modifications directes
+ALTER TABLE public.admin_users DISABLE ROW LEVEL SECURITY;
+
+-- Insérer ou mettre à jour le compte initial
+INSERT INTO public.admin_users (id, admin_name, username, password_hash, password, role)
+VALUES ('adm-1', 'Chef Benzaza', 'admin@chefbenzaza.dz', 'admin123', 'admin123', 'Direction Générale')
+ON CONFLICT (id) DO UPDATE SET
+  admin_name = EXCLUDED.admin_name,
+  username = EXCLUDED.username,
+  password_hash = EXCLUDED.password_hash,
+  password = EXCLUDED.password,
+  role = EXCLUDED.role,
+  updated_at = NOW();
+`;
+
+export async function pushAdminUserToSupabase(user: AdminUser): Promise<{ success: boolean; error?: string }> {
   const client = getSupabaseClient();
-  if (!client) return;
+  if (!client) {
+    const msg = 'Supabase non configuré (URL ou clé anonyme manquante dans les paramètres).';
+    console.warn(msg);
+    return { success: false, error: msg };
+  }
+
   try {
-    await client.from('admin_users').upsert({
-      id: user.id,
+    const nowIso = new Date().toISOString();
+
+    // 1. Detect which table exists: 'admin_users' or 'admins'
+    let targetTable = 'admin_users';
+    let check = await client.from('admin_users').select('id').limit(1);
+    if (check.error && (check.error.code === '42P01' || check.error.message.includes('admin_users'))) {
+      const checkAdmins = await client.from('admins').select('id').limit(1);
+      if (!checkAdmins.error) {
+        targetTable = 'admins';
+      } else {
+        return {
+          success: false,
+          error: 'La table "admin_users" (ou "admins") n\'existe pas dans votre projet Supabase. Exécutez le script SQL dans Supabase SQL Editor.',
+        };
+      }
+    }
+
+    // 2. Search for existing row in Supabase: first by username, then by id
+    let existingRow: any = null;
+    let { data: byUsername, error: byUserErr } = await client
+      .from(targetTable)
+      .select('*')
+      .eq('username', user.username)
+      .limit(1);
+
+    if (byUserErr && byUserErr.message.includes('username')) {
+      const byUserName = await client
+        .from(targetTable)
+        .select('*')
+        .eq('user_name', user.username)
+        .limit(1);
+      if (byUserName.data && byUserName.data.length > 0) {
+        existingRow = byUserName.data[0];
+      }
+    } else if (byUsername && byUsername.length > 0) {
+      existingRow = byUsername[0];
+    }
+
+    // If not found by username, try searching by id (safe check)
+    if (!existingRow && user.id) {
+      try {
+        const { data: byId } = await client
+          .from(targetTable)
+          .select('*')
+          .eq('id', user.id)
+          .limit(1);
+        if (byId && byId.length > 0) {
+          existingRow = byId[0];
+        }
+      } catch (err) {
+        // ignore invalid uuid / int format
+      }
+    }
+
+    // 3. If row exists: update it with all known column variants
+    if (existingRow) {
+      const rowId = existingRow.id;
+      const keys = Object.keys(existingRow);
+
+      const updateData: Record<string, any> = {};
+
+      // Handle password columns
+      if (keys.includes('password')) updateData.password = user.passwordHash;
+      if (keys.includes('password_hash')) updateData.password_hash = user.passwordHash;
+      if (!keys.includes('password') && !keys.includes('password_hash')) {
+        updateData.password_hash = user.passwordHash;
+      }
+
+      // Handle admin name columns
+      if (keys.includes('admin_name')) updateData.admin_name = user.adminName;
+      else if (keys.includes('name')) updateData.name = user.adminName;
+
+      // Handle username columns
+      if (keys.includes('username')) updateData.username = user.username;
+      else if (keys.includes('user_name')) updateData.user_name = user.username;
+
+      // Handle role & timestamp
+      if (keys.includes('role')) updateData.role = user.role;
+      if (keys.includes('updated_at')) updateData.updated_at = nowIso;
+
+      let updRes = await client.from(targetTable).update(updateData).eq('id', rowId).select();
+
+      // If failed due to a missing column, retry with fallback
+      if (updRes.error) {
+        if (updRes.error.code === '42501') {
+          return {
+            success: false,
+            error: `RLS Supabase actif sur "${targetTable}". Exécutez : ALTER TABLE ${targetTable} DISABLE ROW LEVEL SECURITY;`,
+          };
+        }
+
+        // Try simpler payload with only password
+        if (updRes.error.message.includes('password_hash')) {
+          delete updateData.password_hash;
+          updateData.password = user.passwordHash;
+          updRes = await client.from(targetTable).update(updateData).eq('id', rowId).select();
+        } else if (updRes.error.message.includes('password')) {
+          delete updateData.password;
+          updateData.password_hash = user.passwordHash;
+          updRes = await client.from(targetTable).update(updateData).eq('id', rowId).select();
+        }
+      }
+
+      if (updRes.error) {
+        return { success: false, error: updRes.error.message };
+      }
+
+      console.log(`[Supabase] ✓ Mot de passe mis à jour dans "${targetTable}" pour l'utilisateur`, user.username);
+      return { success: true };
+    }
+
+    // 4. If row does NOT exist yet in Supabase: Insert a new row
+    const insertPayload: Record<string, any> = {
       admin_name: user.adminName,
       username: user.username,
       password_hash: user.passwordHash,
+      password: user.passwordHash,
       role: user.role,
-      updated_at: user.updatedAt,
-    });
-  } catch (e) {
-    console.warn('Failed to push admin user to Supabase', e);
+      updated_at: nowIso,
+    };
+
+    // Include ID if it doesn't break UUID constraints
+    const isStandardUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user.id);
+    if (!user.id.startsWith('adm-') || !isStandardUuid) {
+      insertPayload.id = user.id;
+    }
+
+    let insRes = await client.from(targetTable).insert(insertPayload).select();
+
+    // If ID type syntax error (22P02), omit id and let Supabase auto-generate
+    if (insRes.error && insRes.error.code === '22P02') {
+      delete insertPayload.id;
+      insRes = await client.from(targetTable).insert(insertPayload).select();
+    }
+
+    // If column missing, clean payload and retry
+    if (insRes.error && (insRes.error.code === '42703' || insRes.error.code === 'PGRST204')) {
+      if (insRes.error.message.includes('password_hash')) {
+        delete insertPayload.password_hash;
+      }
+      if (insRes.error.message.includes('password') && !insertPayload.password_hash) {
+        delete insertPayload.password;
+        insertPayload.password_hash = user.passwordHash;
+      }
+      insRes = await client.from(targetTable).insert(insertPayload).select();
+    }
+
+    if (insRes.error) {
+      if (insRes.error.code === '42501') {
+        return {
+          success: false,
+          error: `RLS Supabase actif sur "${targetTable}". Exécutez : ALTER TABLE ${targetTable} DISABLE ROW LEVEL SECURITY;`,
+        };
+      }
+      return { success: false, error: insRes.error.message };
+    }
+
+    console.log(`[Supabase] ✓ Nouveau compte administrateur inséré dans "${targetTable}":`, user.username);
+    return { success: true };
+  } catch (e: any) {
+    console.error('Failed to push admin user to Supabase', e);
+    return { success: false, error: e?.message || 'Erreur réseau inconnue' };
   }
 }
 
@@ -730,15 +944,9 @@ export async function syncAllDataToSupabase(data: {
 
     // 9. Admin Users
     if (data.adminUsers.length > 0) {
-      const adminsPayload = data.adminUsers.map((u) => ({
-        id: u.id,
-        admin_name: u.adminName,
-        username: u.username,
-        password_hash: u.passwordHash,
-        role: u.role,
-        updated_at: u.updatedAt,
-      }));
-      await client.from('admin_users').upsert(adminsPayload);
+      for (const u of data.adminUsers) {
+        await pushAdminUserToSupabase(u);
+      }
     }
 
     return {

@@ -5,6 +5,7 @@ import {
   getSavedSupabaseCredentials,
   saveSupabaseCredentials,
   testSupabaseConnection,
+  ADMIN_USERS_SQL,
 } from '../lib/supabase';
 import {
   LogOut,
@@ -26,6 +27,9 @@ import {
   Cloud,
   Eye,
   EyeOff,
+  Copy,
+  Check,
+  Code,
 } from 'lucide-react';
 
 export const AdminView: React.FC = () => {
@@ -83,6 +87,10 @@ export const AdminView: React.FC = () => {
   const [supabaseStatusMsg, setSupabaseStatusMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [isSyncingSupabase, setIsSyncingSupabase] = useState(false);
   const [showPasswords, setShowPasswords] = useState<Record<string, boolean>>({});
+  const [showAdminSupabaseConfig, setShowAdminSupabaseConfig] = useState(false);
+  const [showSqlCode, setShowSqlCode] = useState(false);
+  const [copiedSql, setCopiedSql] = useState(false);
+  const [isSavingAdmin, setIsSavingAdmin] = useState(false);
 
   // Active Tab - default to 'admins' so user immediately sees accounts table on white page
   const [activeTab, setActiveTab] = useState<
@@ -116,7 +124,15 @@ export const AdminView: React.FC = () => {
     setIsTestingSupabase(true);
     setSupabaseStatusMsg(null);
     try {
-      saveSupabaseCredentials(supabaseUrlInput.trim(), supabaseKeyInput.trim());
+      const saveRes = saveSupabaseCredentials(supabaseUrlInput.trim(), supabaseKeyInput.trim());
+      if (!saveRes.success) {
+        setSupabaseStatusMsg({
+          type: 'error',
+          text: saveRes.error || 'Erreur lors de l’enregistrement des identifiants.',
+        });
+        setIsTestingSupabase(false);
+        return;
+      }
       const testRes = await testSupabaseConnection();
       if (testRes.success) {
         setSupabaseStatusMsg({
@@ -376,6 +392,128 @@ export const AdminView: React.FC = () => {
             </div>
           </div>
 
+          {/* Supabase Realtime Sync Status Banner for Admin Accounts */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2.5 px-3.5 bg-neutral-50 rounded text-xs">
+            <div className="flex items-center gap-2">
+              <Cloud className="w-4 h-4 text-[#8E7132] shrink-0" />
+              {isSupabaseActive ? (
+                <span className="text-emerald-800 font-semibold">
+                  ✓ Connecté à Supabase : toute modification de mot de passe est envoyée en direct à la table <code className="font-mono bg-white px-1.5 py-0.5 rounded border border-neutral-200">admin_users</code>.
+                </span>
+              ) : (
+                <span className="text-amber-800 font-semibold">
+                  ⚠️ Supabase non configuré : vos modifications restent locales. Cliquez sur "Identifiants Supabase" pour activer la synchronisation vers votre projet Supabase.
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowAdminSupabaseConfig(!showAdminSupabaseConfig)}
+              className="text-[#103B30] hover:underline font-bold text-xs uppercase tracking-wider shrink-0 cursor-pointer"
+            >
+              {showAdminSupabaseConfig ? 'Masquer la configuration' : '⚙️ Identifiants Supabase'}
+            </button>
+          </div>
+
+          {/* Collapsible Supabase Connection Controls on Accounts Tab */}
+          {showAdminSupabaseConfig && (
+            <div className="p-4 bg-white border border-neutral-200 space-y-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-neutral-700 font-semibold mb-1">URL du Projet Supabase</label>
+                  <input
+                    type="text"
+                    placeholder="https://votre-projet.supabase.co"
+                    value={supabaseUrlInput}
+                    onChange={(e) => setSupabaseUrlInput(e.target.value)}
+                    className="w-full py-1.5 px-2 bg-neutral-50 border border-neutral-300 font-mono text-xs focus:outline-none focus:border-[#103B30]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-neutral-700 font-semibold mb-1">Clé Publique Supabase (Anon Key)</label>
+                  <input
+                    type="password"
+                    placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                    value={supabaseKeyInput}
+                    onChange={(e) => setSupabaseKeyInput(e.target.value)}
+                    className="w-full py-1.5 px-2 bg-neutral-50 border border-neutral-300 font-mono text-xs focus:outline-none focus:border-[#103B30]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={handleSaveAndTestSupabase}
+                  disabled={isTestingSupabase}
+                  className="px-3.5 py-1.5 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {isTestingSupabase ? 'Connexion en cours...' : 'Enregistrer & Tester la connexion'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSyncAll}
+                  disabled={isSyncingSupabase}
+                  className="px-3.5 py-1.5 bg-[#8E7132] hover:bg-[#725925] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {isSyncingSupabase ? 'Envoi...' : 'Pousser tous les comptes vers Supabase'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowSqlCode(!showSqlCode)}
+                  className="px-3.5 py-1.5 border border-neutral-300 hover:border-neutral-500 text-neutral-700 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1.5"
+                >
+                  <Code className="w-3.5 h-3.5" />
+                  <span>{showSqlCode ? 'Masquer le script SQL' : 'Voir le script SQL Supabase'}</span>
+                </button>
+              </div>
+
+              {showSqlCode && (
+                <div className="mt-3 p-3 bg-neutral-900 text-neutral-100 rounded text-xs space-y-2 font-mono">
+                  <div className="flex items-center justify-between text-neutral-300 pb-1 border-b border-neutral-800">
+                    <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-amber-400">
+                      Script SQL Supabase (Table admin_users & RLS)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(ADMIN_USERS_SQL);
+                        setCopiedSql(true);
+                        setTimeout(() => setCopiedSql(false), 2500);
+                      }}
+                      className="px-2 py-1 bg-neutral-800 hover:bg-neutral-700 text-white rounded text-[11px] font-sans flex items-center gap-1 cursor-pointer"
+                    >
+                      {copiedSql ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>Copié !</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copier le script</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <pre className="text-[11px] leading-relaxed overflow-x-auto p-2 bg-neutral-950 rounded text-emerald-300 select-all">
+                    {ADMIN_USERS_SQL}
+                  </pre>
+                  <p className="text-[11px] font-sans text-neutral-400">
+                    💡 Copiez ce script et exécutez-le dans le <strong>SQL Editor</strong> de Supabase pour créer ou réparer la table avec les colonnes <code className="text-amber-300">password</code> et <code className="text-amber-300">password_hash</code>, et désactiver le blocage RLS.
+                  </p>
+                </div>
+              )}
+
+              {supabaseStatusMsg && (
+                <div className={`p-2.5 rounded font-medium ${supabaseStatusMsg.type === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
+                  {supabaseStatusMsg.text}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Frameless Table directly on white */}
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -507,6 +645,9 @@ export const AdminView: React.FC = () => {
                       onChange={(e) => setEditingAdmin({ ...editingAdmin, passwordHash: e.target.value })}
                       className="w-full bg-white border-b border-neutral-300 py-1.5 font-mono text-neutral-900 focus:outline-none focus:border-[#103B30]"
                     />
+                    <p className="text-[11px] text-neutral-500 mt-1">
+                      💡 La modification est automatiquement propagée à Supabase (colonnes <code className="font-mono text-neutral-700">password</code> et <code className="font-mono text-neutral-700">password_hash</code>).
+                    </p>
                   </div>
 
                   <div>
@@ -523,18 +664,29 @@ export const AdminView: React.FC = () => {
                 <div className="pt-4 flex justify-end gap-3 border-t border-neutral-100">
                   <button
                     onClick={() => setEditingAdmin(null)}
-                    className="px-4 py-2 text-neutral-600 hover:text-neutral-900 text-xs font-semibold"
+                    disabled={isSavingAdmin}
+                    className="px-4 py-2 text-neutral-600 hover:text-neutral-900 text-xs font-semibold cursor-pointer"
                   >
                     Annuler
                   </button>
                   <button
-                    onClick={() => {
-                      updateAdminUser(editingAdmin);
+                    onClick={async () => {
+                      setIsSavingAdmin(true);
+                      await updateAdminUser(editingAdmin);
+                      setIsSavingAdmin(false);
                       setEditingAdmin(null);
                     }}
-                    className="px-5 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider"
+                    disabled={isSavingAdmin}
+                    className="px-5 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
-                    Enregistrer les modifications
+                    {isSavingAdmin ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <span>Synchronisation Supabase...</span>
+                      </>
+                    ) : (
+                      <span>Enregistrer les modifications</span>
+                    )}
                   </button>
                 </div>
               </div>

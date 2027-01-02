@@ -600,17 +600,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  const updateAdminUser = (updatedUser: AdminUser) => {
+  const updateAdminUser = async (updatedUser: AdminUser) => {
     const userWithDate = { ...updatedUser, updatedAt: new Date().toISOString() };
     setAdminUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? userWithDate : u)));
-    pushAdminUserToSupabase(userWithDate);
-    showToast('Utilisateur administrateur mis à jour', 'success');
+    if (currentAdminUser.id === updatedUser.id) {
+      setCurrentAdminUser(userWithDate);
+    }
+    const res = await pushAdminUserToSupabase(userWithDate);
+    if (res && res.success) {
+      showToast('✓ Mot de passe synchronisé sur Supabase Table Editor avec succès !', 'success');
+    } else if (res && !res.success) {
+      showToast(`Local mis à jour, mais Supabase : ${res.error}`, 'error');
+    } else {
+      showToast('Utilisateur administrateur mis à jour', 'info');
+    }
   };
 
-  const addAdminUser = (newUser: AdminUser) => {
+  const addAdminUser = async (newUser: AdminUser) => {
     setAdminUsers((prev) => [newUser, ...prev]);
-    pushAdminUserToSupabase(newUser);
-    showToast('Nouvel administrateur ajouté', 'success');
+    const res = await pushAdminUserToSupabase(newUser);
+    if (res && res.success) {
+      showToast('✓ Administrateur créé et synchronisé sur Supabase !', 'success');
+    } else if (res && !res.success) {
+      showToast(`Ajouté localement, mais Supabase : ${res.error}`, 'error');
+    } else {
+      showToast('Nouvel administrateur ajouté', 'info');
+    }
   };
 
   const deleteAdminUser = (id: string) => {
