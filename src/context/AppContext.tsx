@@ -155,7 +155,7 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 const STORAGE_PREFIX = 'chef_benzaza_';
-const DATA_VERSION = 'v21_ammaria_official_photo';
+const DATA_VERSION = 'v22_2027_deployed_images';
 
 function getStored<T>(key: string, fallback: T): T {
   try {
@@ -332,7 +332,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     preferredSchedule?: string;
     message?: string;
   }): Registration => {
-    const code = `EB-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const code = `EB-2027-${Math.floor(1000 + Math.random() * 9000)}`;
     const newReg: Registration = {
       id: 'reg-' + Date.now(),
       registrationCode: code,
@@ -355,7 +355,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     notes?: string;
     paymentMethod: 'cod' | 'pickup_cash';
   }): Order => {
-    const code = `CMD-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const code = `CMD-2027-${Math.floor(1000 + Math.random() * 9000)}`;
     const fee = orderData.deliveryType === 'pickup' ? 0 : deliveryFee;
 
     const newOrder: Order = {
@@ -423,7 +423,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return { success: false, error: t('bookingConflictError') };
     }
 
-    const code = `RDV-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const code = `RDV-2027-${Math.floor(1000 + Math.random() * 9000)}`;
     const newBooking: AppointmentBooking = {
       id: 'app-' + Date.now(),
       bookingCode: code,

@@ -101,8 +101,8 @@ export const SalonView: React.FC<SalonViewProps> = ({ onOpenBooking }) => {
                 <img
                   src={
                     filter === 'women'
-                      ? '/src/assets/images/women_hair_salon_1794580429739.jpg'
-                      : '/src/assets/images/barber_coiffure_master_1794418834548.jpg'
+                      ? '/images/women_hair_salon_1794580429739.jpg'
+                      : '/images/barber_coiffure_master_1794418834548.jpg'
                   }
                   alt="Atelier Coiffure et Barbier Chef Benzaza"
                   referrerPolicy="no-referrer"
@@ -144,7 +144,7 @@ export const SalonView: React.FC<SalonViewProps> = ({ onOpenBooking }) => {
             >
               <div className="sm:col-span-5 aspect-[4/3] sm:aspect-auto overflow-hidden bg-[#ECE8DB] border-b sm:border-b-0 sm:border-r rtl:sm:border-r-0 rtl:sm:border-l border-[#103B30]/10">
                 <img
-                  src={service.category === 'women' ? '/src/assets/images/women_hair_salon_1794580429739.jpg' : service.image}
+                  src={service.category === 'women' ? '/images/women_hair_salon_1794580429739.jpg' : service.image}
                   alt={service.title[language] || service.title.fr}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"

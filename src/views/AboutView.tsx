@@ -75,7 +75,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenRegistra
             <div className="lg:col-span-6 lg:py-10">
               <div className="aspect-[4/3] bg-[#ECE8DB] overflow-hidden border border-[#103B30]/15 shadow-sm">
                 <img
-                  src="/src/assets/images/hero_chef_kitchen_1794418831073.jpg"
+                  src="/images/hero_chef_kitchen_1794418831073.jpg"
                   alt="Chef Benzaza dans les cuisines de l'école"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover object-center"

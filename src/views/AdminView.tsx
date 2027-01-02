@@ -90,7 +90,7 @@ export const AdminView: React.FC = () => {
   // New Gallery Item State
   const [newGalleryTitle, setNewGalleryTitle] = useState('');
   const [newGalleryCategory, setNewGalleryCategory] = useState<'pastry' | 'culinary' | 'pizza' | 'hair' | 'it'>('pastry');
-  const [newGalleryImage, setNewGalleryImage] = useState('/src/assets/images/pastry_luxury_entremet_1794418831448.jpg');
+  const [newGalleryImage, setNewGalleryImage] = useState('/images/pastry_luxury_entremet_1794418831448.jpg');
   const [newGalleryStudent, setNewGalleryStudent] = useState('');
 
   // Editable settings local state
@@ -412,7 +412,7 @@ export const AdminView: React.FC = () => {
                     ar: 'برنامج تدريبي تطبيقي مفصل في ورشات مستغانم.',
                     en: 'Full practical training syllabus in Mostaganem.',
                   },
-                  image: '/src/assets/images/hero_chef_kitchen_1794418831073.jpg',
+                  image: '/images/hero_chef_kitchen_1794418831073.jpg',
                   priceDZD: 35000,
                   duration: {
                     fr: '2 Mois',
@@ -760,7 +760,7 @@ export const AdminView: React.FC = () => {
                   },
                   priceDZD: 1500,
                   category: 'pastry',
-                  image: '/src/assets/images/pastry_luxury_entremet_1794418831448.jpg',
+                  image: '/images/pastry_luxury_entremet_1794418831448.jpg',
                   stock: 10,
                   isPopular: true,
                 };
@@ -1121,7 +1121,7 @@ export const AdminView: React.FC = () => {
                 <label className="block text-neutral-600 mb-1">Promotion / Étudiant</label>
                 <input
                   type="text"
-                  placeholder="Ex: Atelier Pâtisserie 2026"
+                  placeholder="Ex: Atelier Pâtisserie 2027"
                   value={newGalleryStudent}
                   onChange={(e) => setNewGalleryStudent(e.target.value)}
                   className="w-full p-2 bg-[#FAF7F2] border border-[#E6DFD3] rounded"

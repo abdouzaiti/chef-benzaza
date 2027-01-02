@@ -1067,7 +1067,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="space-y-2">
                 <div className="aspect-[3/4] overflow-hidden bg-[#ECE8DB] border border-[#103B30]/14">
                   <img
-                    src="/src/assets/images/women_hair_salon_1794580429739.jpg"
+                    src="/images/women_hair_salon_1794580429739.jpg"
                     alt="Atelier Coiffure Femme"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
@@ -1081,7 +1081,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="space-y-2">
                 <div className="aspect-[3/4] overflow-hidden bg-[#ECE8DB] border border-[#103B30]/14">
                   <img
-                    src="/src/assets/images/barber_coiffure_master_1794418834548.jpg"
+                    src="/images/barber_coiffure_master_1794418834548.jpg"
                     alt="Atelier Barbier Homme"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"

@@ -419,7 +419,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
                 </button>
 
                 <span className="text-[11px] uppercase tracking-[0.16em] text-[#F6F4ED]/60 hidden sm:inline">
-                  {language === 'ar' ? 'موسم التكوين 2026' : 'Sessions Ouvertes · Mostaganem'}
+                  {language === 'ar' ? 'موسم التكوين 2027' : 'Sessions Ouvertes · Mostaganem'}
                 </span>
               </div>
             </div>
@@ -582,7 +582,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
             dir={isRtl ? 'rtl' : 'ltr'}
             className="relative z-10 flex items-center justify-between text-[11px] tracking-[0.16em] uppercase text-[#103B30]/75 font-medium"
           >
-            <span className="text-[#8E7132] font-mono">07 · 2026</span>
+            <span className="text-[#8E7132] font-mono">07 · 2027</span>
             <span>{language === 'ar' ? 'معتمد من طرف الدولة' : 'Agréé par l’État'}</span>
           </div>
         </div>
