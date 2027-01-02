@@ -178,3 +178,13 @@ export interface SiteSettings {
   mapLat: number;
   mapLng: number;
 }
+
+export interface AdminUser {
+  id: string;
+  adminName: string;
+  username: string;
+  passwordHash: string;
+  role: string;
+  updatedAt: string;
+}
+

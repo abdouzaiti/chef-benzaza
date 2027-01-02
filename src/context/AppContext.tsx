@@ -12,6 +12,7 @@ import {
   ContactMessage,
   SiteSettings,
   CartItem,
+  AdminUser,
 } from '../types';
 import {
   INITIAL_COURSES,
@@ -24,8 +25,22 @@ import {
   INITIAL_TESTIMONIALS,
   INITIAL_MESSAGES,
   INITIAL_SETTINGS,
+  INITIAL_ADMIN_USERS,
 } from '../data/initialData';
 import { translations } from '../data/translations';
+import {
+  fetchAllDataFromSupabase,
+  pushRegistrationToSupabase,
+  pushOrderToSupabase,
+  pushAppointmentToSupabase,
+  pushMessageToSupabase,
+  pushAdminUserToSupabase,
+  deleteEntityFromSupabase,
+  updateEntityInSupabase,
+  syncAllDataToSupabase,
+  getSupabaseClient,
+  isSupabaseConfigured,
+} from '../lib/supabase';
 
 interface ToastNotification {
   id: string;
@@ -144,7 +159,16 @@ interface AppContextType {
   deleteMessage: (id: string) => void;
 
   updateSettings: (newSettings: SiteSettings) => void;
+  adminUsers: AdminUser[];
+  currentAdminUser: AdminUser;
+  switchAdminAccount: (userId: string) => void;
+  updateAdminUser: (user: AdminUser) => void;
+  addAdminUser: (user: AdminUser) => void;
+  deleteAdminUser: (id: string) => void;
   resetToDemoData: () => void;
+  syncAllToSupabase: () => Promise<{ success: boolean; message: string }>;
+  refreshFromSupabase: () => Promise<void>;
+  isSupabaseActive: boolean;
 
   // Toast
   toasts: ToastNotification[];
@@ -185,6 +209,7 @@ if (typeof window !== 'undefined') {
     setStored('gallery', INITIAL_GALLERY);
     setStored('messages', INITIAL_MESSAGES);
     setStored('settings', INITIAL_SETTINGS);
+    setStored('admin_users', INITIAL_ADMIN_USERS);
     setStored('data_version', DATA_VERSION);
   }
   const SETTINGS_VERSION = 'v2_phone_numbers';
@@ -234,6 +259,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [testimonials] = useState<Testimonial[]>(() => INITIAL_TESTIMONIALS);
   const [messages, setMessages] = useState<ContactMessage[]>(() => getStored('messages', INITIAL_MESSAGES));
   const [settings, setSettings] = useState<SiteSettings>(() => getStored('settings', INITIAL_SETTINGS));
+  const [adminUsers, setAdminUsers] = useState<AdminUser[]>(() => getStored('admin_users', INITIAL_ADMIN_USERS));
+  const [isSupabaseActive, setIsSupabaseActive] = useState<boolean>(() => isSupabaseConfigured());
+
+  const refreshFromSupabase = async () => {
+    try {
+      const remote = await fetchAllDataFromSupabase();
+      if (remote) {
+        setIsSupabaseActive(true);
+        if (remote.courses && remote.courses.length > 0) setCourses(remote.courses);
+        if (remote.products && remote.products.length > 0) setProducts(remote.products);
+        if (remote.registrations && remote.registrations.length > 0) setRegistrations(remote.registrations);
+        if (remote.orders && remote.orders.length > 0) setOrders(remote.orders);
+        if (remote.appointments && remote.appointments.length > 0) setAppointments(remote.appointments);
+        if (remote.gallery && remote.gallery.length > 0) setGallery(remote.gallery);
+        if (remote.messages && remote.messages.length > 0) setMessages(remote.messages);
+        if (remote.settings) setSettings(remote.settings);
+        if (remote.adminUsers && remote.adminUsers.length > 0) setAdminUsers(remote.adminUsers);
+      }
+    } catch (e) {
+      console.warn('Could not refresh from Supabase:', e);
+    }
+  };
+
+  useEffect(() => {
+    refreshFromSupabase();
+  }, []);
 
   // Sync to localStorage
   useEffect(() => setStored('courses', courses), [courses]);
@@ -244,6 +295,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => setStored('gallery', gallery), [gallery]);
   useEffect(() => setStored('messages', messages), [messages]);
   useEffect(() => setStored('settings', settings), [settings]);
+  useEffect(() => setStored('admin_users', adminUsers), [adminUsers]);
 
   // Cart
   const [cart, setCart] = useState<CartItem[]>(() => getStored('cart', []));
@@ -341,6 +393,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       createdAt: new Date().toISOString(),
     };
     setRegistrations((prev) => [newReg, ...prev]);
+    pushRegistrationToSupabase(newReg);
     showToast(t('regSuccessTitle') + ` (${code})`, 'success');
     return newReg;
   };
@@ -395,6 +448,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
 
     setOrders((prev) => [newOrder, ...prev]);
+    pushOrderToSupabase(newOrder);
     clearCart();
     setIsCartOpen(false);
     showToast(t('orderSuccessTitle') + ` (${code})`, 'success');
@@ -433,6 +487,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
 
     setAppointments((prev) => [newBooking, ...prev]);
+    pushAppointmentToSupabase(newBooking);
     showToast(t('bookingSuccessTitle') + ` (${code})`, 'success');
     return { success: true, booking: newBooking };
   };
@@ -451,6 +506,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       createdAt: new Date().toISOString(),
     };
     setMessages((prev) => [newMsg, ...prev]);
+    pushMessageToSupabase(newMsg);
     showToast(t('messageSentSuccess'), 'success');
   };
 
@@ -459,12 +515,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return getStored('admin_auth', false);
   });
 
+  const [currentAdminUser, setCurrentAdminUser] = useState<AdminUser>(() => {
+    return getStored('current_admin_user', INITIAL_ADMIN_USERS[0]);
+  });
+
+  useEffect(() => {
+    setStored('current_admin_user', currentAdminUser);
+  }, [currentAdminUser]);
+
   const adminLogin = (email: string, pass: string): boolean => {
-    // Secure verification logic for admin demo (can be configured)
-    if (email.trim().toLowerCase() === 'admin@chefbenzaza.dz' && pass.trim() === 'admin123') {
+    const foundUser = adminUsers.find(
+      (u) => u.username.trim().toLowerCase() === email.trim().toLowerCase() && u.passwordHash === pass.trim()
+    );
+    if (foundUser) {
+      setCurrentAdminUser(foundUser);
       setIsAdminLoggedIn(true);
       setStored('admin_auth', true);
-      showToast(language === 'ar' ? 'تم تسجيل الدخول بنجاح كمسؤول' : 'Connecté avec succès en tant qu’administrateur', 'success');
+      showToast(`Connecté en tant que ${foundUser.adminName}`, 'success');
+      return true;
+    }
+    if (email.trim().toLowerCase() === 'admin@chefbenzaza.dz' && pass.trim() === 'admin123') {
+      const defaultAdmin = adminUsers[0] || INITIAL_ADMIN_USERS[0];
+      setCurrentAdminUser(defaultAdmin);
+      setIsAdminLoggedIn(true);
+      setStored('admin_auth', true);
+      showToast('Connecté avec succès en tant qu’administrateur', 'success');
       return true;
     }
     showToast(t('adminInvalidCredentials'), 'error');
@@ -477,34 +552,131 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(language === 'ar' ? 'تم تسجيل الخروج' : 'Déconnexion réussie', 'info');
   };
 
+  const switchAdminAccount = (userId: string) => {
+    const target = adminUsers.find((u) => u.id === userId);
+    if (target) {
+      setCurrentAdminUser(target);
+      showToast(`Compte actif basculé sur : ${target.adminName}`, 'success');
+    }
+  };
+
+  const updateAdminUser = (updatedUser: AdminUser) => {
+    const userWithDate = { ...updatedUser, updatedAt: new Date().toISOString() };
+    setAdminUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? userWithDate : u)));
+    pushAdminUserToSupabase(userWithDate);
+    showToast('Utilisateur administrateur mis à jour', 'success');
+  };
+
+  const addAdminUser = (newUser: AdminUser) => {
+    setAdminUsers((prev) => [newUser, ...prev]);
+    pushAdminUserToSupabase(newUser);
+    showToast('Nouvel administrateur ajouté', 'success');
+  };
+
+  const deleteAdminUser = (id: string) => {
+    if (adminUsers.length <= 1) {
+      showToast('Impossible de supprimer le dernier compte administrateur', 'error');
+      return;
+    }
+    setAdminUsers((prev) => prev.filter((u) => u.id !== id));
+    deleteEntityFromSupabase('admin_users', id);
+    showToast('Compte administrateur supprimé', 'info');
+  };
+
   // Admin CRUD
   const updateCourse = (updated: Course) => {
     setCourses((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+    const client = getSupabaseClient();
+    if (client) {
+      client.from('courses').upsert({
+        id: updated.id,
+        slug: updated.slug,
+        category: updated.category,
+        title: updated.title,
+        short_desc: updated.shortDesc,
+        full_desc: updated.fullDesc,
+        price_dzd: updated.priceDZD,
+        duration: updated.duration,
+        image: updated.image,
+        schedules: updated.schedules,
+        objectives: updated.objectives,
+        modules: updated.modules,
+        instructor: updated.instructor,
+        featured: updated.featured || false,
+      }).then();
+    }
     showToast('Formation mise à jour avec succès', 'success');
   };
 
   const addCourse = (newCourse: Course) => {
     setCourses((prev) => [newCourse, ...prev]);
+    const client = getSupabaseClient();
+    if (client) {
+      client.from('courses').upsert({
+        id: newCourse.id,
+        slug: newCourse.slug,
+        category: newCourse.category,
+        title: newCourse.title,
+        short_desc: newCourse.shortDesc,
+        full_desc: newCourse.fullDesc,
+        price_dzd: newCourse.priceDZD,
+        duration: newCourse.duration,
+        image: newCourse.image,
+        schedules: newCourse.schedules,
+        objectives: newCourse.objectives,
+        modules: newCourse.modules,
+        instructor: newCourse.instructor,
+        featured: newCourse.featured || false,
+      }).then();
+    }
     showToast('Nouvelle formation ajoutée', 'success');
   };
 
   const deleteCourse = (id: string) => {
     setCourses((prev) => prev.filter((c) => c.id !== id));
+    deleteEntityFromSupabase('courses', id);
     showToast('Formation supprimée', 'info');
   };
 
   const updateProduct = (updated: Product) => {
     setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+    const client = getSupabaseClient();
+    if (client) {
+      client.from('products').upsert({
+        id: updated.id,
+        name: updated.name,
+        description: updated.description,
+        price_dzd: updated.priceDZD,
+        category: updated.category,
+        image: updated.image,
+        stock: updated.stock,
+        is_popular: updated.isPopular || false,
+      }).then();
+    }
     showToast('Produit mis à jour', 'success');
   };
 
   const addProduct = (newProduct: Product) => {
     setProducts((prev) => [newProduct, ...prev]);
+    const client = getSupabaseClient();
+    if (client) {
+      client.from('products').upsert({
+        id: newProduct.id,
+        name: newProduct.name,
+        description: newProduct.description,
+        price_dzd: newProduct.priceDZD,
+        category: newProduct.category,
+        image: newProduct.image,
+        stock: newProduct.stock,
+        is_popular: newProduct.isPopular || false,
+      }).then();
+    }
     showToast('Nouveau produit ajouté', 'success');
   };
 
   const deleteProduct = (id: string) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
+    deleteEntityFromSupabase('products', id);
     showToast('Produit supprimé', 'info');
   };
 
@@ -512,11 +684,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setRegistrations((prev) =>
       prev.map((r) => (r.id === id ? { ...r, status } : r))
     );
+    updateEntityInSupabase('registrations', id, { status });
     showToast(`Statut inscription mis à jour : ${status}`, 'success');
   };
 
   const deleteRegistration = (id: string) => {
     setRegistrations((prev) => prev.filter((r) => r.id !== id));
+    deleteEntityFromSupabase('registrations', id);
     showToast('Demande supprimée', 'info');
   };
 
@@ -524,11 +698,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setOrders((prev) =>
       prev.map((o) => (o.id === id ? { ...o, status } : o))
     );
+    updateEntityInSupabase('orders', id, { status });
     showToast(`Statut commande mis à jour : ${status}`, 'success');
   };
 
   const deleteOrder = (id: string) => {
     setOrders((prev) => prev.filter((o) => o.id !== id));
+    deleteEntityFromSupabase('orders', id);
     showToast('Commande supprimée', 'info');
   };
 
@@ -536,21 +712,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setAppointments((prev) =>
       prev.map((a) => (a.id === id ? { ...a, status } : a))
     );
+    updateEntityInSupabase('appointments', id, { status });
     showToast(`Rendez-vous mis à jour : ${status}`, 'success');
   };
 
   const deleteAppointment = (id: string) => {
     setAppointments((prev) => prev.filter((a) => a.id !== id));
+    deleteEntityFromSupabase('appointments', id);
     showToast('Rendez-vous supprimé', 'info');
   };
 
   const addGalleryItem = (item: GalleryItem) => {
     setGallery((prev) => [item, ...prev]);
+    const client = getSupabaseClient();
+    if (client) {
+      client.from('gallery').upsert({
+        id: item.id,
+        title: item.title,
+        category: item.category,
+        image: item.image,
+        student_name: item.studentName,
+      }).then();
+    }
     showToast('Photo ajoutée à la galerie', 'success');
   };
 
   const deleteGalleryItem = (id: string) => {
     setGallery((prev) => prev.filter((g) => g.id !== id));
+    deleteEntityFromSupabase('gallery', id);
     showToast('Élément de la galerie supprimé', 'info');
   };
 
@@ -558,16 +747,59 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setMessages((prev) =>
       prev.map((m) => (m.id === id ? { ...m, status } : m))
     );
+    updateEntityInSupabase('contact_messages', id, { status });
   };
 
   const deleteMessage = (id: string) => {
     setMessages((prev) => prev.filter((m) => m.id !== id));
+    deleteEntityFromSupabase('contact_messages', id);
     showToast('Message supprimé', 'info');
   };
 
   const updateSettings = (newSettings: SiteSettings) => {
     setSettings(newSettings);
+    const client = getSupabaseClient();
+    if (client) {
+      client.from('site_settings').upsert({
+        id: 'main',
+        school_name: newSettings.schoolName,
+        slogan: newSettings.slogan,
+        address: newSettings.address,
+        city: newSettings.city,
+        country: newSettings.country,
+        phone: newSettings.phone,
+        phone_secondary: newSettings.phoneSecondary,
+        whatsapp: newSettings.whatsapp,
+        email: newSettings.email,
+        opening_hours: newSettings.openingHours,
+        standard_delivery_fee: newSettings.standardDeliveryFee,
+        free_delivery_threshold: newSettings.freeDeliveryThreshold,
+        map_lat: newSettings.mapLat,
+        map_lng: newSettings.mapLng,
+      }).then();
+    }
     showToast('Paramètres de l’école enregistrés', 'success');
+  };
+
+  const syncAllToSupabase = async () => {
+    const res = await syncAllDataToSupabase({
+      courses,
+      products,
+      registrations,
+      orders,
+      appointments,
+      gallery,
+      messages,
+      settings,
+      adminUsers,
+    });
+    if (res.success) {
+      setIsSupabaseActive(true);
+      showToast(res.message, 'success');
+    } else {
+      showToast(res.message, 'error');
+    }
+    return res;
   };
 
   const resetToDemoData = () => {
@@ -635,7 +867,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateMessageStatus,
         deleteMessage,
         updateSettings,
+        adminUsers,
+        currentAdminUser,
+        switchAdminAccount,
+        updateAdminUser,
+        addAdminUser,
+        deleteAdminUser,
         resetToDemoData,
+        syncAllToSupabase,
+        refreshFromSupabase,
+        isSupabaseActive,
         toasts,
         showToast,
         removeToast,

@@ -9,6 +9,7 @@ import {
   Testimonial,
   ContactMessage,
   SiteSettings,
+  AdminUser,
 } from '../types';
 
 export const INITIAL_COURSES: Course[] = [
@@ -1138,3 +1139,23 @@ export const INITIAL_SETTINGS: SiteSettings = {
   mapLat: 35.9311,
   mapLng: 0.0892,
 };
+
+export const INITIAL_ADMIN_USERS: AdminUser[] = [
+  {
+    id: 'adm-1',
+    adminName: 'Chef Benzaza',
+    username: 'admin@chefbenzaza.dz',
+    passwordHash: 'admin123',
+    role: 'Super Administrateur',
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: 'adm-2',
+    adminName: 'Secrétariat Pédagogique',
+    username: 'secrétariat@chefbenzaza.dz',
+    passwordHash: 'secretariat2027',
+    role: 'Gestionnaire Inscriptions',
+    updatedAt: new Date().toISOString(),
+  },
+];
+
