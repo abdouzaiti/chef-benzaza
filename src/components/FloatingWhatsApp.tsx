@@ -1,6 +1,7 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
 import { MessageCircle } from 'lucide-react';
+import { StickFigureGuide } from './StickFigureGuide';
 
 export const FloatingWhatsApp: React.FC = () => {
   const { settings, language } = useApp();
@@ -17,8 +18,17 @@ export const FloatingWhatsApp: React.FC = () => {
   return (
     <aside
       aria-label="Direct WhatsApp Contact"
-      className="fixed bottom-4 right-4 rtl:right-auto rtl:left-4 sm:bottom-6 sm:right-6 rtl:sm:right-auto rtl:sm:left-6 z-40 whatsapp-floating-btn"
+      className="fixed bottom-4 right-4 rtl:right-auto rtl:left-4 sm:bottom-6 sm:right-6 rtl:sm:right-auto rtl:sm:left-6 z-40 whatsapp-floating-btn flex flex-col items-end"
     >
+      <StickFigureGuide
+        variant="click-here"
+        surface="light"
+        compact
+        pointDirection="down"
+        labelFr="Allez, écrivez-nous !"
+        labelAr="هيّا، راسلنا!"
+        className="hidden sm:inline-flex -mb-1.5 mr-1 rtl:mr-0 rtl:ml-1"
+      />
       <a
         href={whatsappUrl}
         target="_blank"

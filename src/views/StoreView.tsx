@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Product } from '../types';
 import { ShoppingBag, Plus, Minus, Search, Truck, ShieldCheck, Sparkles } from 'lucide-react';
+import { StickFigureGuide } from '../components/StickFigureGuide';
 
 export const StoreView: React.FC = () => {
   const { products, addToCart, t, language, settings } = useApp();
@@ -52,6 +53,15 @@ export const StoreView: React.FC = () => {
               {t('storeSubtitle')}. Préparations réalisées dans nos ateliers à Mostaganem avec livraison wilaya ou retrait sur place.
             </p>
           </div>
+          <StickFigureGuide
+            variant="click-here"
+            surface="light"
+            pointDirection="down"
+            compact
+            labelFr="Allez, commandez !"
+            labelAr="هيّا، اطلب الآن!"
+            className="shrink-0"
+          />
         </header>
 
         {/* Architectural Trust Strip */}

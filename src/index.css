@@ -1307,6 +1307,461 @@ html[dir="rtl"] .animate-reg-step-back {
   animation: sfSparkle 1.4s ease-in-out infinite;
 }
 
+@keyframes sfPushBrace {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-4px, 2px, 0) rotate(-4deg);
+  }
+}
+
+@keyframes sfPushLegBack {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes sfPushLegFront {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes sfPushEffort {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translateX(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(6px);
+  }
+}
+
+@keyframes sfGuideHop {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes sfWaveArm {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-18deg);
+  }
+  55% {
+    transform: rotate(12deg);
+  }
+  80% {
+    transform: rotate(-12deg);
+  }
+}
+
+@keyframes sfPointSide {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4.5px);
+  }
+}
+
+@keyframes sfPointDown {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes sfTapRing {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+.animate-sf-push-brace {
+  transform-box: fill-box;
+  transform-origin: 35% 75%;
+  animation: sfPushBrace 0.34s ease-in-out infinite;
+}
+
+.animate-sf-push-leg-back {
+  transform-box: fill-box;
+  transform-origin: 20% 20%;
+  animation: sfPushLegBack 0.28s ease-in-out infinite;
+}
+
+.animate-sf-push-leg-front {
+  transform-box: fill-box;
+  transform-origin: 70% 20%;
+  animation: sfPushLegFront 0.28s ease-in-out infinite;
+}
+
+.animate-sf-push-effort {
+  animation: sfPushEffort 0.3s ease-in-out infinite;
+}
+
+.animate-sf-guide-hop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sfGuideHop 1.5s ease-in-out infinite;
+}
+
+.animate-sf-wave-arm {
+  transform-box: fill-box;
+  transform-origin: 90% 90%;
+  animation: sfWaveArm 1.3s ease-in-out infinite;
+}
+
+.animate-sf-point-side {
+  transform-box: fill-box;
+  transform-origin: 10% 50%;
+  animation: sfPointSide 0.95s ease-in-out infinite;
+}
+
+.animate-sf-point-down {
+  transform-box: fill-box;
+  transform-origin: 15% 15%;
+  animation: sfPointDown 0.95s ease-in-out infinite;
+}
+
+.animate-sf-tap-ring {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: sfTapRing 1.15s ease-out infinite;
+}
+
+/* Intro Wave Pull -> Fall at Center -> Get Up -> Finish Pulling (2.15s) */
+@keyframes introWavePullLeft {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  34% {
+    transform: translate3d(-44%, 0, 0);
+  }
+  44% {
+    transform: translate3d(-39%, 0, 0);
+  }
+  58% {
+    transform: translate3d(-39%, 0, 0);
+  }
+  67% {
+    transform: translate3d(-46%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-126%, 0, 0);
+  }
+}
+
+@keyframes introWavePullRight {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  34% {
+    transform: translate3d(44%, 0, 0);
+  }
+  44% {
+    transform: translate3d(39%, 0, 0);
+  }
+  58% {
+    transform: translate3d(39%, 0, 0);
+  }
+  67% {
+    transform: translate3d(46%, 0, 0);
+  }
+  100% {
+    transform: translate3d(126%, 0, 0);
+  }
+}
+
+.animate-intro-wave-pull {
+  animation: introWavePullLeft 2.15s cubic-bezier(0.32, 0.04, 0.24, 1) forwards;
+  will-change: transform;
+}
+
+.animate-intro-wave-trail-1 {
+  animation: introWavePullLeft 2.18s cubic-bezier(0.32, 0.04, 0.24, 1) 50ms forwards;
+  will-change: transform;
+}
+
+.animate-intro-wave-trail-2 {
+  animation: introWavePullLeft 2.22s cubic-bezier(0.32, 0.04, 0.24, 1) 100ms forwards;
+  will-change: transform;
+}
+
+.animate-intro-wave-pull-rtl {
+  animation: introWavePullRight 2.15s cubic-bezier(0.32, 0.04, 0.24, 1) forwards;
+  will-change: transform;
+}
+
+.animate-intro-wave-trail-1-rtl {
+  animation: introWavePullRight 2.18s cubic-bezier(0.32, 0.04, 0.24, 1) 50ms forwards;
+  will-change: transform;
+}
+
+.animate-intro-wave-trail-2-rtl {
+  animation: introWavePullRight 2.22s cubic-bezier(0.32, 0.04, 0.24, 1) 100ms forwards;
+  will-change: transform;
+}
+
+@keyframes sfPullCycle {
+  0%, 32% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  37% {
+    transform: translate3d(-4px, -6px, 0) rotate(-14deg);
+  }
+  44% {
+    transform: translate3d(-8px, 26px, 0) rotate(-78deg);
+  }
+  52% {
+    transform: translate3d(-8px, 26px, 0) rotate(-80deg);
+  }
+  60% {
+    transform: translate3d(-4px, 10px, 0) rotate(-26deg);
+  }
+  66%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes sfPullLegBack {
+  0%, 32%, 66%, 100% {
+    transform: rotate(0deg);
+  }
+  16%, 82% {
+    transform: rotate(-18deg);
+  }
+  44%, 54% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes sfPullLegFront {
+  0%, 32%, 66%, 100% {
+    transform: rotate(0deg);
+  }
+  16%, 82% {
+    transform: rotate(18deg);
+  }
+  44%, 54% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes sfRopePull {
+  0%, 34%, 66%, 100% {
+    transform: scaleY(1) translateY(0);
+  }
+  44%, 54% {
+    transform: scaleY(1.35) translateY(14px);
+  }
+}
+
+@keyframes sfFallStars {
+  0%, 38%, 62%, 100% {
+    opacity: 0;
+    transform: scale(0.5) translateY(8px);
+  }
+  45%, 54% {
+    opacity: 1;
+    transform: scale(1.15) translateY(-4px);
+  }
+}
+
+.animate-sf-pull-cycle {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: sfPullCycle 2.15s cubic-bezier(0.32, 0.06, 0.24, 1) forwards;
+}
+
+.animate-sf-pull-leg-back {
+  transform-box: fill-box;
+  transform-origin: 20% 20%;
+  animation: sfPullLegBack 0.48s ease-in-out infinite;
+}
+
+.animate-sf-pull-leg-front {
+  transform-box: fill-box;
+  transform-origin: 70% 20%;
+  animation: sfPullLegFront 0.48s ease-in-out infinite;
+}
+
+.animate-sf-rope-pull {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: sfRopePull 2.15s ease-in-out forwards;
+}
+
+.animate-sf-fall-stars {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: sfFallStars 2.15s ease-out forwards;
+}
+
+/* 3-Beat Guide Skit (5.4s infinite): Knock -> Hmm -> Come On */
+@keyframes sfSkitBody {
+  0%, 32% {
+    transform: translateY(0) rotate(2deg);
+  }
+  36%, 62% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  70% {
+    transform: translateY(-3px) rotate(1deg);
+  }
+  82% {
+    transform: translateY(0) rotate(2deg);
+  }
+  92% {
+    transform: translateY(-2.5px) rotate(1deg);
+  }
+  100% {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+
+@keyframes sfBeatKnock {
+  0%, 32% {
+    opacity: 1;
+  }
+  33%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sfBeatHmm {
+  0%, 32% {
+    opacity: 0;
+  }
+  34%, 64% {
+    opacity: 1;
+  }
+  66%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sfBeatComeon {
+  0%, 64% {
+    opacity: 0;
+  }
+  67%, 98% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sfKnockFist {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  12%, 38%, 64% {
+    transform: translateY(3.5px);
+  }
+  24%, 50%, 76% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes sfLine1 {
+  0%, 31% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  33%, 100% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes sfLine2 {
+  0%, 32% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  35%, 63% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  66%, 100% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes sfLine3 {
+  0%, 65% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  68%, 97% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+.animate-sf-skit-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sfSkitBody 5.4s ease-in-out infinite;
+}
+
+.animate-sf-beat-knock {
+  animation: sfBeatKnock 5.4s linear infinite;
+}
+
+.animate-sf-beat-hmm {
+  animation: sfBeatHmm 5.4s linear infinite;
+}
+
+.animate-sf-beat-comeon {
+  animation: sfBeatComeon 5.4s linear infinite;
+}
+
+.animate-sf-knock-fist {
+  transform-box: fill-box;
+  transform-origin: 10% 10%;
+  animation: sfKnockFist 1.3s ease-in-out infinite;
+}
+
+.animate-sf-line-1 {
+  animation: sfLine1 5.4s ease-in-out infinite;
+}
+
+.animate-sf-line-2 {
+  animation: sfLine2 5.4s ease-in-out infinite;
+}
+
+.animate-sf-line-3 {
+  animation: sfLine3 5.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-editorial-reveal,
   .animate-page-peel-out,
@@ -1320,6 +1775,12 @@ html[dir="rtl"] .animate-reg-step-back {
   .animate-wave-curtain-exit-rtl,
   .animate-wave-trail-1-rtl,
   .animate-wave-trail-2-rtl,
+  .animate-intro-wave-pull,
+  .animate-intro-wave-trail-1,
+  .animate-intro-wave-trail-2,
+  .animate-intro-wave-pull-rtl,
+  .animate-intro-wave-trail-1-rtl,
+  .animate-intro-wave-trail-2-rtl,
   .animate-wave-ripple,
   .animate-wave-sweep-out,
   .animate-wave-ambient-float,
@@ -1368,7 +1829,29 @@ html[dir="rtl"] .animate-reg-step-back {
   .animate-sf-brush-sweep,
   .animate-sf-clipper-pass,
   .animate-sf-comb-lift,
-  .animate-sf-sparkle {
+  .animate-sf-sparkle,
+  .animate-sf-push-brace,
+  .animate-sf-push-leg-back,
+  .animate-sf-push-leg-front,
+  .animate-sf-push-effort,
+  .animate-sf-pull-cycle,
+  .animate-sf-pull-leg-back,
+  .animate-sf-pull-leg-front,
+  .animate-sf-rope-pull,
+  .animate-sf-fall-stars,
+  .animate-sf-guide-hop,
+  .animate-sf-wave-arm,
+  .animate-sf-point-side,
+  .animate-sf-point-down,
+  .animate-sf-tap-ring,
+  .animate-sf-skit-body,
+  .animate-sf-beat-knock,
+  .animate-sf-beat-hmm,
+  .animate-sf-beat-comeon,
+  .animate-sf-knock-fist,
+  .animate-sf-line-1,
+  .animate-sf-line-2,
+  .animate-sf-line-3 {
     animation: none !important;
   }
   .wave-transition-layer {

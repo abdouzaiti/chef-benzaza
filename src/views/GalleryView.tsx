@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { GalleryItem } from '../types';
 import { X, ZoomIn } from 'lucide-react';
+import { StickFigureGuide } from '../components/StickFigureGuide';
 
 export const GalleryView: React.FC = () => {
   const { gallery, t, language } = useApp();
@@ -38,6 +39,15 @@ export const GalleryView: React.FC = () => {
               {t('gallerySubtitle')}. Réalisations exécutées par nos apprenants en conditions réelles d&apos;atelier à Mostaganem.
             </p>
           </div>
+          <StickFigureGuide
+            variant="click-here"
+            surface="light"
+            pointDirection="down"
+            compact
+            labelFr="Allez, admirez !"
+            labelAr="هيّا، شاهد الأعمال!"
+            className="shrink-0"
+          />
         </header>
 
         {/* Filter Tabs */}

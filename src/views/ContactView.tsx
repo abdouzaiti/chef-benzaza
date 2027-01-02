@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { RegistrationForm } from '../components/RegistrationForm';
+import { StickFigureGuide } from '../components/StickFigureGuide';
 import {
   MapPin,
   Phone,
@@ -34,14 +35,25 @@ export const ContactView: React.FC = () => {
     <div className="bg-[#F6F4ED] text-[#10241E] py-12 sm:py-16">
       <div className="max-w-[1240px] mx-auto px-5 sm:px-8 space-y-14 sm:space-y-16">
         {/* Header */}
-        <header className="pb-8 border-b border-[#103B30]/14 space-y-3 max-w-2xl">
-          <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#8E7132]">
-            Admissions &amp; Renseignements
+        <header className="pb-8 border-b border-[#103B30]/14 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#8E7132]">
+              Admissions &amp; Renseignements
+            </div>
+            <h1 className="text-3xl sm:text-5xl font-medium text-[#103B30] font-display leading-[1.08]">
+              {t('contactTitle')}
+            </h1>
+            <p className="text-sm text-[#525E58] leading-relaxed">{t('contactSubtitle')}</p>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-medium text-[#103B30] font-display leading-[1.08]">
-            {t('contactTitle')}
-          </h1>
-          <p className="text-sm text-[#525E58] leading-relaxed">{t('contactSubtitle')}</p>
+          <StickFigureGuide
+            variant="click-here"
+            surface="light"
+            pointDirection="down"
+            compact
+            labelFr="Allez, contactez-nous !"
+            labelAr="هيّا، تواصل معنا!"
+            className="shrink-0"
+          />
         </header>
 
         {/* DIPLOMA SELECTION & INTERNAL FORM SECTION */}

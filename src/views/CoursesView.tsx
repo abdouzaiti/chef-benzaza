@@ -5,6 +5,8 @@ import { PastryWaveSeam, PastryWaveSweep } from '../components/PastryWaveOverlay
 import { CoiffureStrandSweep } from '../components/CoiffureAnimationOverlay';
 import { OvenDoorSweep } from '../components/OvenDoorOverlay';
 import { PizzaSpinSweep } from '../components/PizzaAnimationOverlay';
+import { FormationStickFigure } from '../components/FormationStickFigure';
+import { StickFigureGuide } from '../components/StickFigureGuide';
 import {
   Clock,
   GraduationCap,
@@ -172,9 +174,19 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
               {t('featuredCoursesSubtitle')}
             </p>
           </div>
-          <div className="text-xs text-[#525E58] tabular-nums">
-            {filteredCourses.length}{' '}
-            {language === 'ar' ? 'تكوينات متاحة' : 'formations disponibles'}
+          <div className="flex flex-col items-start lg:items-end gap-2">
+            <StickFigureGuide
+              variant="click-here"
+              surface="light"
+              pointDirection="down"
+              compact
+              labelFr="Allez, découvrez !"
+              labelAr="هيّا، اكتشف البرامج!"
+            />
+            <div className="text-xs text-[#525E58] tabular-nums">
+              {filteredCourses.length}{' '}
+              {language === 'ar' ? 'تكوينات متاحة' : 'formations disponibles'}
+            </div>
           </div>
         </header>
 
@@ -350,7 +362,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
               <div className="sm:col-span-8 min-w-0">
                 <div
                   ref={mobileCarouselRef}
-                  className="flex sm:block overflow-x-auto sm:overflow-visible snap-x snap-mandatory gap-4 sm:gap-0 sm:space-y-8 -mx-5 px-5 sm:mx-0 sm:px-0 pb-2 sm:pb-0 scrollbar-none"
+                  className="flex sm:block overflow-x-auto sm:overflow-visible snap-x snap-mandatory gap-4 sm:gap-0 sm:space-y-20 -mx-5 px-5 sm:mx-0 sm:px-0 pt-16 sm:pt-14 pb-2 sm:pb-0 scrollbar-none"
                 >
                   {filteredCourses.map((course) => {
                     const isPastry =
@@ -374,12 +386,18 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ onOpenRegistration }) 
                       key={course.id}
                       id={`course-card-${course.id}`}
                       data-course-id={course.id}
-                      className={`shrink-0 w-[88vw] max-w-[380px] sm:w-full sm:max-w-none snap-center bg-[#FFFFFF] border transition-colors ${
+                      className={`relative shrink-0 w-[88vw] max-w-[380px] sm:w-full sm:max-w-none snap-center bg-[#FFFFFF] border transition-colors ${
                         activeCourseId === course.id
                           ? 'border-[#103B30]'
                           : 'border-[#103B30]/14'
                       }`}
                     >
+                      <FormationStickFigure
+                        courseId={course.id}
+                        category={course.category}
+                        compact
+                        className="-top-[64px] sm:-top-[72px] right-4 rtl:right-auto rtl:left-4"
+                      />
                       <div className="grid grid-cols-1 md:grid-cols-12">
                         {/* Course Image */}
                         <div

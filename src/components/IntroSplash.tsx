@@ -2,6 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { ArrowRight } from 'lucide-react';
 import { Language } from '../types';
+import {
+  IntroWavePullerStickFigure,
+  StickFigureGuide,
+} from './StickFigureGuide';
+import { FormationStickFigure } from './FormationStickFigure';
+import { CourseCategory } from '../types';
 
 interface IntroSplashProps {
   onComplete: () => void;
@@ -24,6 +30,64 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
   const [phase, setPhase] = useState<'enter' | 'ready' | 'flying' | 'done'>('enter');
   const splashLogoRef = useRef<HTMLImageElement>(null);
   const [flyState, setFlyState] = useState<FlyState | null>(null);
+
+  const craftAtelierRow1: {
+    courseId: string;
+    category: CourseCategory;
+    labelFr: string;
+    labelAr: string;
+  }[] = [
+    {
+      courseId: 'course-gateau-traditionnel',
+      category: 'pastry',
+      labelFr: 'Gâteau Trad.',
+      labelAr: 'حلويات تقليدية',
+    },
+    {
+      courseId: 'course-patisserie',
+      category: 'pastry',
+      labelFr: 'Pâtisserie',
+      labelAr: 'الحلويات',
+    },
+    {
+      courseId: 'course-cuisine-restauration',
+      category: 'culinary',
+      labelFr: 'Restauration',
+      labelAr: 'طهي فندقي',
+    },
+    {
+      courseId: 'course-cuisine-traditionnelle',
+      category: 'culinary',
+      labelFr: 'Traditionnelle',
+      labelAr: 'مطبخ أصيل',
+    },
+  ];
+
+  const craftAtelierRow2: {
+    courseId: string;
+    category: CourseCategory;
+    labelFr: string;
+    labelAr: string;
+  }[] = [
+    {
+      courseId: 'course-pizza',
+      category: 'pizza',
+      labelFr: 'Pizzaiolo',
+      labelAr: 'بيتزايولو',
+    },
+    {
+      courseId: 'course-coiffure-femme',
+      category: 'hairdressing',
+      labelFr: 'Coiffure Femme',
+      labelAr: 'حلاقة نساء',
+    },
+    {
+      courseId: 'course-coiffure-homme',
+      category: 'barber',
+      labelFr: 'Coiffure Homme',
+      labelAr: 'حلاقة رجال',
+    },
+  ];
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -77,7 +141,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
     setTimeout(() => {
       setPhase('done');
       onComplete();
-    }, 1160);
+    }, 2280);
   };
 
   if (phase === 'done') return null;
@@ -107,7 +171,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
             transform: flyState.active
               ? `translate3d(${flyState.deltaX}px, ${flyState.deltaY}px, 0) scale(${flyState.scale})`
               : 'translate3d(0px, 0px, 0) scale(1)',
-            transition: 'transform 850ms cubic-bezier(0.22, 1, 0.36, 1)',
+            transition: 'transform 1450ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
           className="z-50 object-contain pointer-events-none"
         />
@@ -120,7 +184,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
           <div
             aria-hidden="true"
             className={`absolute inset-y-0 ${
-              isRtl ? 'right-0 animate-wave-trail-2-rtl' : 'left-0 animate-wave-trail-2'
+              isRtl ? 'right-0 animate-intro-wave-trail-2-rtl' : 'left-0 animate-intro-wave-trail-2'
             } w-full lg:w-[60%] bg-[#F6F4ED] z-[18]`}
           >
             <div
@@ -155,7 +219,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
           <div
             aria-hidden="true"
             className={`absolute inset-y-0 ${
-              isRtl ? 'right-0 animate-wave-trail-1-rtl' : 'left-0 animate-wave-trail-1'
+              isRtl ? 'right-0 animate-intro-wave-trail-1-rtl' : 'left-0 animate-intro-wave-trail-1'
             } w-full lg:w-[60%] bg-[#184E40] z-[19]`}
           >
             <div
@@ -192,8 +256,8 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
           } ${
             isFlying
               ? isRtl
-                ? 'animate-wave-curtain-exit-rtl'
-                : 'animate-wave-curtain-exit'
+                ? 'animate-intro-wave-pull-rtl'
+                : 'animate-intro-wave-pull'
               : ''
           }`}
         >
@@ -230,6 +294,9 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
                 vectorEffect="nonScalingStroke"
               />
             </svg>
+
+            {/* Stick Figure dragging ("يجر") the green wave, falling flat at center, jumping back up & finishing */}
+            {isFlying && <IntroWavePullerStickFigure />}
           </div>
 
           {/* Top Bar */}
@@ -273,9 +340,9 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
           {/* Main Editorial Column */}
           <div
             dir={isRtl ? 'rtl' : 'ltr'}
-            className={`relative z-10 max-w-xl mx-auto lg:mx-0 w-full flex flex-col items-center lg:items-start text-center lg:text-left rtl:lg:text-right my-auto py-4 ${
-              isRtl ? 'lg:mr-auto lg:ml-8' : 'lg:ml-auto lg:mr-8'
-            }`}
+            className={`relative z-10 max-w-xl mx-auto lg:mx-0 w-full flex flex-col items-center lg:items-start text-center lg:text-left rtl:lg:text-right my-auto py-4 transition-opacity duration-200 ${
+              isFlying ? 'opacity-0' : 'opacity-100'
+            } ${isRtl ? 'lg:mr-auto lg:ml-8' : 'lg:ml-auto lg:mr-8'}`}
           >
             <h1 className="sr-only">
               Chef Benzaza — Académie Professionnelle Mostaganem
@@ -324,23 +391,37 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
               </p>
             </div>
 
-            <div className="mt-7 sm:mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4">
-              <button
-                type="button"
-                onClick={handleEnterSite}
-                className="group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-[#B99A53] hover:bg-[#C9AA63] text-[#0A261E] text-xs font-semibold uppercase tracking-[0.16em] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F6F4ED]"
-              >
-                <span>{language === 'ar' ? 'دخول الموقع' : 'Entrer à l’académie'}</span>
-                <ArrowRight
-                  className={`w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 ${
-                    isRtl ? 'rotate-180' : ''
-                  }`}
+            <div className="mt-7 sm:mt-8 flex flex-col items-center lg:items-start gap-2">
+              {!isFlying && (
+                <StickFigureGuide
+                  variant="click-here"
+                  surface="dark"
+                  pointDirection="down"
+                  compact
+                  labelFr="Allez, entrez !"
+                  labelAr="هيّا، تفضّل بالدخول!"
+                  className="-mb-1.5"
                 />
-              </button>
+              )}
 
-              <span className="text-[11px] uppercase tracking-[0.16em] text-[#F6F4ED]/60 hidden sm:inline">
-                {language === 'ar' ? 'موسم التكوين 2026' : 'Sessions Ouvertes · Mostaganem'}
-              </span>
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                <button
+                  type="button"
+                  onClick={handleEnterSite}
+                  className="group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-[#B99A53] hover:bg-[#C9AA63] text-[#0A261E] text-xs font-semibold uppercase tracking-[0.16em] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F6F4ED]"
+                >
+                  <span>{language === 'ar' ? 'دخول الموقع' : 'Entrer à l’académie'}</span>
+                  <ArrowRight
+                    className={`w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 ${
+                      isRtl ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                <span className="text-[11px] uppercase tracking-[0.16em] text-[#F6F4ED]/60 hidden sm:inline">
+                  {language === 'ar' ? 'موسم التكوين 2026' : 'Sessions Ouvertes · Mostaganem'}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -361,8 +442,8 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
         {/* ADJACENT WHITE WING (Crisp White #FFFFFF — Right on LTR, Left on RTL) */}
         <div
           className={`hidden lg:flex absolute inset-y-0 ${
-            isRtl ? 'left-0' : 'right-0'
-          } z-10 w-[45%] h-full bg-[#FFFFFF] overflow-hidden flex-col justify-between px-10 py-8 transition-all duration-[380ms] ease-out ${
+            isRtl ? 'left-0 pl-6 xl:pl-8 pr-28 xl:pr-32' : 'right-0 pr-6 xl:pr-8 pl-28 xl:pl-32'
+          } z-10 w-[45%] h-full bg-[#FFFFFF] overflow-hidden flex-col justify-between py-8 transition-all duration-[380ms] ease-out ${
             isFlying
               ? isRtl
                 ? 'opacity-0 translate-x-10'
@@ -370,7 +451,22 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
               : 'opacity-100 translate-x-0'
           }`}
         >
-          <div className={`relative z-10 flex items-center ${isRtl ? 'justify-start' : 'justify-end'}`}>
+          {/* Subtle Warm Atelier Background Tint */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_75%_30%,rgba(185,154,83,0.08),transparent_62%)]"
+          />
+
+          {/* Top Bar: Atelier Badge + Language Switcher */}
+          <div
+            dir={isRtl ? 'rtl' : 'ltr'}
+            className="relative z-10 flex items-center justify-between gap-4"
+          >
+            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8E7132]">
+              <span className="w-5 h-[1px] bg-[#B99A53]" aria-hidden="true" />
+              <span>{language === 'ar' ? 'الإتقان والشغف' : 'Savoir-Faire & Passion'}</span>
+            </div>
+
             <div
               className="inline-flex items-center border border-[#103B30]/20 bg-[#FFFFFF]"
               role="group"
@@ -396,11 +492,97 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
             </div>
           </div>
 
+          {/* Center Ensemble: All 7 Craft Stick Figures Working Together Directly on the White Page */}
           <div
-            className={`relative z-10 flex items-center ${
-              isRtl ? 'justify-start' : 'justify-end'
-            } text-[11px] tracking-[0.16em] uppercase text-[#103B30]/75 font-medium`}
+            dir={isRtl ? 'rtl' : 'ltr'}
+            className="relative z-10 my-auto py-2 flex flex-col justify-center space-y-5 max-w-[440px] mx-auto w-full"
           >
+            <div className="text-center space-y-1">
+              <div className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.22em] text-[#8E7132]">
+                <span className="w-4 h-px bg-[#B99A53]/70" aria-hidden="true" />
+                <span>{language === 'ar' ? '07 ورشات حيّة' : '07 Ateliers en Action'}</span>
+                <span className="w-4 h-px bg-[#B99A53]/70" aria-hidden="true" />
+              </div>
+              <p className="text-sm font-display font-medium text-[#103B30]">
+                {language === 'ar'
+                  ? 'كل الحرفيين يعملون معاً داخل الأكاديمية'
+                  : 'Nos sept métiers en pleine effervescence'}
+              </p>
+            </div>
+
+            {/* Row 1: 4 Culinary & Pastry Craftsmen */}
+            <div className="grid grid-cols-4 gap-2 sm:gap-3 items-end">
+              {craftAtelierRow1.map((craft) => (
+                <div
+                  key={craft.courseId}
+                  className="flex flex-col items-center text-center group"
+                >
+                  <FormationStickFigure
+                    courseId={craft.courseId}
+                    category={craft.category}
+                    inline
+                  />
+                  <span className="mt-1.5 text-[9.5px] font-semibold tracking-[0.04em] text-[#103B30] leading-tight">
+                    {language === 'ar' ? craft.labelAr : craft.labelFr}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Row 2: 3 Pizza & Barbering/Hair Craftsmen */}
+            <div className="grid grid-cols-3 gap-3 sm:gap-4 max-w-[330px] mx-auto w-full items-end">
+              {craftAtelierRow2.map((craft) => (
+                <div
+                  key={craft.courseId}
+                  className="flex flex-col items-center text-center group"
+                >
+                  <FormationStickFigure
+                    courseId={craft.courseId}
+                    category={craft.category}
+                    inline
+                  />
+                  <span className="mt-1.5 text-[9.5px] font-semibold tracking-[0.04em] text-[#103B30] leading-tight">
+                    {language === 'ar' ? craft.labelAr : craft.labelFr}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Institutional Trust Strip */}
+            <div className="grid grid-cols-3 border-t border-[#103B30]/12 pt-3.5 text-center divide-x rtl:divide-x-reverse divide-[#103B30]/12">
+              <div className="px-2">
+                <strong className="block text-base font-display font-medium text-[#103B30] tabular-nums">
+                  +1 800
+                </strong>
+                <span className="block text-[10px] uppercase tracking-[0.1em] text-[#525E58]">
+                  {language === 'ar' ? 'متخرج' : 'Diplômés'}
+                </span>
+              </div>
+              <div className="px-2">
+                <strong className="block text-base font-display font-medium text-[#103B30] tabular-nums">
+                  100%
+                </strong>
+                <span className="block text-[10px] uppercase tracking-[0.1em] text-[#525E58]">
+                  {language === 'ar' ? 'تطبيقي' : 'Pratique'}
+                </span>
+              </div>
+              <div className="px-2">
+                <strong className="block text-base font-display font-medium text-[#8E7132]">
+                  CFPA
+                </strong>
+                <span className="block text-[10px] uppercase tracking-[0.1em] text-[#525E58]">
+                  {language === 'ar' ? 'شهادة دولة' : 'Certifié'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Bar */}
+          <div
+            dir={isRtl ? 'rtl' : 'ltr'}
+            className="relative z-10 flex items-center justify-between text-[11px] tracking-[0.16em] uppercase text-[#103B30]/75 font-medium"
+          >
+            <span className="text-[#8E7132] font-mono">07 · 2026</span>
             <span>{language === 'ar' ? 'معتمد من طرف الدولة' : 'Agréé par l’État'}</span>
           </div>
         </div>

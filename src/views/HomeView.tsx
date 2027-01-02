@@ -6,6 +6,7 @@ import { CoiffureStrandSweep } from '../components/CoiffureAnimationOverlay';
 import { OvenDoorSweep } from '../components/OvenDoorOverlay';
 import { PizzaSpinSweep } from '../components/PizzaAnimationOverlay';
 import { FormationStickFigure } from '../components/FormationStickFigure';
+import { StickFigureGuide } from '../components/StickFigureGuide';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -305,31 +306,42 @@ export const HomeView: React.FC<HomeViewProps> = ({
               {t('heroSubtitle')}
             </p>
 
-            <div className="pt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
-              <button
-                type="button"
-                onClick={() => {
-                  onNavigate('contact');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="px-7 py-3.5 bg-[#B99A53] hover:bg-[#C9AA63] text-[#0A261E] text-xs font-semibold uppercase tracking-[0.16em] transition-colors text-center cursor-pointer"
-              >
-                {t('registerNow')}
-              </button>
+            <div className="pt-2 space-y-1.5">
+              <StickFigureGuide
+                variant="click-here"
+                surface="dark"
+                pointDirection="down"
+                compact
+                labelFr="Allez, à vous !"
+                labelAr="هيّا، تفضّل!"
+                className="-mb-1.5"
+              />
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onNavigate('contact');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="px-7 py-3.5 bg-[#B99A53] hover:bg-[#C9AA63] text-[#0A261E] text-xs font-semibold uppercase tracking-[0.16em] transition-colors text-center cursor-pointer"
+                >
+                  {t('registerNow')}
+                </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  const el = document.getElementById('home-formations-section');
-                  if (el) {
-                    const y = el.getBoundingClientRect().top + window.pageYOffset - 84;
-                    window.scrollTo({ top: y, behavior: 'smooth' });
-                  }
-                }}
-                className="px-7 py-3.5 border border-[#F6F4ED]/40 hover:border-[#B99A53] text-[#F6F4ED] hover:text-[#B99A53] text-xs font-semibold uppercase tracking-[0.16em] transition-colors text-center cursor-pointer"
-              >
-                {t('discoverCourses')}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById('home-formations-section');
+                    if (el) {
+                      const y = el.getBoundingClientRect().top + window.pageYOffset - 84;
+                      window.scrollTo({ top: y, behavior: 'smooth' });
+                    }
+                  }}
+                  className="px-7 py-3.5 border border-[#F6F4ED]/40 hover:border-[#B99A53] text-[#F6F4ED] hover:text-[#B99A53] text-xs font-semibold uppercase tracking-[0.16em] transition-colors text-center cursor-pointer"
+                >
+                  {t('discoverCourses')}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -838,25 +850,36 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       </div>
                     )}
 
-                    <div className="pt-2 flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => onOpenRegistration(activeCourse.id)}
-                        className="px-6 py-3 bg-[#B99A53] hover:bg-[#C9AA63] text-[#0A261E] text-xs font-semibold uppercase tracking-[0.14em] rounded-full transition-colors cursor-pointer"
-                      >
-                        {t('registerNow')}
-                      </button>
+                    <div className="pt-1 space-y-1">
+                      <StickFigureGuide
+                        variant="click-here"
+                        surface="dark"
+                        pointDirection="down"
+                        compact
+                        labelFr="Allez, inscrivez-vous !"
+                        labelAr="هيّا، سجّل الآن!"
+                        className="-mb-1.5"
+                      />
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => onOpenRegistration(activeCourse.id)}
+                          className="px-6 py-3 bg-[#B99A53] hover:bg-[#C9AA63] text-[#0A261E] text-xs font-semibold uppercase tracking-[0.14em] rounded-full transition-colors cursor-pointer"
+                        >
+                          {t('registerNow')}
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onNavigate('courses');
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                        className="px-6 py-3 border border-[#B99A53] text-[#F6F4ED] hover:bg-[#B99A53] hover:text-[#0A261E] text-xs font-semibold uppercase tracking-[0.14em] rounded-full transition-colors cursor-pointer"
-                      >
-                        {t('viewDetails')}
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onNavigate('courses');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="px-6 py-3 border border-[#B99A53] text-[#F6F4ED] hover:bg-[#B99A53] hover:text-[#0A261E] text-xs font-semibold uppercase tracking-[0.14em] rounded-full transition-colors cursor-pointer"
+                        >
+                          {t('viewDetails')}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1117,24 +1140,35 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   : 'Nos salons d’application homme et femme à Mostaganem accueillent le public du Samedi au Jeudi pour des prestations supervisées par nos maîtres formateurs.'}
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => onOpenBooking()}
-                  className="px-6 py-3.5 bg-[#103B30] hover:bg-[#0A261E] text-[#F6F4ED] text-xs font-semibold uppercase tracking-[0.14em] transition-colors text-center cursor-pointer"
-                >
-                  {t('bookAppointment')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onNavigate('salon');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="px-6 py-3.5 border border-[#103B30]/35 hover:border-[#103B30] text-[#103B30] text-xs font-semibold uppercase tracking-[0.14em] transition-colors text-center cursor-pointer"
-                >
-                  {language === 'ar' ? 'اكتشف الخدمات' : 'Découvrir nos prestations'}
-                </button>
+              <div className="pt-1 space-y-1">
+                <StickFigureGuide
+                  variant="click-here"
+                  surface="light"
+                  pointDirection="down"
+                  compact
+                  labelFr="Allez, réservez !"
+                  labelAr="هيّا، احجز موعدك!"
+                  className="-mb-1.5"
+                />
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onOpenBooking()}
+                    className="px-6 py-3.5 bg-[#103B30] hover:bg-[#0A261E] text-[#F6F4ED] text-xs font-semibold uppercase tracking-[0.14em] transition-colors text-center cursor-pointer"
+                  >
+                    {t('bookAppointment')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onNavigate('salon');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="px-6 py-3.5 border border-[#103B30]/35 hover:border-[#103B30] text-[#103B30] text-xs font-semibold uppercase tracking-[0.14em] transition-colors text-center cursor-pointer"
+                  >
+                    {language === 'ar' ? 'اكتشف الخدمات' : 'Découvrir nos prestations'}
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1362,6 +1396,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
 
             <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col gap-3">
+              <StickFigureGuide
+                variant="click-here"
+                surface="dark"
+                pointDirection="down"
+                compact
+                labelFr="Allez, venez nous voir !"
+                labelAr="هيّا، تفضّل بزيارتنا!"
+                className="-mb-3 self-start"
+              />
               <button
                 type="button"
                 onClick={() => {

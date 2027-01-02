@@ -1,5 +1,6 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
+import { StickFigureGuide } from '../components/StickFigureGuide';
 
 interface AboutViewProps {
   onNavigate: (view: string) => void;
@@ -13,16 +14,26 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenRegistra
     <div className="bg-[#F6F4ED] text-[#10241E] py-12 sm:py-16">
       <div className="max-w-[1240px] mx-auto px-5 sm:px-8 space-y-16 sm:space-y-24">
         {/* Header */}
-        <header className="pb-8 border-b border-[#103B30]/14 space-y-3 max-w-3xl">
-          <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#8E7132]">
-            Histoire &amp; Savoir-Faire
+        <header className="pb-8 border-b border-[#103B30]/14 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-3xl">
+            <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#8E7132]">
+              Histoire &amp; Savoir-Faire
+            </div>
+            <h1 className="text-3xl sm:text-5xl font-medium text-[#103B30] font-display leading-[1.08]">
+              L&apos;Académie Professionnelle Chef Benzaza
+            </h1>
+            <p className="text-sm sm:text-base text-[#525E58] leading-relaxed">
+              {t('slogan')} — Un engagement institutionnel pour la transmission rigoureuse des arts culinaires, de la pâtisserie et des métiers d&apos;artisanat à Mostaganem.
+            </p>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-medium text-[#103B30] font-display leading-[1.08]">
-            L&apos;Académie Professionnelle Chef Benzaza
-          </h1>
-          <p className="text-sm sm:text-base text-[#525E58] leading-relaxed">
-            {t('slogan')} — Un engagement institutionnel pour la transmission rigoureuse des arts culinaires, de la pâtisserie et des métiers d&apos;artisanat à Mostaganem.
-          </p>
+          <StickFigureGuide
+            variant="welcome"
+            surface="light"
+            compact
+            labelFr="Bienvenue à l'école !"
+            labelAr="أهلاً بكم في المدرسة!"
+            className="shrink-0"
+          />
         </header>
 
         {/* Founder Narrative Overlapping Split */}

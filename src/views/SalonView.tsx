@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Clock, Calendar } from 'lucide-react';
+import { StickFigureGuide } from '../components/StickFigureGuide';
 
 interface SalonViewProps {
   onOpenBooking: (serviceId?: string) => void;
@@ -31,6 +32,14 @@ export const SalonView: React.FC<SalonViewProps> = ({ onOpenBooking }) => {
               {t('salonSubtitle')}. Un cadre moderne à Mostaganem pour prendre soin de votre style sous la supervision de nos maîtres formateurs.
             </p>
           </div>
+          <StickFigureGuide
+            variant="welcome"
+            surface="light"
+            compact
+            labelFr="Bienvenue au Salon !"
+            labelAr="مرحباً بكم في الصالون!"
+            className="shrink-0"
+          />
         </header>
 
         {/* Overlapping Editorial Showcase Split */}
@@ -67,7 +76,16 @@ export const SalonView: React.FC<SalonViewProps> = ({ onOpenBooking }) => {
                 </div>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-1 space-y-1">
+                <StickFigureGuide
+                  variant="click-here"
+                  surface="dark"
+                  pointDirection="down"
+                  compact
+                  labelFr="Allez, réservez !"
+                  labelAr="هيّا، احجز موعدك!"
+                  className="-mb-1.5"
+                />
                 <button
                   type="button"
                   onClick={() => onOpenBooking()}

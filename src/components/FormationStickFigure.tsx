@@ -4,6 +4,9 @@ import { CourseCategory } from '../types';
 interface FormationStickFigureProps {
   courseId: string;
   category: CourseCategory;
+  compact?: boolean;
+  inline?: boolean;
+  className?: string;
 }
 
 type StickFigureVariant =
@@ -48,6 +51,9 @@ function resolveVariant(courseId: string, category: CourseCategory): StickFigure
 export const FormationStickFigure: React.FC<FormationStickFigureProps> = ({
   courseId,
   category,
+  compact = false,
+  inline = false,
+  className,
 }) => {
   const variant = resolveVariant(courseId, category);
 
@@ -69,16 +75,28 @@ export const FormationStickFigure: React.FC<FormationStickFigureProps> = ({
     fill: 'none',
   };
 
+  const defaultPosClass = inline
+    ? 'relative w-full'
+    : 'absolute z-30 top-[9px] sm:top-[7px] left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-12 rtl:sm:right-auto rtl:sm:left-12';
+
+  const svgSizeClass = inline
+    ? 'w-full h-auto max-w-[116px] mx-auto'
+    : compact
+      ? 'w-[120px] h-[64px] sm:w-[136px] sm:h-[72px]'
+      : 'w-[152px] h-[81px] sm:w-[176px] sm:h-[94px]';
+
   return (
     <div
       key={`stick-figure-${variant}`}
       dir="ltr"
       aria-hidden="true"
-      className="pointer-events-none select-none absolute top-[9px] sm:top-[7px] left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-12 rtl:sm:right-auto rtl:sm:left-12 z-30 animate-sf-stage-in"
+      className={`pointer-events-none select-none animate-sf-stage-in ${
+        className ? `${inline ? 'relative ' : 'absolute z-30 '}${className}` : defaultPosClass
+      }`}
     >
       <svg
         viewBox="0 0 180 96"
-        className="w-[152px] h-[81px] sm:w-[176px] sm:h-[94px] overflow-visible rtl:-scale-x-100 drop-shadow-[0_4px_8px_rgba(10,38,30,0.16)]"
+        className={`${svgSizeClass} overflow-visible rtl:-scale-x-100 drop-shadow-[0_4px_8px_rgba(10,38,30,0.16)]`}
       >
         {/* Subtle gold ground bar resting flush on the top edge of the portrait frame */}
         <line

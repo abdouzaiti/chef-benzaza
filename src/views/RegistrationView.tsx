@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Registration } from '../types';
 import { RegistrationForm } from '../components/RegistrationForm';
+import { StickFigureGuide } from '../components/StickFigureGuide';
 import {
   Award,
   GraduationCap,
@@ -329,18 +330,30 @@ export const RegistrationView: React.FC<RegistrationViewProps> = ({
                 direction === 'back' ? 'animate-reg-step-back' : 'animate-reg-step-forward'
               }`}
             >
-              <div className="space-y-2.5 text-center sm:text-left rtl:sm:text-right">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8E7132] block">
-                  {language === 'ar' ? 'الخطوة 01 · مسار التكوين' : 'Étape 01 · Parcours de formation'}
-                </span>
-                <h2 className="text-3xl sm:text-4xl font-medium text-[#103B30] font-display leading-tight">
-                  {t('chooseDiplomaTitle')}
-                </h2>
-                <p className="text-xs sm:text-sm text-[#525E58] max-w-2xl leading-relaxed">
-                  {language === 'ar'
-                    ? 'اختر نوع الشهادة التي ترغب في الحصول عليها للمتابعة إلى استمارة التسجيل.'
-                    : 'Sélectionnez un seul type de diplôme parmi les parcours agréés de l’École Chef Benzaza pour continuer vers le formulaire d’inscription.'}
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-2.5 text-center sm:text-left rtl:sm:text-right">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8E7132] block">
+                    {language === 'ar' ? 'الخطوة 01 · مسار التكوين' : 'Étape 01 · Parcours de formation'}
+                  </span>
+                  <h2 className="text-3xl sm:text-4xl font-medium text-[#103B30] font-display leading-tight">
+                    {t('chooseDiplomaTitle')}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#525E58] max-w-2xl leading-relaxed">
+                    {language === 'ar'
+                      ? 'اختر نوع الشهادة التي ترغب في الحصول عليها للمتابعة إلى استمارة التسجيل.'
+                      : 'Sélectionnez un seul type de diplôme parmi les parcours agréés de l’École Chef Benzaza pour continuer vers le formulaire d’inscription.'}
+                  </p>
+                </div>
+
+                <StickFigureGuide
+                  variant="click-here"
+                  surface="light"
+                  pointDirection="down"
+                  compact
+                  labelFr="Allez, choisissez !"
+                  labelAr="هيّا، اختر مسارك!"
+                  className="mx-auto sm:mx-0 shrink-0"
+                />
               </div>
 
               {/* Interactive Single-Select Diploma Cards */}
