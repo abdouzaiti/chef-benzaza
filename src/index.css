@@ -1570,6 +1570,47 @@ html[dir="rtl"] .animate-reg-step-back {
   }
 }
 
+.animate-ann-sheen {
+  animation: annSheen 4.4s ease-in-out infinite;
+}
+
+@keyframes annSheen {
+  0%, 55% {
+    transform: translateX(0) skewX(-20deg);
+  }
+  85%, 100% {
+    transform: translateX(460%) skewX(-20deg);
+  }
+}
+
+.animate-ann-cloud-float {
+  animation: annCloudFloat 5.2s ease-in-out infinite;
+}
+
+.animate-ann-cloud-shadow {
+  animation: annCloudShadow 5.2s ease-in-out infinite;
+}
+
+@keyframes annCloudFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-11px);
+  }
+}
+
+@keyframes annCloudShadow {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scaleX(0.82);
+    opacity: 0.38;
+  }
+}
+
 @keyframes sfTypeLeft {
   0%, 100% {
     transform: translate3d(0, 0, 0);
@@ -2143,6 +2184,9 @@ html[dir="rtl"] .animate-reg-step-back {
   .animate-sf-old-bubble,
   .animate-sf-old-tap-ring,
   .animate-sf-old-btn-nudge,
+  .animate-ann-sheen,
+  .animate-ann-cloud-float,
+  .animate-ann-cloud-shadow,
   .animate-sf-push-brace,
   .animate-sf-push-leg-back,
   .animate-sf-push-leg-front,
