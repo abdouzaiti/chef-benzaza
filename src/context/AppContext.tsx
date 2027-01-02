@@ -30,15 +30,19 @@ import {
 import { translations } from '../data/translations';
 import {
   fetchAllDataFromSupabase,
+  subscribeToAllSupabaseChanges,
   pushRegistrationToSupabase,
   pushOrderToSupabase,
   pushAppointmentToSupabase,
   pushMessageToSupabase,
   pushAdminUserToSupabase,
+  pushCourseToSupabase,
+  pushProductToSupabase,
+  pushGalleryItemToSupabase,
+  pushSettingsToSupabase,
   deleteEntityFromSupabase,
   updateEntityInSupabase,
   syncAllDataToSupabase,
-  getSupabaseClient,
   isSupabaseConfigured,
 } from '../lib/supabase';
 
@@ -267,15 +271,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const remote = await fetchAllDataFromSupabase();
       if (remote) {
         setIsSupabaseActive(true);
-        if (remote.courses && remote.courses.length > 0) setCourses(remote.courses);
-        if (remote.products && remote.products.length > 0) setProducts(remote.products);
-        if (remote.registrations && remote.registrations.length > 0) setRegistrations(remote.registrations);
-        if (remote.orders && remote.orders.length > 0) setOrders(remote.orders);
-        if (remote.appointments && remote.appointments.length > 0) setAppointments(remote.appointments);
-        if (remote.gallery && remote.gallery.length > 0) setGallery(remote.gallery);
-        if (remote.messages && remote.messages.length > 0) setMessages(remote.messages);
+        if (remote.courses) setCourses(remote.courses);
+        if (remote.products) setProducts(remote.products);
+        if (remote.registrations) setRegistrations(remote.registrations);
+        if (remote.orders) setOrders(remote.orders);
+        if (remote.appointments) setAppointments(remote.appointments);
+        if (remote.gallery) setGallery(remote.gallery);
+        if (remote.messages) setMessages(remote.messages);
         if (remote.settings) setSettings(remote.settings);
-        if (remote.adminUsers && remote.adminUsers.length > 0) setAdminUsers(remote.adminUsers);
+        if (remote.adminUsers) {
+          setAdminUsers(remote.adminUsers);
+          setCurrentAdminUser((prev) => remote.adminUsers?.find((u) => u.id === prev.id) || prev);
+        }
       }
     } catch (e) {
       console.warn('Could not refresh from Supabase:', e);
@@ -283,7 +290,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   useEffect(() => {
+    // 1. Initial live fetch
     refreshFromSupabase();
+
+    // 2. Real-time WebSocket listener: when any table is edited in Supabase, sync immediately!
+    const unsubscribe = subscribeToAllSupabaseChanges(() => {
+      refreshFromSupabase();
+    });
+
+    // 3. Tab switch & window focus listener: instantaneous sync when switching tabs
+    const handleFocus = () => {
+      refreshFromSupabase();
+    };
+    window.addEventListener('focus', handleFocus);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        refreshFromSupabase();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    // 4. Background polling heartbeat every 4 seconds as reliable fallback
+    const interval = setInterval(() => {
+      if (isSupabaseConfigured()) {
+        refreshFromSupabase();
+      }
+    }, 4000);
+
+    return () => {
+      if (unsubscribe) unsubscribe();
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      clearInterval(interval);
+    };
   }, []);
 
   // Sync to localStorage
@@ -586,49 +626,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Admin CRUD
   const updateCourse = (updated: Course) => {
     setCourses((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
-    const client = getSupabaseClient();
-    if (client) {
-      client.from('courses').upsert({
-        id: updated.id,
-        slug: updated.slug,
-        category: updated.category,
-        title: updated.title,
-        short_desc: updated.shortDesc,
-        full_desc: updated.fullDesc,
-        price_dzd: updated.priceDZD,
-        duration: updated.duration,
-        image: updated.image,
-        schedules: updated.schedules,
-        objectives: updated.objectives,
-        modules: updated.modules,
-        instructor: updated.instructor,
-        featured: updated.featured || false,
-      }).then();
-    }
+    pushCourseToSupabase(updated);
     showToast('Formation mise à jour avec succès', 'success');
   };
 
   const addCourse = (newCourse: Course) => {
     setCourses((prev) => [newCourse, ...prev]);
-    const client = getSupabaseClient();
-    if (client) {
-      client.from('courses').upsert({
-        id: newCourse.id,
-        slug: newCourse.slug,
-        category: newCourse.category,
-        title: newCourse.title,
-        short_desc: newCourse.shortDesc,
-        full_desc: newCourse.fullDesc,
-        price_dzd: newCourse.priceDZD,
-        duration: newCourse.duration,
-        image: newCourse.image,
-        schedules: newCourse.schedules,
-        objectives: newCourse.objectives,
-        modules: newCourse.modules,
-        instructor: newCourse.instructor,
-        featured: newCourse.featured || false,
-      }).then();
-    }
+    pushCourseToSupabase(newCourse);
     showToast('Nouvelle formation ajoutée', 'success');
   };
 
@@ -640,37 +644,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const updateProduct = (updated: Product) => {
     setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
-    const client = getSupabaseClient();
-    if (client) {
-      client.from('products').upsert({
-        id: updated.id,
-        name: updated.name,
-        description: updated.description,
-        price_dzd: updated.priceDZD,
-        category: updated.category,
-        image: updated.image,
-        stock: updated.stock,
-        is_popular: updated.isPopular || false,
-      }).then();
-    }
+    pushProductToSupabase(updated);
     showToast('Produit mis à jour', 'success');
   };
 
   const addProduct = (newProduct: Product) => {
     setProducts((prev) => [newProduct, ...prev]);
-    const client = getSupabaseClient();
-    if (client) {
-      client.from('products').upsert({
-        id: newProduct.id,
-        name: newProduct.name,
-        description: newProduct.description,
-        price_dzd: newProduct.priceDZD,
-        category: newProduct.category,
-        image: newProduct.image,
-        stock: newProduct.stock,
-        is_popular: newProduct.isPopular || false,
-      }).then();
-    }
+    pushProductToSupabase(newProduct);
     showToast('Nouveau produit ajouté', 'success');
   };
 
@@ -724,16 +704,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const addGalleryItem = (item: GalleryItem) => {
     setGallery((prev) => [item, ...prev]);
-    const client = getSupabaseClient();
-    if (client) {
-      client.from('gallery').upsert({
-        id: item.id,
-        title: item.title,
-        category: item.category,
-        image: item.image,
-        student_name: item.studentName,
-      }).then();
-    }
+    pushGalleryItemToSupabase(item);
     showToast('Photo ajoutée à la galerie', 'success');
   };
 
@@ -758,26 +729,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const updateSettings = (newSettings: SiteSettings) => {
     setSettings(newSettings);
-    const client = getSupabaseClient();
-    if (client) {
-      client.from('site_settings').upsert({
-        id: 'main',
-        school_name: newSettings.schoolName,
-        slogan: newSettings.slogan,
-        address: newSettings.address,
-        city: newSettings.city,
-        country: newSettings.country,
-        phone: newSettings.phone,
-        phone_secondary: newSettings.phoneSecondary,
-        whatsapp: newSettings.whatsapp,
-        email: newSettings.email,
-        opening_hours: newSettings.openingHours,
-        standard_delivery_fee: newSettings.standardDeliveryFee,
-        free_delivery_threshold: newSettings.freeDeliveryThreshold,
-        map_lat: newSettings.mapLat,
-        map_lng: newSettings.mapLng,
-      }).then();
-    }
+    pushSettingsToSupabase(newSettings);
     showToast('Paramètres de l’école enregistrés', 'success');
   };
 

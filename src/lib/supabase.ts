@@ -95,6 +95,39 @@ export async function testSupabaseConnection(): Promise<{ success: boolean; mess
 }
 
 // -------------------------------------------------------------
+// Real-Time Supabase WebSocket Subscription
+// -------------------------------------------------------------
+
+export function subscribeToAllSupabaseChanges(onDataChange: (table?: string) => void): (() => void) | null {
+  const client = getSupabaseClient();
+  if (!client) return null;
+
+  try {
+    const channel = client
+      .channel('applet-live-sync')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public' },
+        (payload) => {
+          onDataChange(payload.table);
+        }
+      )
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          console.log('[Supabase Realtime] Écoute active des modifications de la base de données.');
+        }
+      });
+
+    return () => {
+      client.removeChannel(channel);
+    };
+  } catch (err) {
+    console.warn('Supabase Realtime channel subscription warning:', err);
+    return null;
+  }
+}
+
+// -------------------------------------------------------------
 // Real Data Fetching & Sync Services
 // -------------------------------------------------------------
 
@@ -413,6 +446,92 @@ export async function pushAdminUserToSupabase(user: AdminUser) {
     });
   } catch (e) {
     console.warn('Failed to push admin user to Supabase', e);
+  }
+}
+
+export async function pushCourseToSupabase(course: Course) {
+  const client = getSupabaseClient();
+  if (!client) return;
+  try {
+    await client.from('courses').upsert({
+      id: course.id,
+      slug: course.slug,
+      category: course.category,
+      title: course.title,
+      short_desc: course.shortDesc,
+      full_desc: course.fullDesc,
+      price_dzd: course.priceDZD,
+      duration: course.duration,
+      image: course.image,
+      schedules: course.schedules,
+      objectives: course.objectives,
+      modules: course.modules,
+      instructor: course.instructor,
+      featured: course.featured || false,
+    });
+  } catch (e) {
+    console.warn('Failed to push course to Supabase', e);
+  }
+}
+
+export async function pushProductToSupabase(product: Product) {
+  const client = getSupabaseClient();
+  if (!client) return;
+  try {
+    await client.from('products').upsert({
+      id: product.id,
+      name: product.name,
+      description: product.description,
+      price_dzd: product.priceDZD,
+      category: product.category,
+      image: product.image,
+      stock: product.stock,
+      is_popular: product.isPopular || false,
+    });
+  } catch (e) {
+    console.warn('Failed to push product to Supabase', e);
+  }
+}
+
+export async function pushGalleryItemToSupabase(item: GalleryItem) {
+  const client = getSupabaseClient();
+  if (!client) return;
+  try {
+    await client.from('gallery').upsert({
+      id: item.id,
+      title: item.title,
+      category: item.category,
+      image: item.image,
+      student_name: item.studentName,
+    });
+  } catch (e) {
+    console.warn('Failed to push gallery item to Supabase', e);
+  }
+}
+
+export async function pushSettingsToSupabase(settings: SiteSettings) {
+  const client = getSupabaseClient();
+  if (!client) return;
+  try {
+    await client.from('site_settings').upsert({
+      id: 'main',
+      school_name: settings.schoolName,
+      slogan: settings.slogan,
+      address: settings.address,
+      city: settings.city,
+      country: settings.country,
+      phone: settings.phone,
+      phone_secondary: settings.phoneSecondary,
+      whatsapp: settings.whatsapp,
+      email: settings.email,
+      opening_hours: settings.openingHours,
+      standard_delivery_fee: settings.standardDeliveryFee,
+      free_delivery_threshold: settings.freeDeliveryThreshold,
+      map_lat: settings.mapLat,
+      map_lng: settings.mapLng,
+    });
+  } catch (e) {
+    console.warn('Failed to push settings to Supabase', e);
   }
 }
 

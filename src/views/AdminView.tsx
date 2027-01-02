@@ -2,6 +2,11 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Course, Product, SiteSettings, Registration, Order, AppointmentBooking, AdminUser } from '../types';
 import {
+  getSavedSupabaseCredentials,
+  saveSupabaseCredentials,
+  testSupabaseConnection,
+} from '../lib/supabase';
+import {
   LogOut,
   LayoutDashboard,
   GraduationCap,
@@ -61,6 +66,7 @@ export const AdminView: React.FC = () => {
     deleteAdminUser,
     resetToDemoData,
     syncAllToSupabase,
+    refreshFromSupabase,
     isSupabaseActive,
     t,
     language,
@@ -70,7 +76,11 @@ export const AdminView: React.FC = () => {
   const [email, setEmail] = useState('admin@chefbenzaza.dz');
   const [password, setPassword] = useState('admin123');
 
-  // Supabase sync state
+  // Supabase credentials & real-time sync state
+  const [supabaseUrlInput, setSupabaseUrlInput] = useState(() => getSavedSupabaseCredentials().url);
+  const [supabaseKeyInput, setSupabaseKeyInput] = useState(() => getSavedSupabaseCredentials().anonKey);
+  const [isTestingSupabase, setIsTestingSupabase] = useState(false);
+  const [supabaseStatusMsg, setSupabaseStatusMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [isSyncingSupabase, setIsSyncingSupabase] = useState(false);
   const [showPasswords, setShowPasswords] = useState<Record<string, boolean>>({});
 
@@ -101,6 +111,34 @@ export const AdminView: React.FC = () => {
 
   // Editable settings local state
   const [localSettings, setLocalSettings] = useState<SiteSettings>(settings);
+
+  const handleSaveAndTestSupabase = async () => {
+    setIsTestingSupabase(true);
+    setSupabaseStatusMsg(null);
+    try {
+      saveSupabaseCredentials(supabaseUrlInput.trim(), supabaseKeyInput.trim());
+      const testRes = await testSupabaseConnection();
+      if (testRes.success) {
+        setSupabaseStatusMsg({
+          type: 'success',
+          text: '✓ Connexion établie ! Synchronisation bidirectionnelle en temps réel activée.',
+        });
+        await refreshFromSupabase();
+      } else {
+        setSupabaseStatusMsg({
+          type: 'error',
+          text: testRes.message,
+        });
+      }
+    } catch (err: any) {
+      setSupabaseStatusMsg({
+        type: 'error',
+        text: err?.message || 'Erreur de configuration Supabase.',
+      });
+    } finally {
+      setIsTestingSupabase(false);
+    }
+  };
 
   const handleSyncAll = async () => {
     setIsSyncingSupabase(true);
@@ -1372,6 +1410,89 @@ export const AdminView: React.FC = () => {
                 onChange={(e) => setLocalSettings({ ...localSettings, standardDeliveryFee: Number(e.target.value) })}
                 className="w-full py-2 bg-white border-b-2 border-neutral-300 text-neutral-900 font-mono focus:outline-none focus:border-[#103B30]"
               />
+            </div>
+
+            {/* Supabase 2-Way Realtime Sync Configuration */}
+            <div className="col-span-1 sm:col-span-2 pt-6 border-t border-neutral-200 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-[#103B30] flex items-center gap-2">
+                    <Cloud className="w-4 h-4 text-[#8E7132]" />
+                    <span>Synchronisation Cloud Supabase (Temps Réel Bidirectionnel)</span>
+                  </h3>
+                  <p className="text-xs text-[#525E58] mt-0.5">
+                    Modifiez vos données sur Supabase ou dans cette interface : les modifications se reflètent instantanément des deux côtés.
+                  </p>
+                </div>
+
+                {isSupabaseActive ? (
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded">
+                    <CheckCircle className="w-3.5 h-3.5" /> Synchronisation Active en Direct
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-1 rounded">
+                    En attente de connexion Supabase
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-neutral-700 font-semibold mb-1">URL du Projet Supabase</label>
+                  <input
+                    type="text"
+                    placeholder="https://votre-projet.supabase.co"
+                    value={supabaseUrlInput}
+                    onChange={(e) => setSupabaseUrlInput(e.target.value)}
+                    className="w-full py-2 bg-white border-b-2 border-neutral-300 text-neutral-900 font-mono text-xs focus:outline-none focus:border-[#103B30]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-neutral-700 font-semibold mb-1">Clé Publique (Anon Key)</label>
+                  <input
+                    type="password"
+                    placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                    value={supabaseKeyInput}
+                    onChange={(e) => setSupabaseKeyInput(e.target.value)}
+                    className="w-full py-2 bg-white border-b-2 border-neutral-300 text-neutral-900 font-mono text-xs focus:outline-none focus:border-[#103B30]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={handleSaveAndTestSupabase}
+                  disabled={isTestingSupabase}
+                  className="px-4 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isTestingSupabase ? 'animate-spin' : ''}`} />
+                  <span>{isTestingSupabase ? 'Vérification...' : 'Connecter & Activer le temps réel'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleSyncAll}
+                  disabled={isSyncingSupabase}
+                  className="px-4 py-2 bg-[#8E7132] hover:bg-[#725925] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <Cloud className="w-3.5 h-3.5" />
+                  <span>{isSyncingSupabase ? 'Synchronisation...' : 'Pousser toutes les données vers Supabase'}</span>
+                </button>
+              </div>
+
+              {supabaseStatusMsg && (
+                <div
+                  className={`p-3 text-xs font-medium rounded ${
+                    supabaseStatusMsg.type === 'success'
+                      ? 'bg-emerald-50 text-emerald-800'
+                      : 'bg-red-50 text-red-800'
+                  }`}
+                >
+                  {supabaseStatusMsg.text}
+                </div>
+              )}
             </div>
           </div>
         </div>
