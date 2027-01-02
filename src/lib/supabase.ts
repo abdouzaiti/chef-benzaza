@@ -532,6 +532,9 @@ function formatSupabaseError(table: string, error: any): string {
   if (error.code === '42703' || error.code === 'PGRST204' || String(error.message || '').includes('Could not find the')) {
     return `Colonne manquante dans "${table}" (${error.message}). Ajoutez les colonnes manquantes via Supabase SQL Editor.`;
   }
+  if (error.code === '23503') {
+    return `Contrainte de clé étrangère sur "${table}" (${error.message}). Exécutez dans SQL Editor : ALTER TABLE public.${table} DROP CONSTRAINT IF EXISTS registrations_course_id_fkey;`;
+  }
   return error.message || String(error);
 }
 
@@ -542,34 +545,40 @@ export async function pushRegistrationToSupabase(reg: Registration): Promise<Sup
   if (!client) return { success: false, error: 'Supabase non configuré.' };
   const computedFullName =
     reg.fullName?.trim() || `${reg.lastName || ''} ${reg.firstName || ''}`.trim() || null;
+  const payload = {
+    id: reg.id,
+    registration_code: reg.registrationCode,
+    course_id: reg.courseId || null,
+    course_title: reg.courseTitle,
+    full_name: computedFullName,
+    last_name: reg.lastName || null,
+    first_name: reg.firstName || null,
+    birth_details: reg.birthDetails || null,
+    cin: reg.cin || null,
+    family_status: reg.familyStatus || null,
+    email: reg.email || null,
+    date_of_birth: reg.dateOfBirth || null,
+    profession: reg.profession || null,
+    phone: reg.phone,
+    secondary_phone: reg.secondaryPhone || null,
+    full_address: reg.fullAddress || null,
+    education_level: reg.educationLevel || null,
+    diploma_type: reg.diplomaType || null,
+    preferred_schedule: reg.preferredSchedule || null,
+    message: reg.message || null,
+    status: reg.status,
+    created_at: reg.createdAt,
+  };
   try {
-    const { error } = await client
-      .from('registrations')
-      .upsert({
-        id: reg.id,
-        registration_code: reg.registrationCode,
-        course_id: reg.courseId,
-        course_title: reg.courseTitle,
-        full_name: computedFullName,
-        last_name: reg.lastName || null,
-        first_name: reg.firstName || null,
-        birth_details: reg.birthDetails || null,
-        cin: reg.cin || null,
-        family_status: reg.familyStatus || null,
-        email: reg.email || null,
-        date_of_birth: reg.dateOfBirth || null,
-        profession: reg.profession || null,
-        phone: reg.phone,
-        secondary_phone: reg.secondaryPhone || null,
-        full_address: reg.fullAddress || null,
-        education_level: reg.educationLevel || null,
-        diploma_type: reg.diplomaType || null,
-        preferred_schedule: reg.preferredSchedule || null,
-        message: reg.message || null,
-        status: reg.status,
-        created_at: reg.createdAt,
-      })
-      .select();
+    let { error } = await client.from('registrations').upsert(payload).select();
+    // If course_id does not yet exist in public.courses (FK 23503), retry with null while preserving course_title
+    if (error && error.code === '23503' && String(error.message || '').includes('course_id')) {
+      const retry = await client
+        .from('registrations')
+        .upsert({ ...payload, course_id: null })
+        .select();
+      error = retry.error;
+    }
     if (error) return { success: false, error: formatSupabaseError('registrations', error) };
     return { success: true };
   } catch (e: any) {
