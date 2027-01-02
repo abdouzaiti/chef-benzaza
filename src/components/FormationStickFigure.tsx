@@ -16,7 +16,8 @@ type StickFigureVariant =
   | 'cuisine-traditionnelle'
   | 'pizza'
   | 'coiffure-femme'
-  | 'coiffure-homme';
+  | 'coiffure-homme'
+  | 'it';
 
 function resolveVariant(courseId: string, category: CourseCategory): StickFigureVariant {
   switch (courseId) {
@@ -40,6 +41,8 @@ function resolveVariant(courseId: string, category: CourseCategory): StickFigure
       if (category === 'pizza') return 'pizza';
       if (category === 'hairdressing') return 'coiffure-femme';
       if (category === 'barber') return 'coiffure-homme';
+      if (category === 'it') return 'it';
+      if (courseId.toLowerCase().includes('it') || courseId.toLowerCase().includes('info')) return 'it';
       return 'patisserie';
   }
 }
@@ -489,6 +492,98 @@ export const FormationStickFigure: React.FC<FormationStickFigureProps> = ({
               <path d="M 142 35 L 142 41 M 139 38 L 145 38" stroke="#B99A53" strokeWidth="1.7" strokeLinecap="round" />
               <circle cx="117" cy="37" r="1.4" fill="#103B30" />
               <circle cx="122" cy="33" r="1.2" fill="#B99A53" />
+            </g>
+          </g>
+        )}
+
+        {/* =================================================================
+            8. INFORMATIQUE / IT — Developer typing code on a sleek laptop
+           ================================================================= */}
+        {variant === 'it' && (
+          <g>
+            {/* Desk Workstation & Laptop */}
+            <g>
+              <rect x="92" y="72" width="66" height="5" rx="1.5" fill="#103B30" stroke="#B99A53" strokeWidth="1.2" />
+              <line x1="99" y1="77" x2="99" y2="92" stroke="#103B30" strokeWidth="2.5" strokeLinecap="round" />
+              <line x1="151" y1="77" x2="151" y2="92" stroke="#103B30" strokeWidth="2.5" strokeLinecap="round" />
+              {/* Laptop base (keyboard) */}
+              <rect x="103" y="68" width="26" height="4" rx="1" fill="#103B30" stroke="#B99A53" strokeWidth="1.1" />
+              {/* Monitor / Laptop screen angled cleanly */}
+              <path
+                d="M 129 69 L 138 44 L 154 44 L 146 69 Z"
+                fill="#FFFFFF"
+                stroke="#103B30"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+              {/* Code lines pulsing on screen */}
+              <g className="animate-sf-code-pulse">
+                <line x1="139.5" y1="50" x2="148" y2="50" stroke="#B99A53" strokeWidth="1.7" strokeLinecap="round" />
+                <line x1="137.5" y1="55" x2="146" y2="55" stroke="#103B30" strokeWidth="1.6" strokeLinecap="round" />
+                <line x1="136" y1="60" x2="143" y2="60" stroke="#B99A53" strokeWidth="1.6" strokeLinecap="round" />
+                <line x1="134.5" y1="64.5" x2="139" y2="64.5" stroke="#103B30" strokeWidth="1.6" strokeLinecap="round" />
+              </g>
+              {/* Coffee mug */}
+              <rect x="152" y="65" width="5" height="7" rx="1" fill="#B99A53" stroke="#103B30" strokeWidth="1" />
+            </g>
+
+            {/* Chair silhouette behind stick developer */}
+            <g>
+              <line x1="42" y1="64" x2="42" y2="92" stroke="#103B30" strokeWidth="2.4" strokeLinecap="round" />
+              <line x1="36" y1="92" x2="54" y2="92" stroke="#B99A53" strokeWidth="2" strokeLinecap="round" />
+              <path d="M 42 64 L 62 64" stroke="#103B30" strokeWidth="2.8" strokeLinecap="round" />
+              <path d="M 42 46 L 42 64" stroke="#103B30" strokeWidth="2.6" strokeLinecap="round" />
+            </g>
+
+            {/* Stick IT Specialist / Developer */}
+            <g className="animate-sf-torso-rock">
+              {/* Seated Legs */}
+              <path d="M 59 64 L 74 66 L 75 91" {...haloStyle} />
+              <path d="M 59 64 L 74 66 L 75 91" {...inkStyle} />
+              <path d="M 59 64 L 68 72 L 66 91" {...haloStyle} />
+              <path d="M 59 64 L 68 72 L 66 91" {...inkStyle} />
+              {/* Torso leaning gently toward laptop */}
+              <path d="M 59 64 L 64 41" {...haloStyle} />
+              <path d="M 59 64 L 64 41" {...inkStyle} />
+              {/* Head */}
+              <circle cx="67" cy="30" r="7.5" fill="#F6F4ED" stroke="#103B30" strokeWidth="2.9" />
+              {/* Sleek gold headset band & earcup */}
+              <path d="M 60 28 C 60 20, 74 20, 74 28" fill="none" stroke="#B99A53" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="60" cy="30" r="2.2" fill="#103B30" stroke="#B99A53" strokeWidth="1" />
+              {/* Tiny smart glasses bar */}
+              <line x1="68" y1="29.5" x2="74.5" y2="29.5" stroke="#103B30" strokeWidth="1.6" strokeLinecap="round" />
+            </g>
+
+            {/* Typing Arms bobbing rhythmically */}
+            <g className="animate-sf-type-left">
+              <path d="M 63 46 L 83 57 L 106 67" {...haloStyle} />
+              <path d="M 63 46 L 83 57 L 106 67" {...inkStyle} />
+            </g>
+            <g className="animate-sf-type-right">
+              <path d="M 64 48 L 86 60 L 114 67" {...haloStyle} />
+              <path d="M 64 48 L 86 60 L 114 67" {...inkStyle} />
+            </g>
+
+            {/* Floating gold code symbols */}
+            <g className="animate-sf-sparkle">
+              <path
+                d="M 118 28 L 113 33 L 118 38"
+                fill="none"
+                stroke="#B99A53"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M 127 28 L 132 33 L 127 38"
+                fill="none"
+                stroke="#103B30"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <line x1="124" y1="27" x2="121" y2="39" stroke="#B99A53" strokeWidth="1.7" strokeLinecap="round" />
+              <circle cx="147" cy="31" r="1.6" fill="#B99A53" />
             </g>
           </g>
         )}

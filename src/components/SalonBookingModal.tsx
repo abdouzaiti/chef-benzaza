@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
-import { X, CheckCircle, Printer, Scissors, AlertCircle } from 'lucide-react';
+import { X, CheckCircle, Printer, Scissors, AlertCircle, Loader2 } from 'lucide-react';
 import { AppointmentBooking, HairSalonService } from '../types';
 
 interface SalonBookingModalProps {
@@ -16,7 +16,8 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
 }) => {
   const { services, appointments, createAppointment, t, settings, language } = useApp();
 
-  const [serviceId, setServiceId] = useState(preselectedServiceId || (services[0]?.id || ''));
+  const womenServices = services.filter((s: HairSalonService) => s.category === 'women');
+  const [serviceId, setServiceId] = useState(preselectedServiceId || (womenServices[0]?.id || ''));
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [date, setDate] = useState(() => {
@@ -29,6 +30,7 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
 
   const [confirmedBooking, setConfirmedBooking] = useState<AppointmentBooking | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ customerName?: string; customerPhone?: string }>({});
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
   if (!isOpen) return null;
 
   const selectedService: HairSalonService =
-    services.find((s: HairSalonService) => s.id === serviceId) || services[0];
+    womenServices.find((s: HairSalonService) => s.id === serviceId) || womenServices[0];
 
   const timeSlots = ['09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
 
@@ -50,11 +52,15 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
     const newErrors: { customerName?: string; customerPhone?: string } = {};
+    if (!selectedService) {
+      setErrorMessage('Aucune prestation disponible pour le moment.');
+      return;
+    }
     if (!customerName.trim()) newErrors.customerName = t('requiredField');
     if (!customerPhone.trim()) {
       newErrors.customerPhone = t('requiredField');
@@ -67,7 +73,9 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
       return;
     }
 
-    const result = createAppointment({
+    setErrors({});
+    setIsSubmitting(true);
+    const result = await createAppointment({
       serviceId: selectedService.id,
       serviceTitle: selectedService.title[language] || selectedService.title.fr,
       customerName: customerName.trim(),
@@ -76,6 +84,7 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
       timeSlot,
       notes: notes.trim() || undefined,
     });
+    setIsSubmitting(false);
 
     if (!result.success || !result.booking) {
       setErrorMessage(result.error || t('bookingConflictError'));
@@ -222,7 +231,7 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
                   onChange={(e) => setServiceId(e.target.value)}
                   className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2.5 text-xs text-[#10241E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
                 >
-                  {services.map((s: HairSalonService) => (
+                  {womenServices.map((s: HairSalonService) => (
                     <option key={s.id} value={s.id}>
                       {s.title[language] || s.title.fr} ({s.durationMinutes} min) — {s.priceDZD}{' '}
                       {t('dzd')}
@@ -277,7 +286,7 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
                     required
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Ex: Bilal Mehdi"
+                    placeholder="Ex: Sara Benali"
                     className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2 text-xs text-[#10241E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
                   />
                   {errors.customerName && (
@@ -311,21 +320,28 @@ export const SalonBookingModal: React.FC<SalonBookingModalProps> = ({
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Ex: Dégradé progressif, barbe longue..."
+                  placeholder="Ex: Brushing wavy, soin kératine, couleur souhaitée..."
                   className="w-full bg-[#F6F4ED] border border-[#103B30]/20 px-3.5 py-2 text-xs text-[#10241E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#103B30]"
                 />
               </div>
 
               <button
                 type="submit"
-                disabled={isSlotBooked(timeSlot)}
-                className={`w-full py-3.5 font-semibold text-xs uppercase tracking-[0.16em] transition-colors cursor-pointer ${
+                disabled={isSlotBooked(timeSlot) || isSubmitting}
+                className={`w-full py-3.5 font-semibold text-xs uppercase tracking-[0.16em] transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                   isSlotBooked(timeSlot)
                     ? 'bg-[#ECE8DB] text-[#525E58] cursor-not-allowed'
-                    : 'bg-[#103B30] hover:bg-[#0A261E] text-[#F6F4ED]'
+                    : 'bg-[#103B30] hover:bg-[#0A261E] disabled:opacity-60 text-[#F6F4ED]'
                 }`}
               >
-                {isSlotBooked(timeSlot) ? 'Créneau non disponible' : t('submitBooking')}
+                {isSubmitting && <Loader2 className="w-4 h-4 text-[#B99A53] animate-spin" />}
+                <span>
+                  {isSubmitting
+                    ? 'Envoi en cours...'
+                    : isSlotBooked(timeSlot)
+                    ? 'Créneau non disponible'
+                    : t('submitBooking')}
+                </span>
               </button>
             </form>
           )}

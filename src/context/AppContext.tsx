@@ -13,6 +13,7 @@ import {
   SiteSettings,
   CartItem,
   AdminUser,
+  Announcement,
 } from '../types';
 import {
   INITIAL_COURSES,
@@ -40,6 +41,7 @@ import {
   pushCoursesBatchToSupabase,
   pushProductToSupabase,
   pushGalleryItemToSupabase,
+  pushAnnouncementToSupabase,
   pushSettingsToSupabase,
   deleteAdminUserFromSupabase,
   deleteEntityFromSupabase,
@@ -71,6 +73,7 @@ interface AppContextType {
   gallery: GalleryItem[];
   testimonials: Testimonial[];
   messages: ContactMessage[];
+  announcements: Announcement[];
   settings: SiteSettings;
 
   // Cart
@@ -127,7 +130,7 @@ interface AppContextType {
     date: string;
     timeSlot: string;
     notes?: string;
-  }) => { success: boolean; error?: string; booking?: AppointmentBooking };
+  }) => Promise<{ success: boolean; error?: string; booking?: AppointmentBooking }>;
 
   sendContactMessage: (msg: {
     fullName: string;
@@ -161,6 +164,10 @@ interface AppContextType {
 
   addGalleryItem: (item: GalleryItem) => Promise<void>;
   deleteGalleryItem: (id: string) => Promise<boolean>;
+
+  addAnnouncement: (item: Announcement) => Promise<boolean>;
+  updateAnnouncement: (item: Announcement) => Promise<boolean>;
+  deleteAnnouncement: (id: string) => Promise<boolean>;
 
   updateMessageStatus: (id: string, status: ContactMessage['status']) => Promise<void>;
   deleteMessage: (id: string) => Promise<boolean>;
@@ -267,6 +274,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [gallery, setGallery] = useState<GalleryItem[]>(() => getStored('gallery', INITIAL_GALLERY));
   const [testimonials] = useState<Testimonial[]>(() => INITIAL_TESTIMONIALS);
   const [messages, setMessages] = useState<ContactMessage[]>(() => getStored('messages', INITIAL_MESSAGES));
+  const [announcements, setAnnouncements] = useState<Announcement[]>(() => getStored('announcements', []));
   const [settings, setSettings] = useState<SiteSettings>(() => getStored('settings', INITIAL_SETTINGS));
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>(() => getStored('admin_users', INITIAL_ADMIN_USERS));
   const [isSupabaseActive, setIsSupabaseActive] = useState<boolean>(false);
@@ -293,6 +301,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (remote.appointments) setAppointments(remote.appointments);
         if (remote.gallery) setGallery(remote.gallery);
         if (remote.messages) setMessages(remote.messages);
+        if (remote.announcements) setAnnouncements(remote.announcements);
         if (remote.settings) setSettings(remote.settings);
         if (remote.adminUsers) {
           setAdminUsers(remote.adminUsers);
@@ -352,6 +361,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => setStored('appointments', appointments), [appointments]);
   useEffect(() => setStored('gallery', gallery), [gallery]);
   useEffect(() => setStored('messages', messages), [messages]);
+  useEffect(() => setStored('announcements', announcements), [announcements]);
   useEffect(() => setStored('settings', settings), [settings]);
   useEffect(() => setStored('admin_users', adminUsers), [adminUsers]);
 
@@ -533,7 +543,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return { success: true, order: newOrder };
   };
 
-  const createAppointment = (bookingData: {
+  const createAppointment = async (bookingData: {
     serviceId: string;
     serviceTitle: string;
     customerName: string;
@@ -541,7 +551,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     date: string;
     timeSlot: string;
     notes?: string;
-  }): { success: boolean; error?: string; booking?: AppointmentBooking } => {
+  }): Promise<{ success: boolean; error?: string; booking?: AppointmentBooking }> => {
     // Check for double booking conflict on the same date and time slot
     const conflict = appointments.some(
       (app) =>
@@ -564,8 +574,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       createdAt: new Date().toISOString(),
     };
 
+    if (isSupabaseConfigured()) {
+      const res = await pushAppointmentToSupabase(newBooking);
+      if (!res.success) {
+        const errMsg = res.error || 'Erreur lors de la sauvegarde du rendez-vous dans Supabase.';
+        showToast(errMsg, 'error');
+        return { success: false, error: errMsg };
+      }
+    }
+
     setAppointments((prev) => [newBooking, ...prev]);
-    pushAppointmentToSupabase(newBooking);
     showToast(t('bookingSuccessTitle') + ` (${code})`, 'success');
     return { success: true, booking: newBooking };
   };
@@ -996,6 +1014,57 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return false;
   };
 
+  const addAnnouncement = async (item: Announcement): Promise<boolean> => {
+    setAnnouncements((prev) => [item, ...prev]);
+    if (!isSupabaseConfigured()) {
+      showToast('Annonce ajoutée localement', 'success');
+      return true;
+    }
+    const res = await pushAnnouncementToSupabase(item);
+    if (res.success) {
+      showToast('✓ Annonce ajoutée et synchronisée sur Supabase !', 'success');
+      return true;
+    }
+    setAnnouncements((prev) => prev.filter((a) => a.id !== item.id));
+    showToast(`Échec Supabase : ${res.error}`, 'error');
+    return false;
+  };
+
+  const updateAnnouncement = async (updated: Announcement): Promise<boolean> => {
+    const previous = announcements;
+    setAnnouncements((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
+    if (!isSupabaseConfigured()) {
+      showToast('Annonce mise à jour localement', 'success');
+      return true;
+    }
+    const res = await pushAnnouncementToSupabase(updated);
+    if (res.success) {
+      showToast('✓ Annonce mise à jour sur Supabase !', 'success');
+      return true;
+    }
+    setAnnouncements(previous);
+    showToast(`Échec Supabase : ${res.error}`, 'error');
+    return false;
+  };
+
+  const deleteAnnouncement = async (id: string): Promise<boolean> => {
+    const target = announcements.find((a) => a.id === id);
+    if (!target) return false;
+    setAnnouncements((prev) => prev.filter((a) => a.id !== id));
+    if (!isSupabaseConfigured()) {
+      showToast('Annonce supprimée localement', 'info');
+      return true;
+    }
+    const res = await deleteEntityFromSupabase('announcements', id);
+    if (res.success) {
+      showToast('✓ Annonce supprimée sur Supabase !', 'success');
+      return true;
+    }
+    setAnnouncements((prev) => (prev.some((a) => a.id === id) ? prev : [target, ...prev]));
+    showToast(`Suppression refusée par Supabase : ${res.error}`, 'error');
+    return false;
+  };
+
   const updateMessageStatus = async (id: string, status: ContactMessage['status']) => {
     const target = messages.find((m) => m.id === id);
     if (!target) return;
@@ -1115,6 +1184,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         gallery,
         testimonials,
         messages,
+        announcements,
         settings,
         cart,
         isCartOpen,
@@ -1148,6 +1218,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         deleteAppointment,
         addGalleryItem,
         deleteGalleryItem,
+        addAnnouncement,
+        updateAnnouncement,
+        deleteAnnouncement,
         updateMessageStatus,
         deleteMessage,
         updateSettings,

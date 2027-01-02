@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { Course, Product, SiteSettings, Registration, Order, AppointmentBooking, AdminUser } from '../types';
+import { Course, Product, SiteSettings, Registration, Order, AppointmentBooking, AdminUser, Announcement } from '../types';
 import {
   getSavedSupabaseCredentials,
   saveSupabaseCredentials,
@@ -33,6 +33,8 @@ import {
   Check,
   Code,
   Upload,
+  Megaphone,
+  ExternalLink,
 } from 'lucide-react';
 
 export const AdminView: React.FC = () => {
@@ -60,6 +62,10 @@ export const AdminView: React.FC = () => {
     gallery,
     addGalleryItem,
     deleteGalleryItem,
+    announcements,
+    addAnnouncement,
+    updateAnnouncement,
+    deleteAnnouncement,
     messages,
     updateMessageStatus,
     deleteMessage,
@@ -150,6 +156,7 @@ export const AdminView: React.FC = () => {
     | 'appointments'
     | 'courses'
     | 'products'
+    | 'announcements'
     | 'gallery'
     | 'messages'
     | 'settings'
@@ -170,8 +177,10 @@ export const AdminView: React.FC = () => {
   const [isCreatingProduct, setIsCreatingProduct] = useState(false);
   const [isSavingEntity, setIsSavingEntity] = useState(false);
   const [isSeedingCourses, setIsSeedingCourses] = useState(false);
+  const [editingAnnouncement, setEditingAnnouncement] = useState<Announcement | null>(null);
+  const [isCreatingAnnouncement, setIsCreatingAnnouncement] = useState(false);
   const [confirmDeleteEntity, setConfirmDeleteEntity] = useState<{
-    type: 'registration' | 'order' | 'appointment' | 'course' | 'product' | 'gallery' | 'message';
+    type: 'registration' | 'order' | 'appointment' | 'course' | 'product' | 'announcement' | 'gallery' | 'message';
     id: string;
     label: string;
   } | null>(null);
@@ -371,6 +380,7 @@ export const AdminView: React.FC = () => {
     { id: 'appointments', label: `Rendez-vous Salon (${appointments.length})`, icon: Scissors },
     { id: 'courses', label: `Formations (${courses.length})`, icon: GraduationCap },
     { id: 'products', label: `Produits (${products.length})`, icon: ShoppingBag },
+    { id: 'announcements', label: `Annonces (${announcements.length})`, icon: Megaphone },
     { id: 'gallery', label: `Galerie (${gallery.length})`, icon: ImageIcon },
     { id: 'messages', label: `Messages (${messages.length})`, icon: MessageSquare },
     { id: 'settings', label: `Paramètres École`, icon: Settings },
@@ -1301,12 +1311,22 @@ export const AdminView: React.FC = () => {
                 )}
                 {appointments.map((app) => (
                   <tr key={app.id} className="hover:bg-neutral-50/60 transition-colors">
-                    <td className="py-3.5 px-2 font-mono font-bold text-[#8E7132]">
-                      {app.bookingCode}
+                    <td className="py-3.5 px-2 whitespace-nowrap">
+                      <span className="font-mono font-bold text-[#8E7132] block">
+                        {app.bookingCode}
+                      </span>
+                      <span className="text-[10px] text-neutral-400 block mt-0.5">
+                        {app.createdAt ? new Date(app.createdAt).toLocaleDateString('fr-FR') : '—'}
+                      </span>
                     </td>
                     <td className="py-3.5 px-2">
                       <strong className="block text-neutral-900">{app.customerName}</strong>
-                      <span className="font-mono text-neutral-500">{app.customerPhone}</span>
+                      <span className="font-mono text-neutral-500 block">{app.customerPhone}</span>
+                      {app.notes && (
+                        <span className="text-[10px] text-[#8E7132] italic block mt-0.5">
+                          Note: {app.notes}
+                        </span>
+                      )}
                     </td>
                     <td className="py-3.5 px-2 font-medium text-neutral-800">
                       {app.serviceTitle}
@@ -2042,6 +2062,303 @@ export const AdminView: React.FC = () => {
       )}
 
       {/* ======================================================== */}
+      {/* 7.5 ANNONCES OFFICIELLES                                 */}
+      {/* ======================================================== */}
+      {activeTab === 'announcements' && (
+        <div className="space-y-6 pt-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-bold font-display text-[#103B30]">
+                Gestion des Annonces ({announcements.length})
+              </h2>
+              <p className="text-xs text-[#525E58]">
+                Affichées sur la page d&apos;accueil juste après la section Histoire, avec les deux bonshommes animés.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setIsCreatingAnnouncement(true);
+                setEditingAnnouncement({
+                  id: 'ann-' + Date.now(),
+                  title: '',
+                  image: '',
+                  link: '',
+                  active: true,
+                  createdAt: new Date().toISOString(),
+                });
+              }}
+              className="px-4 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+            >
+              <Plus className="w-4 h-4 text-[#B99A53]" />
+              <span>Ajouter une annonce</span>
+            </button>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b-2 border-[#103B30]/20 text-[10px] uppercase tracking-wider text-[#525E58] font-bold">
+                <tr>
+                  <th className="py-3 pr-4">Annonce</th>
+                  <th className="py-3 px-4">Lien</th>
+                  <th className="py-3 px-4">Statut</th>
+                  <th className="py-3 px-4">Date</th>
+                  <th className="py-3 pl-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-200">
+                {announcements.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-10 text-center text-[#525E58]">
+                      Aucune annonce publiée. Cliquez sur « Ajouter une annonce » pour en créer une.
+                    </td>
+                  </tr>
+                ) : (
+                  announcements.map((ann) => (
+                    <tr key={ann.id} className="hover:bg-neutral-50 transition-colors">
+                      <td className="py-3 pr-4">
+                        <div className="flex items-center gap-3">
+                          {ann.image ? (
+                            <img
+                              src={ann.image}
+                              alt={ann.title}
+                              referrerPolicy="no-referrer"
+                              className="w-16 h-11 object-cover bg-neutral-100 shrink-0"
+                            />
+                          ) : (
+                            <div className="w-16 h-11 bg-[#103B30]/10 text-[#103B30] flex items-center justify-center shrink-0">
+                              <Megaphone className="w-4 h-4" />
+                            </div>
+                          )}
+                          <span className="font-semibold text-[#103B30] max-w-[260px] line-clamp-2">
+                            {ann.title}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4">
+                        {ann.link ? (
+                          <a
+                            href={ann.link}
+                            target={/^https?:\/\//i.test(ann.link) ? '_blank' : undefined}
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[#8E7132] hover:underline max-w-[220px] truncate"
+                          >
+                            <span className="truncate">{ann.link}</span>
+                            <ExternalLink className="w-3 h-3 shrink-0" />
+                          </a>
+                        ) : (
+                          <span className="text-neutral-400">Aucun lien</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await updateAnnouncement({ ...ann, active: !ann.active });
+                          }}
+                          className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider cursor-pointer ${
+                            ann.active !== false
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : 'bg-neutral-100 text-neutral-500'
+                          }`}
+                        >
+                          {ann.active !== false ? 'Publiée' : 'Masquée'}
+                        </button>
+                      </td>
+                      <td className="py-3 px-4 text-[#525E58] whitespace-nowrap">
+                        {new Date(ann.createdAt).toLocaleDateString('fr-FR')}
+                      </td>
+                      <td className="py-3 pl-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsCreatingAnnouncement(false);
+                              setEditingAnnouncement(ann);
+                            }}
+                            className="p-1.5 text-[#103B30] hover:text-[#8E7132] cursor-pointer"
+                            title="Modifier l'annonce"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setConfirmDeleteEntity({
+                                type: 'announcement',
+                                id: ann.id,
+                                label: `l'annonce « ${ann.title} »`,
+                              })
+                            }
+                            className="p-1.5 text-red-600 hover:text-red-800 cursor-pointer"
+                            title="Supprimer l'annonce"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {editingAnnouncement && (
+            <div className="fixed inset-0 z-50 overflow-y-auto bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="bg-white text-[#10241E] w-full max-w-lg p-6 space-y-5 shadow-xl">
+                <div className="flex justify-between items-center pb-2 border-b border-neutral-200">
+                  <h3 className="text-base font-bold font-display text-[#103B30]">
+                    {isCreatingAnnouncement ? 'Ajouter une annonce' : "Modifier l'annonce"}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingAnnouncement(null);
+                      setIsCreatingAnnouncement(false);
+                    }}
+                    className="text-neutral-400 hover:text-neutral-800 text-lg cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#525E58] mb-1">
+                      Titre de l&apos;annonce *
+                    </label>
+                    <input
+                      type="text"
+                      value={editingAnnouncement.title}
+                      onChange={(e) =>
+                        setEditingAnnouncement({ ...editingAnnouncement, title: e.target.value })
+                      }
+                      placeholder="Ex: Ouverture des inscriptions session Printemps 2027"
+                      className="w-full px-3 py-2 border border-neutral-300 text-xs focus:border-[#103B30] focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#525E58]">
+                      Image de l&apos;annonce (URL ou fichier)
+                    </label>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        value={editingAnnouncement.image}
+                        onChange={(e) =>
+                          setEditingAnnouncement({ ...editingAnnouncement, image: e.target.value })
+                        }
+                        placeholder="https://... ou importez un fichier"
+                        className="flex-1 px-3 py-2 border border-neutral-300 text-xs focus:border-[#103B30] focus:outline-none"
+                      />
+                      <label className="px-3 py-2 bg-[#F6F4ED] border border-[#103B30]/25 hover:border-[#103B30] text-[#103B30] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Importer</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            handleImageFileUpload(file, (dataUrl) => {
+                              setEditingAnnouncement((prev) =>
+                                prev ? { ...prev, image: dataUrl } : prev
+                              );
+                            });
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                    </div>
+                    {editingAnnouncement.image && (
+                      <div className="aspect-[16/9] max-h-40 w-full bg-neutral-100 overflow-hidden border border-neutral-200">
+                        <img
+                          src={editingAnnouncement.image}
+                          alt="Aperçu annonce"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#525E58] mb-1">
+                      Lien à suivre (URL)
+                    </label>
+                    <input
+                      type="url"
+                      value={editingAnnouncement.link}
+                      onChange={(e) =>
+                        setEditingAnnouncement({ ...editingAnnouncement, link: e.target.value })
+                      }
+                      placeholder="https://..."
+                      className="w-full px-3 py-2 border border-neutral-300 text-xs focus:border-[#103B30] focus:outline-none"
+                    />
+                  </div>
+
+                  <label className="inline-flex items-center gap-2 text-xs text-[#10241E] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={editingAnnouncement.active !== false}
+                      onChange={(e) =>
+                        setEditingAnnouncement({ ...editingAnnouncement, active: e.target.checked })
+                      }
+                      className="accent-[#103B30]"
+                    />
+                    <span className="font-semibold">Publiée sur la page d&apos;accueil</span>
+                  </label>
+                </div>
+
+                <div className="pt-3 flex justify-end gap-3 border-t border-neutral-100">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingAnnouncement(null);
+                      setIsCreatingAnnouncement(false);
+                    }}
+                    className="px-4 py-2 text-neutral-600 hover:text-neutral-900 text-xs font-semibold cursor-pointer"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSavingEntity || !editingAnnouncement.title.trim()}
+                    onClick={async () => {
+                      setIsSavingEntity(true);
+                      const clean: Announcement = {
+                        ...editingAnnouncement,
+                        title: editingAnnouncement.title.trim(),
+                        image: editingAnnouncement.image.trim(),
+                        link: editingAnnouncement.link.trim(),
+                      };
+                      const ok = isCreatingAnnouncement
+                        ? await addAnnouncement(clean)
+                        : await updateAnnouncement(clean);
+                      setIsSavingEntity(false);
+                      if (ok) {
+                        setEditingAnnouncement(null);
+                        setIsCreatingAnnouncement(false);
+                      }
+                    }}
+                    className="px-5 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                  >
+                    {isSavingEntity
+                      ? 'Synchronisation...'
+                      : isCreatingAnnouncement
+                      ? "Publier l'annonce"
+                      : 'Enregistrer'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ======================================================== */}
       {/* 8. GALERIE ÉTUDIANTS                                    */}
       {/* ======================================================== */}
       {activeTab === 'gallery' && (
@@ -2508,6 +2825,7 @@ export const AdminView: React.FC = () => {
                   else if (type === 'appointment') await deleteAppointment(id);
                   else if (type === 'course') await deleteCourse(id);
                   else if (type === 'product') await deleteProduct(id);
+                  else if (type === 'announcement') await deleteAnnouncement(id);
                   else if (type === 'gallery') await deleteGalleryItem(id);
                   else if (type === 'message') await deleteMessage(id);
                   setIsDeletingEntity(false);

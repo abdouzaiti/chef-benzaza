@@ -189,3 +189,11 @@ export interface AdminUser {
   updatedAt: string;
 }
 
+export interface Announcement {
+  id: string;
+  title: string;
+  image: string;
+  link: string;
+  active: boolean;
+  createdAt: string;
+}

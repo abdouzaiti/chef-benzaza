@@ -10,6 +10,7 @@ import {
   ContactMessage,
   SiteSettings,
   AdminUser,
+  Announcement,
 } from '../types';
 
 const STORAGE_URL_KEY = 'chef_benzaza_supabase_url';
@@ -266,6 +267,7 @@ export async function fetchAllDataFromSupabase() {
       messagesRes,
       settingsRes,
       rawAdminsRes,
+      announcementsRes,
     ] = await Promise.all([
       client.from('courses').select('*'),
       client.from('registrations').select('*').order('created_at', { ascending: false }),
@@ -276,6 +278,7 @@ export async function fetchAllDataFromSupabase() {
       client.from('contact_messages').select('*').order('created_at', { ascending: false }),
       client.from('site_settings').select('*').limit(1),
       client.from('admin_users').select('*'),
+      client.from('announcements').select('*').order('created_at', { ascending: false }),
     ]);
     let adminsRes = rawAdminsRes;
 
@@ -289,6 +292,7 @@ export async function fetchAllDataFromSupabase() {
       messagesRes,
       settingsRes,
       adminsRes,
+      announcementsRes,
     ];
     const hasAnySuccess = allResponses.some((r) => !r.error);
     if (!hasAnySuccess) {
@@ -309,6 +313,7 @@ export async function fetchAllDataFromSupabase() {
       messages?: ContactMessage[];
       settings?: SiteSettings;
       adminUsers?: AdminUser[];
+      announcements?: Announcement[];
     } = {};
 
     const toLocalized = (v: any, fallback = '') => {
@@ -505,6 +510,17 @@ export async function fetchAllDataFromSupabase() {
       }));
     }
 
+    if (!announcementsRes.error && Array.isArray(announcementsRes.data)) {
+      result.announcements = announcementsRes.data.map((a: any) => ({
+        id: a.id,
+        title: a.title || '',
+        image: a.image || '',
+        link: a.link || '',
+        active: a.active !== false,
+        createdAt: a.created_at || new Date().toISOString(),
+      }));
+    }
+
     return result;
   } catch (err) {
     console.error('Error fetching data from Supabase:', err);
@@ -623,20 +639,28 @@ export async function pushAppointmentToSupabase(booking: AppointmentBooking): Pr
   if (keyIssue) return { success: false, error: keyIssue };
   const client = getSupabaseClient();
   if (!client) return { success: false, error: 'Supabase non configuré.' };
+  const payload = {
+    id: booking.id,
+    booking_code: booking.bookingCode,
+    service_id: booking.serviceId || null,
+    service_title: booking.serviceTitle,
+    customer_name: booking.customerName,
+    customer_phone: booking.customerPhone,
+    appointment_date: booking.date,
+    time_slot: booking.timeSlot,
+    notes: booking.notes || null,
+    status: booking.status,
+    created_at: booking.createdAt,
+  };
   try {
-    const { error } = await client.from('appointments').upsert({
-      id: booking.id,
-      booking_code: booking.bookingCode,
-      service_id: booking.serviceId,
-      service_title: booking.serviceTitle,
-      customer_name: booking.customerName,
-      customer_phone: booking.customerPhone,
-      appointment_date: booking.date,
-      time_slot: booking.timeSlot,
-      notes: booking.notes,
-      status: booking.status,
-      created_at: booking.createdAt,
-    });
+    let { error } = await client.from('appointments').upsert(payload).select();
+    if (error && error.code === '23503' && String(error.message || '').includes('service_id')) {
+      const retry = await client
+        .from('appointments')
+        .upsert({ ...payload, service_id: null })
+        .select();
+      error = retry.error;
+    }
     if (error) return { success: false, error: formatSupabaseError('appointments', error) };
     return { success: true };
   } catch (e: any) {
@@ -997,6 +1021,32 @@ export async function pushGalleryItemToSupabase(item: GalleryItem): Promise<Supa
       student_name: item.studentName,
     });
     if (error) return { success: false, error: formatSupabaseError('gallery', error) };
+    return { success: true };
+  } catch (e: any) {
+    return { success: false, error: e?.message || 'Erreur réseau' };
+  }
+}
+
+export async function pushAnnouncementToSupabase(
+  item: Announcement
+): Promise<SupabaseWriteResult> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) return { success: false, error: keyIssue };
+  const client = getSupabaseClient();
+  if (!client) return { success: false, error: 'Supabase non configuré.' };
+  try {
+    const { error } = await client
+      .from('announcements')
+      .upsert({
+        id: item.id,
+        title: item.title,
+        image: item.image || null,
+        link: item.link || null,
+        active: item.active !== false,
+        created_at: item.createdAt,
+      })
+      .select();
+    if (error) return { success: false, error: formatSupabaseError('announcements', error) };
     return { success: true };
   } catch (e: any) {
     return { success: false, error: e?.message || 'Erreur réseau' };

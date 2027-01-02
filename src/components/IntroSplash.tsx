@@ -87,6 +87,12 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
       labelFr: 'Coiffure Homme',
       labelAr: 'حلاقة رجال',
     },
+    {
+      courseId: 'course-it',
+      category: 'it',
+      labelFr: 'Informatique',
+      labelAr: 'إعلام آلي',
+    },
   ];
 
   useEffect(() => {
@@ -500,13 +506,13 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
             <div className="text-center space-y-1">
               <div className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.22em] text-[#8E7132]">
                 <span className="w-4 h-px bg-[#B99A53]/70" aria-hidden="true" />
-                <span>{language === 'ar' ? '07 ورشات حيّة' : '07 Ateliers en Action'}</span>
+                <span>{language === 'ar' ? '08 ورشات حيّة' : '08 Ateliers en Action'}</span>
                 <span className="w-4 h-px bg-[#B99A53]/70" aria-hidden="true" />
               </div>
               <p className="text-sm font-display font-medium text-[#103B30]">
                 {language === 'ar'
                   ? 'كل الحرفيين يعملون معاً داخل الأكاديمية'
-                  : 'Nos sept métiers en pleine effervescence'}
+                  : 'Nos huit métiers en pleine effervescence'}
               </p>
             </div>
 
@@ -529,8 +535,8 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete, onStartFli
               ))}
             </div>
 
-            {/* Row 2: 3 Pizza & Barbering/Hair Craftsmen */}
-            <div className="grid grid-cols-3 gap-3 sm:gap-4 max-w-[330px] mx-auto w-full items-end">
+            {/* Row 2: 4 Pizza, Barbering/Hair & IT Craftsmen */}
+            <div className="grid grid-cols-4 gap-2 sm:gap-3 items-end">
               {craftAtelierRow2.map((craft) => (
                 <div
                   key={craft.courseId}

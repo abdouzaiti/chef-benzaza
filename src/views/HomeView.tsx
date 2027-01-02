@@ -9,6 +9,7 @@ import { FormationStickFigure } from '../components/FormationStickFigure';
 import { StickFigureGuide } from '../components/StickFigureGuide';
 import { RegisterSpiderJumpStick } from '../components/RegisterSpiderJumpStick';
 import { InstructorsTreeSection } from '../components/InstructorsTreeSection';
+import { AnnouncementsSection } from '../components/AnnouncementsSection';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -329,6 +330,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }}
       />
+
+      {/* Announcements Showcase with Flanking Comedic Stick Figures */}
+      <AnnouncementsSection />
 
       {/* =====================================================================
           02. BOUTIQUE ARTISANALE STRIP

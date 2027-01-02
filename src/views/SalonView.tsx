@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useApp } from '../context/AppContext';
 import { Clock, Calendar } from 'lucide-react';
 import { StickFigureGuide } from '../components/StickFigureGuide';
@@ -9,12 +9,7 @@ interface SalonViewProps {
 
 export const SalonView: React.FC<SalonViewProps> = ({ onOpenBooking }) => {
   const { services, t, language } = useApp();
-  const [filter, setFilter] = useState<'all' | 'men' | 'women'>('all');
-
-  const filteredServices = services.filter((s) => {
-    if (filter === 'all') return true;
-    return s.category === filter;
-  });
+  const womenServices = services.filter((s) => s.category === 'women');
 
   return (
     <div className="bg-[#FFFFFF] text-[#10241E] py-12 sm:py-16">
@@ -23,13 +18,13 @@ export const SalonView: React.FC<SalonViewProps> = ({ onOpenBooking }) => {
         <header className="pb-8 border-b border-[#103B30]/14 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#8E7132]">
-              Atelier d&apos;Application Coiffure &amp; Barbier
+              Atelier d&apos;Application Coiffure Femme
             </div>
             <h1 className="text-3xl sm:text-5xl font-medium text-[#103B30] font-display leading-[1.08]">
               {t('salonTitle')}
             </h1>
             <p className="text-sm text-[#525E58] leading-relaxed">
-              {t('salonSubtitle')}. Un cadre moderne à Mostaganem pour prendre soin de votre style sous la supervision de nos maîtres formateurs.
+              Réservations dédiées exclusivement à la coiffure femme. Un cadre moderne à Mostaganem pour prendre soin de votre style sous la supervision de nos formatrices.
             </p>
           </div>
           <StickFigureGuide
@@ -52,13 +47,13 @@ export const SalonView: React.FC<SalonViewProps> = ({ onOpenBooking }) => {
                 Salon d&apos;Application École Benzaza
               </span>
               <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-medium font-display leading-[1.12] text-[#F6F4ED]">
-                L&apos;Élégance du{' '}
+                L&apos;Élégance de la{' '}
                 <span className="border-b-2 border-dotted border-[#B99A53] pb-1">
-                  Ciseau &amp; du Rasoir
+                  Coiffure Femme
                 </span>
               </h2>
               <p className="text-sm text-[#F6F4ED]/82 leading-relaxed">
-                Nos ateliers coiffure masculine et féminine sont équipés de postes professionnels, bacs de lavage ergonomiques et protocoles de stérilisation rigoureux sous supervision de nos maîtres formateurs.
+                Notre atelier coiffure femme est équipé de postes professionnels, bacs de lavage ergonomiques et soins capillaires de qualité sous la supervision de nos formatrices.
               </p>
 
               <div className="grid grid-cols-2 gap-6 pt-4 border-t border-[#F6F4ED]/15">
@@ -99,12 +94,8 @@ export const SalonView: React.FC<SalonViewProps> = ({ onOpenBooking }) => {
             <div className="lg:col-span-6 lg:py-10">
               <div className="aspect-[4/3] overflow-hidden bg-[#ECE8DB] border border-[#103B30]/15 shadow-sm">
                 <img
-                  src={
-                    filter === 'women'
-                      ? '/images/women_hair_salon_1794580429739.jpg'
-                      : '/images/barber_coiffure_master_1794418834548.jpg'
-                  }
-                  alt="Atelier Coiffure et Barbier Chef Benzaza"
+                  src="/images/women_hair_salon_1794580429739.jpg"
+                  alt="Atelier Coiffure Femme Chef Benzaza"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
@@ -113,38 +104,16 @@ export const SalonView: React.FC<SalonViewProps> = ({ onOpenBooking }) => {
           </div>
         </section>
 
-        {/* Segment Filter Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-          {[
-            { id: 'all' as const, label: 'Toutes les prestations' },
-            { id: 'men' as const, label: t('salonCategory_men') },
-            { id: 'women' as const, label: t('salonCategory_women') },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setFilter(tab.id)}
-              className={`px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                filter === tab.id
-                  ? 'bg-[#103B30] text-[#F6F4ED] border-[#103B30]'
-                  : 'bg-[#FFFFFF] text-[#525E58] border-[#103B30]/14 hover:border-[#103B30] hover:text-[#103B30]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Service Cards */}
+        {/* Service Cards — Coiffure Femme Only */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {filteredServices.map((service) => (
+          {womenServices.map((service) => (
             <article
               key={service.id}
               className="bg-[#FFFFFF] border border-[#103B30]/14 grid grid-cols-1 sm:grid-cols-12 group"
             >
               <div className="sm:col-span-5 aspect-[4/3] sm:aspect-auto overflow-hidden bg-[#ECE8DB] border-b sm:border-b-0 sm:border-r rtl:sm:border-r-0 rtl:sm:border-l border-[#103B30]/10">
                 <img
-                  src={service.category === 'women' ? '/images/women_hair_salon_1794580429739.jpg' : service.image}
+                  src="/images/women_hair_salon_1794580429739.jpg"
                   alt={service.title[language] || service.title.fr}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
@@ -154,7 +123,7 @@ export const SalonView: React.FC<SalonViewProps> = ({ onOpenBooking }) => {
               <div className="sm:col-span-7 p-6 flex flex-col justify-between space-y-5">
                 <div className="space-y-2.5">
                   <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#8E7132] flex items-center gap-2">
-                    <span>{service.category === 'men' ? 'Homme' : 'Femme'}</span>
+                    <span>Femme</span>
                     <span aria-hidden="true">·</span>
                     <span className="inline-flex items-center gap-1">
                       <Clock className="w-3 h-3" />
