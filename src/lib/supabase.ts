@@ -311,32 +311,69 @@ export async function fetchAllDataFromSupabase() {
       adminUsers?: AdminUser[];
     } = {};
 
-    if (coursesRes.data && coursesRes.data.length > 0) {
+    const toLocalized = (v: any, fallback = '') => {
+      if (v && typeof v === 'object' && !Array.isArray(v)) {
+        return {
+          fr: v.fr ?? v.en ?? v.ar ?? fallback,
+          ar: v.ar ?? v.fr ?? v.en ?? fallback,
+          en: v.en ?? v.fr ?? v.ar ?? fallback,
+        };
+      }
+      const str = typeof v === 'string' ? v : fallback;
+      return { fr: str, ar: str, en: str };
+    };
+
+    const mapRegStatus = (s: any): Registration['status'] => {
+      if (s === 'en_attente' || s === 'pending') return 'pending';
+      if (s === 'contacte' || s === 'contacted') return 'contacted';
+      if (s === 'confirme' || s === 'confirmed') return 'confirmed';
+      if (s === 'annule' || s === 'cancelled') return 'cancelled';
+      return 'pending';
+    };
+
+    const mapOrderStatus = (s: any): Order['status'] => {
+      if (s === 'en_attente' || s === 'pending') return 'pending';
+      if (s === 'en_preparation' || s === 'preparing') return 'preparing';
+      if (s === 'en_livraison' || s === 'in_delivery') return 'in_delivery';
+      if (s === 'livre' || s === 'delivered') return 'delivered';
+      if (s === 'annule' || s === 'cancelled') return 'cancelled';
+      return 'pending';
+    };
+
+    const mapAppStatus = (s: any): AppointmentBooking['status'] => {
+      if (s === 'en_attente' || s === 'pending') return 'pending';
+      if (s === 'confirme' || s === 'confirmed') return 'confirmed';
+      if (s === 'termine' || s === 'completed') return 'completed';
+      if (s === 'annule' || s === 'cancelled') return 'cancelled';
+      return 'pending';
+    };
+
+    if (!coursesRes.error && coursesRes.data && coursesRes.data.length > 0) {
       result.courses = coursesRes.data.map((c: any) => ({
         id: c.id,
-        slug: c.slug,
-        category: c.category,
-        title: c.title,
-        shortDesc: c.short_desc,
-        fullDesc: c.full_desc,
-        priceDZD: Number(c.price_dzd),
-        duration: c.duration,
-        image: c.image,
-        schedules: c.schedules || { fr: [], ar: [] },
-        objectives: c.objectives || { fr: [], ar: [] },
-        modules: c.modules || [],
-        instructor: c.instructor || { name: 'Chef Formateur', role: { fr: '', ar: '' }, experience: { fr: '', ar: '' } },
-        featured: c.featured,
+        slug: c.slug || c.id,
+        category: c.category || 'culinary',
+        title: toLocalized(c.title, 'Formation'),
+        shortDesc: toLocalized(c.short_desc, ''),
+        fullDesc: toLocalized(c.full_desc, ''),
+        priceDZD: Number(c.price_dzd || 0),
+        duration: toLocalized(c.duration, '1 Mois'),
+        image: c.image || '/images/hero_chef_kitchen_1794418831073.jpg',
+        schedules: c.schedules || { fr: [], ar: [], en: [] },
+        objectives: c.objectives || { fr: [], ar: [], en: [] },
+        modules: Array.isArray(c.modules) ? c.modules : [],
+        instructor: c.instructor || { name: 'Chef Formateur', role: { fr: '', ar: '', en: '' }, experience: { fr: '', ar: '', en: '' } },
+        featured: Boolean(c.featured),
       }));
     }
 
-    if (registrationsRes.data && registrationsRes.data.length > 0) {
+    if (!registrationsRes.error && Array.isArray(registrationsRes.data)) {
       result.registrations = registrationsRes.data.map((r: any) => ({
         id: r.id,
-        registrationCode: r.registration_code,
-        courseId: r.course_id,
-        courseTitle: r.course_title,
-        fullName: r.full_name,
+        registrationCode: r.registration_code || r.id,
+        courseId: r.course_id || '',
+        courseTitle: r.course_title || '',
+        fullName: r.full_name || `${r.last_name || ''} ${r.first_name || ''}`.trim(),
         lastName: r.last_name,
         firstName: r.first_name,
         birthDetails: r.birth_details,
@@ -345,74 +382,74 @@ export async function fetchAllDataFromSupabase() {
         email: r.email,
         dateOfBirth: r.date_of_birth,
         profession: r.profession,
-        phone: r.phone,
+        phone: r.phone || '',
         secondaryPhone: r.secondary_phone,
         fullAddress: r.full_address,
         educationLevel: r.education_level,
         diplomaType: r.diploma_type,
         preferredSchedule: r.preferred_schedule,
         message: r.message,
-        status: r.status,
-        createdAt: r.created_at,
+        status: mapRegStatus(r.status),
+        createdAt: r.created_at || new Date().toISOString(),
       }));
     }
 
-    if (productsRes.data && productsRes.data.length > 0) {
+    if (!productsRes.error && productsRes.data && productsRes.data.length > 0) {
       result.products = productsRes.data.map((p: any) => ({
         id: p.id,
-        name: p.name,
-        description: p.description,
-        priceDZD: Number(p.price_dzd),
-        category: p.category,
-        image: p.image,
-        stock: Number(p.stock),
-        isPopular: p.is_popular,
+        name: toLocalized(p.name, 'Produit'),
+        description: toLocalized(p.description, ''),
+        priceDZD: Number(p.price_dzd || 0),
+        category: p.category || 'pastry',
+        image: p.image || '/images/pastry_luxury_entremet_1794418831448.jpg',
+        stock: Number(p.stock || 0),
+        isPopular: Boolean(p.is_popular),
       }));
     }
 
-    if (ordersRes.data && ordersRes.data.length > 0) {
+    if (!ordersRes.error && Array.isArray(ordersRes.data)) {
       result.orders = ordersRes.data.map((o: any) => ({
         id: o.id,
-        orderCode: o.order_code,
-        items: o.items || [],
-        subtotal: Number(o.subtotal),
-        deliveryFee: Number(o.delivery_fee),
-        total: Number(o.total),
-        customerName: o.customer_name,
-        customerPhone: o.customer_phone,
-        deliveryType: o.delivery_type,
+        orderCode: o.order_code || o.id,
+        items: Array.isArray(o.items) ? o.items : [],
+        subtotal: Number(o.subtotal || 0),
+        deliveryFee: Number(o.delivery_fee || 0),
+        total: Number(o.total || 0),
+        customerName: o.customer_name || '',
+        customerPhone: o.customer_phone || '',
+        deliveryType: o.delivery_type === 'pickup' ? 'pickup' : 'delivery',
         address: o.address,
         wilaya: o.wilaya,
         commune: o.commune,
         notes: o.notes,
-        paymentMethod: o.payment_method,
-        status: o.status,
-        createdAt: o.created_at,
+        paymentMethod: o.payment_method || 'cash_on_delivery',
+        status: mapOrderStatus(o.status),
+        createdAt: o.created_at || new Date().toISOString(),
       }));
     }
 
-    if (appointmentsRes.data && appointmentsRes.data.length > 0) {
+    if (!appointmentsRes.error && Array.isArray(appointmentsRes.data)) {
       result.appointments = appointmentsRes.data.map((a: any) => ({
         id: a.id,
-        bookingCode: a.booking_code,
-        serviceId: a.service_id,
-        serviceTitle: a.service_title,
-        customerName: a.customer_name,
-        customerPhone: a.customer_phone,
-        date: a.appointment_date,
-        timeSlot: a.time_slot,
+        bookingCode: a.booking_code || a.id,
+        serviceId: a.service_id || '',
+        serviceTitle: a.service_title || '',
+        customerName: a.customer_name || '',
+        customerPhone: a.customer_phone || '',
+        date: a.appointment_date || '',
+        timeSlot: a.time_slot || '',
         notes: a.notes,
-        status: a.status,
-        createdAt: a.created_at,
+        status: mapAppStatus(a.status),
+        createdAt: a.created_at || new Date().toISOString(),
       }));
     }
 
-    if (galleryRes.data && galleryRes.data.length > 0) {
+    if (!galleryRes.error && Array.isArray(galleryRes.data)) {
       result.gallery = galleryRes.data.map((g: any) => ({
         id: g.id,
-        title: g.title,
-        category: g.category,
-        image: g.image,
+        title: toLocalized(g.title, 'Réalisation'),
+        category: g.category || 'pastry',
+        image: g.image || '/images/pastry_luxury_entremet_1794418831448.jpg',
         studentName: g.student_name,
       }));
     }
@@ -479,11 +516,29 @@ export async function fetchAllDataFromSupabase() {
 // Push single entities to Supabase
 // -------------------------------------------------------------
 
-export async function pushRegistrationToSupabase(reg: Registration) {
+export interface SupabaseWriteResult {
+  success: boolean;
+  error?: string;
+}
+
+function formatSupabaseError(table: string, error: any): string {
+  if (!error) return 'Erreur inconnue';
+  if (error.code === '42501') {
+    return `RLS/permissions bloqués sur "${table}". Exécutez dans SQL Editor : ALTER TABLE public.${table} DISABLE ROW LEVEL SECURITY; GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${table} TO anon, authenticated;`;
+  }
+  if (error.code === '42P01' || String(error.message || '').includes('Could not find the table')) {
+    return `La table "${table}" n'existe pas encore dans Supabase. Exécutez le script SQL complet.`;
+  }
+  return error.message || String(error);
+}
+
+export async function pushRegistrationToSupabase(reg: Registration): Promise<SupabaseWriteResult> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) return { success: false, error: keyIssue };
   const client = getSupabaseClient();
-  if (!client) return;
+  if (!client) return { success: false, error: 'Supabase non configuré.' };
   try {
-    await client.from('registrations').upsert({
+    const { error } = await client.from('registrations').upsert({
       id: reg.id,
       registration_code: reg.registrationCode,
       course_id: reg.courseId,
@@ -507,16 +562,20 @@ export async function pushRegistrationToSupabase(reg: Registration) {
       status: reg.status,
       created_at: reg.createdAt,
     });
-  } catch (e) {
-    console.warn('Failed to push registration to Supabase', e);
+    if (error) return { success: false, error: formatSupabaseError('registrations', error) };
+    return { success: true };
+  } catch (e: any) {
+    return { success: false, error: e?.message || 'Erreur réseau' };
   }
 }
 
-export async function pushOrderToSupabase(order: Order) {
+export async function pushOrderToSupabase(order: Order): Promise<SupabaseWriteResult> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) return { success: false, error: keyIssue };
   const client = getSupabaseClient();
-  if (!client) return;
+  if (!client) return { success: false, error: 'Supabase non configuré.' };
   try {
-    await client.from('orders').upsert({
+    const { error } = await client.from('orders').upsert({
       id: order.id,
       order_code: order.orderCode,
       items: order.items,
@@ -534,16 +593,20 @@ export async function pushOrderToSupabase(order: Order) {
       status: order.status,
       created_at: order.createdAt,
     });
-  } catch (e) {
-    console.warn('Failed to push order to Supabase', e);
+    if (error) return { success: false, error: formatSupabaseError('orders', error) };
+    return { success: true };
+  } catch (e: any) {
+    return { success: false, error: e?.message || 'Erreur réseau' };
   }
 }
 
-export async function pushAppointmentToSupabase(booking: AppointmentBooking) {
+export async function pushAppointmentToSupabase(booking: AppointmentBooking): Promise<SupabaseWriteResult> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) return { success: false, error: keyIssue };
   const client = getSupabaseClient();
-  if (!client) return;
+  if (!client) return { success: false, error: 'Supabase non configuré.' };
   try {
-    await client.from('appointments').upsert({
+    const { error } = await client.from('appointments').upsert({
       id: booking.id,
       booking_code: booking.bookingCode,
       service_id: booking.serviceId,
@@ -556,16 +619,20 @@ export async function pushAppointmentToSupabase(booking: AppointmentBooking) {
       status: booking.status,
       created_at: booking.createdAt,
     });
-  } catch (e) {
-    console.warn('Failed to push appointment to Supabase', e);
+    if (error) return { success: false, error: formatSupabaseError('appointments', error) };
+    return { success: true };
+  } catch (e: any) {
+    return { success: false, error: e?.message || 'Erreur réseau' };
   }
 }
 
-export async function pushMessageToSupabase(msg: ContactMessage) {
+export async function pushMessageToSupabase(msg: ContactMessage): Promise<SupabaseWriteResult> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) return { success: false, error: keyIssue };
   const client = getSupabaseClient();
-  if (!client) return;
+  if (!client) return { success: false, error: 'Supabase non configuré.' };
   try {
-    await client.from('contact_messages').upsert({
+    const { error } = await client.from('contact_messages').upsert({
       id: msg.id,
       full_name: msg.fullName,
       phone: msg.phone,
@@ -575,8 +642,10 @@ export async function pushMessageToSupabase(msg: ContactMessage) {
       status: msg.status,
       created_at: msg.createdAt,
     });
-  } catch (e) {
-    console.warn('Failed to push message to Supabase', e);
+    if (error) return { success: false, error: formatSupabaseError('contact_messages', error) };
+    return { success: true };
+  } catch (e: any) {
+    return { success: false, error: e?.message || 'Erreur réseau' };
   }
 }
 
@@ -814,11 +883,13 @@ export async function pushAdminUserToSupabase(user: AdminUser): Promise<{ succes
   }
 }
 
-export async function pushCourseToSupabase(course: Course) {
+export async function pushCourseToSupabase(course: Course): Promise<SupabaseWriteResult> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) return { success: false, error: keyIssue };
   const client = getSupabaseClient();
-  if (!client) return;
+  if (!client) return { success: false, error: 'Supabase non configuré.' };
   try {
-    await client.from('courses').upsert({
+    const { error } = await client.from('courses').upsert({
       id: course.id,
       slug: course.slug,
       category: course.category,
@@ -834,16 +905,20 @@ export async function pushCourseToSupabase(course: Course) {
       instructor: course.instructor,
       featured: course.featured || false,
     });
-  } catch (e) {
-    console.warn('Failed to push course to Supabase', e);
+    if (error) return { success: false, error: formatSupabaseError('courses', error) };
+    return { success: true };
+  } catch (e: any) {
+    return { success: false, error: e?.message || 'Erreur réseau' };
   }
 }
 
-export async function pushProductToSupabase(product: Product) {
+export async function pushProductToSupabase(product: Product): Promise<SupabaseWriteResult> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) return { success: false, error: keyIssue };
   const client = getSupabaseClient();
-  if (!client) return;
+  if (!client) return { success: false, error: 'Supabase non configuré.' };
   try {
-    await client.from('products').upsert({
+    const { error } = await client.from('products').upsert({
       id: product.id,
       name: product.name,
       description: product.description,
@@ -853,32 +928,40 @@ export async function pushProductToSupabase(product: Product) {
       stock: product.stock,
       is_popular: product.isPopular || false,
     });
-  } catch (e) {
-    console.warn('Failed to push product to Supabase', e);
+    if (error) return { success: false, error: formatSupabaseError('products', error) };
+    return { success: true };
+  } catch (e: any) {
+    return { success: false, error: e?.message || 'Erreur réseau' };
   }
 }
 
-export async function pushGalleryItemToSupabase(item: GalleryItem) {
+export async function pushGalleryItemToSupabase(item: GalleryItem): Promise<SupabaseWriteResult> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) return { success: false, error: keyIssue };
   const client = getSupabaseClient();
-  if (!client) return;
+  if (!client) return { success: false, error: 'Supabase non configuré.' };
   try {
-    await client.from('gallery').upsert({
+    const { error } = await client.from('gallery').upsert({
       id: item.id,
       title: item.title,
       category: item.category,
       image: item.image,
       student_name: item.studentName,
     });
-  } catch (e) {
-    console.warn('Failed to push gallery item to Supabase', e);
+    if (error) return { success: false, error: formatSupabaseError('gallery', error) };
+    return { success: true };
+  } catch (e: any) {
+    return { success: false, error: e?.message || 'Erreur réseau' };
   }
 }
 
-export async function pushSettingsToSupabase(settings: SiteSettings) {
+export async function pushSettingsToSupabase(settings: SiteSettings): Promise<SupabaseWriteResult> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) return { success: false, error: keyIssue };
   const client = getSupabaseClient();
-  if (!client) return;
+  if (!client) return { success: false, error: 'Supabase non configuré.' };
   try {
-    await client.from('site_settings').upsert({
+    const { error } = await client.from('site_settings').upsert({
       id: 'main',
       school_name: settings.schoolName,
       slogan: settings.slogan,
@@ -895,8 +978,10 @@ export async function pushSettingsToSupabase(settings: SiteSettings) {
       map_lat: settings.mapLat,
       map_lng: settings.mapLng,
     });
-  } catch (e) {
-    console.warn('Failed to push settings to Supabase', e);
+    if (error) return { success: false, error: formatSupabaseError('site_settings', error) };
+    return { success: true };
+  } catch (e: any) {
+    return { success: false, error: e?.message || 'Erreur réseau' };
   }
 }
 
@@ -981,26 +1066,45 @@ export async function deleteAdminUserFromSupabase(
   }
 }
 
-export async function deleteEntityFromSupabase(table: string, id: string) {
+export async function deleteEntityFromSupabase(table: string, id: string): Promise<SupabaseWriteResult> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) return { success: false, error: keyIssue };
   const client = getSupabaseClient();
-  if (!client) return;
+  if (!client) return { success: false, error: 'Supabase non configuré.' };
   try {
-    const { error } = await client.from(table).delete().eq('id', id);
+    const { error } = await client.from(table).delete().eq('id', id).select();
     if (error) {
-      console.warn(`Failed to delete from ${table} in Supabase:`, error.message);
+      return { success: false, error: formatSupabaseError(table, error) };
     }
-  } catch (e) {
-    console.warn(`Failed to delete from ${table} in Supabase`, e);
+    return { success: true };
+  } catch (e: any) {
+    return { success: false, error: e?.message || 'Erreur réseau' };
   }
 }
 
-export async function updateEntityInSupabase(table: string, id: string, updates: Record<string, any>) {
+export async function updateEntityInSupabase(
+  table: string,
+  id: string,
+  updates: Record<string, any>
+): Promise<SupabaseWriteResult> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) return { success: false, error: keyIssue };
   const client = getSupabaseClient();
-  if (!client) return;
+  if (!client) return { success: false, error: 'Supabase non configuré.' };
   try {
-    await client.from(table).update(updates).eq('id', id);
-  } catch (e) {
-    console.warn(`Failed to update ${table} in Supabase`, e);
+    const { data, error } = await client.from(table).update(updates).eq('id', id).select();
+    if (error) {
+      return { success: false, error: formatSupabaseError(table, error) };
+    }
+    if (!data || data.length === 0) {
+      return {
+        success: false,
+        error: `Aucune ligne mise à jour dans "${table}". Vérifiez RLS ou si l'élément existe dans Supabase.`,
+      };
+    }
+    return { success: true };
+  } catch (e: any) {
+    return { success: false, error: e?.message || 'Erreur réseau' };
   }
 }
 

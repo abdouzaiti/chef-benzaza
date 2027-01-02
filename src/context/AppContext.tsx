@@ -141,30 +141,30 @@ interface AppContextType {
   adminLogin: (email: string, pass: string) => boolean;
   adminLogout: () => void;
 
-  updateCourse: (course: Course) => void;
-  addCourse: (course: Course) => void;
-  deleteCourse: (id: string) => void;
+  updateCourse: (course: Course) => Promise<boolean>;
+  addCourse: (course: Course) => Promise<boolean>;
+  deleteCourse: (id: string) => Promise<boolean>;
 
-  updateProduct: (product: Product) => void;
-  addProduct: (product: Product) => void;
-  deleteProduct: (id: string) => void;
+  updateProduct: (product: Product) => Promise<boolean>;
+  addProduct: (product: Product) => Promise<boolean>;
+  deleteProduct: (id: string) => Promise<boolean>;
 
-  updateRegistrationStatus: (id: string, status: Registration['status']) => void;
-  deleteRegistration: (id: string) => void;
+  updateRegistrationStatus: (id: string, status: Registration['status']) => Promise<void>;
+  deleteRegistration: (id: string) => Promise<boolean>;
 
-  updateOrderStatus: (id: string, status: Order['status']) => void;
-  deleteOrder: (id: string) => void;
+  updateOrderStatus: (id: string, status: Order['status']) => Promise<void>;
+  deleteOrder: (id: string) => Promise<boolean>;
 
-  updateAppointmentStatus: (id: string, status: AppointmentBooking['status']) => void;
-  deleteAppointment: (id: string) => void;
+  updateAppointmentStatus: (id: string, status: AppointmentBooking['status']) => Promise<void>;
+  deleteAppointment: (id: string) => Promise<boolean>;
 
-  addGalleryItem: (item: GalleryItem) => void;
-  deleteGalleryItem: (id: string) => void;
+  addGalleryItem: (item: GalleryItem) => Promise<void>;
+  deleteGalleryItem: (id: string) => Promise<boolean>;
 
-  updateMessageStatus: (id: string, status: ContactMessage['status']) => void;
-  deleteMessage: (id: string) => void;
+  updateMessageStatus: (id: string, status: ContactMessage['status']) => Promise<void>;
+  deleteMessage: (id: string) => Promise<boolean>;
 
-  updateSettings: (newSettings: SiteSettings) => void;
+  updateSettings: (newSettings: SiteSettings) => Promise<void>;
   adminUsers: AdminUser[];
   currentAdminUser: AdminUser;
   switchAdminAccount: (userId: string) => void;
@@ -711,114 +711,318 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return false;
   };
 
-  // Admin CRUD
-  const updateCourse = (updated: Course) => {
+  // Admin CRUD with real Supabase sync & rollback on failure
+  const updateCourse = async (updated: Course): Promise<boolean> => {
+    const previous = courses;
     setCourses((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
-    pushCourseToSupabase(updated);
-    showToast('Formation mise à jour avec succès', 'success');
+    if (!isSupabaseConfigured()) {
+      showToast('Formation mise à jour localement', 'success');
+      return true;
+    }
+    const res = await pushCourseToSupabase(updated);
+    if (res.success) {
+      showToast('✓ Formation synchronisée sur Supabase !', 'success');
+      return true;
+    }
+    setCourses(previous);
+    showToast(`Échec Supabase : ${res.error}`, 'error');
+    return false;
   };
 
-  const addCourse = (newCourse: Course) => {
+  const addCourse = async (newCourse: Course): Promise<boolean> => {
     setCourses((prev) => [newCourse, ...prev]);
-    pushCourseToSupabase(newCourse);
-    showToast('Nouvelle formation ajoutée', 'success');
+    if (!isSupabaseConfigured()) {
+      showToast('Nouvelle formation ajoutée localement', 'success');
+      return true;
+    }
+    const res = await pushCourseToSupabase(newCourse);
+    if (res.success) {
+      showToast('✓ Nouvelle formation ajoutée sur Supabase !', 'success');
+      return true;
+    }
+    setCourses((prev) => prev.filter((c) => c.id !== newCourse.id));
+    showToast(`Échec Supabase : ${res.error}`, 'error');
+    return false;
   };
 
-  const deleteCourse = (id: string) => {
+  const deleteCourse = async (id: string): Promise<boolean> => {
+    const target = courses.find((c) => c.id === id);
+    if (!target) return false;
     setCourses((prev) => prev.filter((c) => c.id !== id));
-    deleteEntityFromSupabase('courses', id);
-    showToast('Formation supprimée', 'info');
+    if (!isSupabaseConfigured()) {
+      showToast('Formation supprimée localement', 'info');
+      return true;
+    }
+    const res = await deleteEntityFromSupabase('courses', id);
+    if (res.success) {
+      showToast('✓ Formation supprimée sur Supabase !', 'success');
+      return true;
+    }
+    setCourses((prev) => (prev.some((c) => c.id === id) ? prev : [target, ...prev]));
+    showToast(`Suppression refusée par Supabase : ${res.error}`, 'error');
+    return false;
   };
 
-  const updateProduct = (updated: Product) => {
+  const updateProduct = async (updated: Product): Promise<boolean> => {
+    const previous = products;
     setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
-    pushProductToSupabase(updated);
-    showToast('Produit mis à jour', 'success');
+    if (!isSupabaseConfigured()) {
+      showToast('Produit mis à jour localement', 'success');
+      return true;
+    }
+    const res = await pushProductToSupabase(updated);
+    if (res.success) {
+      showToast('✓ Produit synchronisé sur Supabase !', 'success');
+      return true;
+    }
+    setProducts(previous);
+    showToast(`Échec Supabase : ${res.error}`, 'error');
+    return false;
   };
 
-  const addProduct = (newProduct: Product) => {
+  const addProduct = async (newProduct: Product): Promise<boolean> => {
     setProducts((prev) => [newProduct, ...prev]);
-    pushProductToSupabase(newProduct);
-    showToast('Nouveau produit ajouté', 'success');
+    if (!isSupabaseConfigured()) {
+      showToast('Nouveau produit ajouté localement', 'success');
+      return true;
+    }
+    const res = await pushProductToSupabase(newProduct);
+    if (res.success) {
+      showToast('✓ Nouveau produit ajouté sur Supabase !', 'success');
+      return true;
+    }
+    setProducts((prev) => prev.filter((p) => p.id !== newProduct.id));
+    showToast(`Échec Supabase : ${res.error}`, 'error');
+    return false;
   };
 
-  const deleteProduct = (id: string) => {
+  const deleteProduct = async (id: string): Promise<boolean> => {
+    const target = products.find((p) => p.id === id);
+    if (!target) return false;
     setProducts((prev) => prev.filter((p) => p.id !== id));
-    deleteEntityFromSupabase('products', id);
-    showToast('Produit supprimé', 'info');
+    if (!isSupabaseConfigured()) {
+      showToast('Produit supprimé localement', 'info');
+      return true;
+    }
+    const res = await deleteEntityFromSupabase('products', id);
+    if (res.success) {
+      showToast('✓ Produit supprimé sur Supabase !', 'success');
+      return true;
+    }
+    setProducts((prev) => (prev.some((p) => p.id === id) ? prev : [target, ...prev]));
+    showToast(`Suppression refusée par Supabase : ${res.error}`, 'error');
+    return false;
   };
 
-  const updateRegistrationStatus = (id: string, status: Registration['status']) => {
+  const updateRegistrationStatus = async (id: string, status: Registration['status']) => {
+    const target = registrations.find((r) => r.id === id);
+    if (!target) return;
     setRegistrations((prev) =>
       prev.map((r) => (r.id === id ? { ...r, status } : r))
     );
-    updateEntityInSupabase('registrations', id, { status });
-    showToast(`Statut inscription mis à jour : ${status}`, 'success');
+    if (!isSupabaseConfigured()) {
+      showToast(`Statut inscription mis à jour : ${status}`, 'success');
+      return;
+    }
+    const res = await updateEntityInSupabase('registrations', id, { status });
+    if (res.success) {
+      showToast(`✓ Statut inscription synchronisé sur Supabase !`, 'success');
+    } else {
+      // Fallback: upsert full record if missing in Supabase
+      const upsertRes = await pushRegistrationToSupabase({ ...target, status });
+      if (upsertRes.success) {
+        showToast('✓ Inscription synchronisée sur Supabase !', 'success');
+      } else {
+        setRegistrations((prev) => prev.map((r) => (r.id === id ? target : r)));
+        showToast(`Échec Supabase : ${upsertRes.error}`, 'error');
+      }
+    }
   };
 
-  const deleteRegistration = (id: string) => {
+  const deleteRegistration = async (id: string): Promise<boolean> => {
+    const target = registrations.find((r) => r.id === id);
+    if (!target) return false;
     setRegistrations((prev) => prev.filter((r) => r.id !== id));
-    deleteEntityFromSupabase('registrations', id);
-    showToast('Demande supprimée', 'info');
+    if (!isSupabaseConfigured()) {
+      showToast('Demande supprimée localement', 'info');
+      return true;
+    }
+    const res = await deleteEntityFromSupabase('registrations', id);
+    if (res.success) {
+      showToast('✓ Inscription supprimée sur Supabase !', 'success');
+      return true;
+    }
+    setRegistrations((prev) => (prev.some((r) => r.id === id) ? prev : [target, ...prev]));
+    showToast(`Suppression refusée par Supabase : ${res.error}`, 'error');
+    return false;
   };
 
-  const updateOrderStatus = (id: string, status: Order['status']) => {
+  const updateOrderStatus = async (id: string, status: Order['status']) => {
+    const target = orders.find((o) => o.id === id);
+    if (!target) return;
     setOrders((prev) =>
       prev.map((o) => (o.id === id ? { ...o, status } : o))
     );
-    updateEntityInSupabase('orders', id, { status });
-    showToast(`Statut commande mis à jour : ${status}`, 'success');
+    if (!isSupabaseConfigured()) {
+      showToast(`Statut commande mis à jour : ${status}`, 'success');
+      return;
+    }
+    const res = await updateEntityInSupabase('orders', id, { status });
+    if (res.success) {
+      showToast('✓ Statut commande synchronisé sur Supabase !', 'success');
+    } else {
+      const upsertRes = await pushOrderToSupabase({ ...target, status });
+      if (upsertRes.success) {
+        showToast('✓ Commande synchronisée sur Supabase !', 'success');
+      } else {
+        setOrders((prev) => prev.map((o) => (o.id === id ? target : o)));
+        showToast(`Échec Supabase : ${upsertRes.error}`, 'error');
+      }
+    }
   };
 
-  const deleteOrder = (id: string) => {
+  const deleteOrder = async (id: string): Promise<boolean> => {
+    const target = orders.find((o) => o.id === id);
+    if (!target) return false;
     setOrders((prev) => prev.filter((o) => o.id !== id));
-    deleteEntityFromSupabase('orders', id);
-    showToast('Commande supprimée', 'info');
+    if (!isSupabaseConfigured()) {
+      showToast('Commande supprimée localement', 'info');
+      return true;
+    }
+    const res = await deleteEntityFromSupabase('orders', id);
+    if (res.success) {
+      showToast('✓ Commande supprimée sur Supabase !', 'success');
+      return true;
+    }
+    setOrders((prev) => (prev.some((o) => o.id === id) ? prev : [target, ...prev]));
+    showToast(`Suppression refusée par Supabase : ${res.error}`, 'error');
+    return false;
   };
 
-  const updateAppointmentStatus = (id: string, status: AppointmentBooking['status']) => {
+  const updateAppointmentStatus = async (id: string, status: AppointmentBooking['status']) => {
+    const target = appointments.find((a) => a.id === id);
+    if (!target) return;
     setAppointments((prev) =>
       prev.map((a) => (a.id === id ? { ...a, status } : a))
     );
-    updateEntityInSupabase('appointments', id, { status });
-    showToast(`Rendez-vous mis à jour : ${status}`, 'success');
+    if (!isSupabaseConfigured()) {
+      showToast(`Rendez-vous mis à jour : ${status}`, 'success');
+      return;
+    }
+    const res = await updateEntityInSupabase('appointments', id, { status });
+    if (res.success) {
+      showToast('✓ Rendez-vous synchronisé sur Supabase !', 'success');
+    } else {
+      const upsertRes = await pushAppointmentToSupabase({ ...target, status });
+      if (upsertRes.success) {
+        showToast('✓ Rendez-vous synchronisé sur Supabase !', 'success');
+      } else {
+        setAppointments((prev) => prev.map((a) => (a.id === id ? target : a)));
+        showToast(`Échec Supabase : ${upsertRes.error}`, 'error');
+      }
+    }
   };
 
-  const deleteAppointment = (id: string) => {
+  const deleteAppointment = async (id: string): Promise<boolean> => {
+    const target = appointments.find((a) => a.id === id);
+    if (!target) return false;
     setAppointments((prev) => prev.filter((a) => a.id !== id));
-    deleteEntityFromSupabase('appointments', id);
-    showToast('Rendez-vous supprimé', 'info');
+    if (!isSupabaseConfigured()) {
+      showToast('Rendez-vous supprimé localement', 'info');
+      return true;
+    }
+    const res = await deleteEntityFromSupabase('appointments', id);
+    if (res.success) {
+      showToast('✓ Rendez-vous supprimé sur Supabase !', 'success');
+      return true;
+    }
+    setAppointments((prev) => (prev.some((a) => a.id === id) ? prev : [target, ...prev]));
+    showToast(`Suppression refusée par Supabase : ${res.error}`, 'error');
+    return false;
   };
 
-  const addGalleryItem = (item: GalleryItem) => {
+  const addGalleryItem = async (item: GalleryItem) => {
     setGallery((prev) => [item, ...prev]);
-    pushGalleryItemToSupabase(item);
-    showToast('Photo ajoutée à la galerie', 'success');
+    if (!isSupabaseConfigured()) {
+      showToast('Photo ajoutée localement', 'success');
+      return;
+    }
+    const res = await pushGalleryItemToSupabase(item);
+    if (res.success) {
+      showToast('✓ Photo ajoutée sur Supabase !', 'success');
+    } else {
+      setGallery((prev) => prev.filter((g) => g.id !== item.id));
+      showToast(`Échec Supabase : ${res.error}`, 'error');
+    }
   };
 
-  const deleteGalleryItem = (id: string) => {
+  const deleteGalleryItem = async (id: string): Promise<boolean> => {
+    const target = gallery.find((g) => g.id === id);
+    if (!target) return false;
     setGallery((prev) => prev.filter((g) => g.id !== id));
-    deleteEntityFromSupabase('gallery', id);
-    showToast('Élément de la galerie supprimé', 'info');
+    if (!isSupabaseConfigured()) {
+      showToast('Élément supprimé localement', 'info');
+      return true;
+    }
+    const res = await deleteEntityFromSupabase('gallery', id);
+    if (res.success) {
+      showToast('✓ Photo supprimée sur Supabase !', 'success');
+      return true;
+    }
+    setGallery((prev) => (prev.some((g) => g.id === id) ? prev : [target, ...prev]));
+    showToast(`Suppression refusée par Supabase : ${res.error}`, 'error');
+    return false;
   };
 
-  const updateMessageStatus = (id: string, status: ContactMessage['status']) => {
+  const updateMessageStatus = async (id: string, status: ContactMessage['status']) => {
+    const target = messages.find((m) => m.id === id);
+    if (!target) return;
     setMessages((prev) =>
       prev.map((m) => (m.id === id ? { ...m, status } : m))
     );
-    updateEntityInSupabase('contact_messages', id, { status });
+    if (!isSupabaseConfigured()) return;
+    const res = await updateEntityInSupabase('contact_messages', id, { status });
+    if (!res.success) {
+      const upsertRes = await pushMessageToSupabase({ ...target, status });
+      if (!upsertRes.success) {
+        setMessages((prev) => prev.map((m) => (m.id === id ? target : m)));
+        showToast(`Échec Supabase : ${upsertRes.error}`, 'error');
+      }
+    }
   };
 
-  const deleteMessage = (id: string) => {
+  const deleteMessage = async (id: string): Promise<boolean> => {
+    const target = messages.find((m) => m.id === id);
+    if (!target) return false;
     setMessages((prev) => prev.filter((m) => m.id !== id));
-    deleteEntityFromSupabase('contact_messages', id);
-    showToast('Message supprimé', 'info');
+    if (!isSupabaseConfigured()) {
+      showToast('Message supprimé localement', 'info');
+      return true;
+    }
+    const res = await deleteEntityFromSupabase('contact_messages', id);
+    if (res.success) {
+      showToast('✓ Message supprimé sur Supabase !', 'success');
+      return true;
+    }
+    setMessages((prev) => (prev.some((m) => m.id === id) ? prev : [target, ...prev]));
+    showToast(`Suppression refusée par Supabase : ${res.error}`, 'error');
+    return false;
   };
 
-  const updateSettings = (newSettings: SiteSettings) => {
+  const updateSettings = async (newSettings: SiteSettings) => {
+    const previous = settings;
     setSettings(newSettings);
-    pushSettingsToSupabase(newSettings);
-    showToast('Paramètres de l’école enregistrés', 'success');
+    if (!isSupabaseConfigured()) {
+      showToast('Paramètres de l’école enregistrés localement', 'success');
+      return;
+    }
+    const res = await pushSettingsToSupabase(newSettings);
+    if (res.success) {
+      showToast('✓ Paramètres synchronisés sur Supabase !', 'success');
+    } else {
+      setSettings(previous);
+      showToast(`Échec Supabase : ${res.error}`, 'error');
+    }
   };
 
   const syncAllToSupabase = async () => {

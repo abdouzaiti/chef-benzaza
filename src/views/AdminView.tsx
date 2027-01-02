@@ -123,6 +123,15 @@ export const AdminView: React.FC = () => {
   const [adminFormError, setAdminFormError] = useState<string | null>(null);
   const [confirmDeleteAdmin, setConfirmDeleteAdmin] = useState<AdminUser | null>(null);
   const [isDeletingAdmin, setIsDeletingAdmin] = useState(false);
+  const [isCreatingCourse, setIsCreatingCourse] = useState(false);
+  const [isCreatingProduct, setIsCreatingProduct] = useState(false);
+  const [isSavingEntity, setIsSavingEntity] = useState(false);
+  const [confirmDeleteEntity, setConfirmDeleteEntity] = useState<{
+    type: 'registration' | 'order' | 'appointment' | 'course' | 'product' | 'gallery' | 'message';
+    id: string;
+    label: string;
+  } | null>(null);
+  const [isDeletingEntity, setIsDeletingEntity] = useState(false);
 
   // New Gallery Item State
   const [newGalleryTitle, setNewGalleryTitle] = useState('');
@@ -926,6 +935,13 @@ export const AdminView: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
+                {registrations.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="py-8 text-center text-neutral-400 italic">
+                      Aucune inscription enregistrée pour le moment.
+                    </td>
+                  </tr>
+                )}
                 {registrations.map((reg) => (
                   <tr key={reg.id} className="hover:bg-neutral-50/60 transition-colors">
                     <td className="py-3.5 px-2 font-mono font-bold text-[#8E7132]">
@@ -970,11 +986,14 @@ export const AdminView: React.FC = () => {
                     </td>
                     <td className="py-3.5 px-2 text-right">
                       <button
-                        onClick={() => {
-                          if (confirm('Supprimer cette demande d’inscription ?')) {
-                            deleteRegistration(reg.id);
-                          }
-                        }}
+                        type="button"
+                        onClick={() =>
+                          setConfirmDeleteEntity({
+                            type: 'registration',
+                            id: reg.id,
+                            label: `l'inscription ${reg.registrationCode} (${reg.lastName || reg.fullName})`,
+                          })
+                        }
                         className="text-neutral-400 hover:text-red-600 transition-colors cursor-pointer"
                         title="Supprimer"
                       >
@@ -1019,6 +1038,13 @@ export const AdminView: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
+                {orders.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="py-8 text-center text-neutral-400 italic">
+                      Aucune commande boutique pour le moment.
+                    </td>
+                  </tr>
+                )}
                 {orders.map((ord) => (
                   <tr key={ord.id} className="hover:bg-neutral-50/60 transition-colors">
                     <td className="py-3.5 px-2 font-mono font-bold text-[#8E7132]">
@@ -1063,10 +1089,16 @@ export const AdminView: React.FC = () => {
                     </td>
                     <td className="py-3.5 px-2 text-right">
                       <button
-                        onClick={() => {
-                          if (confirm('Supprimer cette commande ?')) deleteOrder(ord.id);
-                        }}
+                        type="button"
+                        onClick={() =>
+                          setConfirmDeleteEntity({
+                            type: 'order',
+                            id: ord.id,
+                            label: `la commande ${ord.orderCode} (${ord.customerName})`,
+                          })
+                        }
                         className="text-neutral-400 hover:text-red-600 transition-colors cursor-pointer"
+                        title="Supprimer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1108,6 +1140,13 @@ export const AdminView: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
+                {appointments.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="py-8 text-center text-neutral-400 italic">
+                      Aucun rendez-vous salon pour le moment.
+                    </td>
+                  </tr>
+                )}
                 {appointments.map((app) => (
                   <tr key={app.id} className="hover:bg-neutral-50/60 transition-colors">
                     <td className="py-3.5 px-2 font-mono font-bold text-[#8E7132]">
@@ -1139,10 +1178,16 @@ export const AdminView: React.FC = () => {
                     </td>
                     <td className="py-3.5 px-2 text-right">
                       <button
-                        onClick={() => {
-                          if (confirm('Supprimer ce rendez-vous ?')) deleteAppointment(app.id);
-                        }}
+                        type="button"
+                        onClick={() =>
+                          setConfirmDeleteEntity({
+                            type: 'appointment',
+                            id: app.id,
+                            label: `le rendez-vous ${app.bookingCode} (${app.customerName})`,
+                          })
+                        }
                         className="text-neutral-400 hover:text-red-600 transition-colors cursor-pointer"
+                        title="Supprimer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1171,15 +1216,17 @@ export const AdminView: React.FC = () => {
             </div>
 
             <button
+              type="button"
               onClick={() => {
-                const newCourse: Course = {
+                setIsCreatingCourse(true);
+                setEditingCourse({
                   id: 'course-' + Date.now(),
-                  slug: 'nouvelle-formation-' + Date.now(),
+                  slug: 'formation-' + Date.now(),
                   category: 'culinary',
                   title: {
-                    fr: 'Nouvelle Formation Professionnelle',
-                    ar: 'دورة تكوينية جديدة',
-                    en: 'New Professional Course',
+                    fr: '',
+                    ar: '',
+                    en: '',
                   },
                   shortDesc: {
                     fr: 'Description synthétique de la nouvelle formation.',
@@ -1219,9 +1266,7 @@ export const AdminView: React.FC = () => {
                     role: { fr: 'Chef Formateur', ar: 'مدرب رئيسي', en: 'Lead Instructor' },
                     experience: { fr: '10 ans d’expérience', ar: '10 سنوات خبرة', en: '10 years experience' },
                   },
-                };
-                addCourse(newCourse);
-                setEditingCourse(newCourse);
+                });
               }}
               className="px-4 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
             >
@@ -1243,6 +1288,13 @@ export const AdminView: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
+                {courses.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="py-8 text-center text-neutral-400 italic">
+                      Aucune formation enregistrée.
+                    </td>
+                  </tr>
+                )}
                 {courses.map((course) => (
                   <tr key={course.id} className="hover:bg-neutral-50/60 transition-colors">
                     <td className="py-3.5 px-2 font-bold text-neutral-900">
@@ -1263,19 +1315,27 @@ export const AdminView: React.FC = () => {
                     <td className="py-3.5 px-2 text-right">
                       <div className="flex items-center justify-end gap-3">
                         <button
-                          onClick={() => setEditingCourse(course)}
+                          type="button"
+                          onClick={() => {
+                            setIsCreatingCourse(false);
+                            setEditingCourse(course);
+                          }}
                           className="text-[#103B30] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit className="w-3.5 h-3.5" />
                           <span>Modifier</span>
                         </button>
                         <button
-                          onClick={() => {
-                            if (confirm('Confirmer la suppression de cette formation ?')) {
-                              deleteCourse(course.id);
-                            }
-                          }}
+                          type="button"
+                          onClick={() =>
+                            setConfirmDeleteEntity({
+                              type: 'course',
+                              id: course.id,
+                              label: `la formation "${course.title.fr}"`,
+                            })
+                          }
                           className="text-neutral-400 hover:text-red-600 transition-colors cursor-pointer"
+                          title="Supprimer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1287,29 +1347,68 @@ export const AdminView: React.FC = () => {
             </table>
           </div>
 
-          {/* Edit Course Drawer */}
+          {/* Create / Edit Course Modal */}
           {editingCourse && (
             <div className="fixed inset-0 z-50 overflow-y-auto bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
               <div className="bg-white text-[#10241E] w-full max-w-xl p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
                 <div className="flex justify-between items-center pb-2 border-b border-neutral-200">
                   <h3 className="text-base font-bold font-display text-[#103B30]">
-                    Modifier la formation : {editingCourse.title.fr}
+                    {isCreatingCourse
+                      ? 'Ajouter une nouvelle formation'
+                      : `Modifier la formation : ${editingCourse.title.fr}`}
                   </h3>
-                  <button onClick={() => setEditingCourse(null)} className="text-neutral-400 hover:text-neutral-800 text-lg">✕</button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingCourse(null);
+                      setIsCreatingCourse(false);
+                    }}
+                    className="text-neutral-400 hover:text-neutral-800 text-lg cursor-pointer"
+                  >
+                    ✕
+                  </button>
                 </div>
 
                 <div className="space-y-3 text-xs">
                   <div>
-                    <label className="block text-neutral-600 font-semibold mb-1">Titre (Français)</label>
+                    <label className="block text-neutral-600 font-semibold mb-1">Titre (Français) *</label>
                     <input
                       type="text"
+                      placeholder="Ex: Pâtisserie Française Moderne"
                       value={editingCourse.title.fr}
-                      onChange={(e) => setEditingCourse({ ...editingCourse, title: { ...editingCourse.title, fr: e.target.value } })}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setEditingCourse({
+                          ...editingCourse,
+                          title: isCreatingCourse
+                            ? { fr: val, ar: val, en: val }
+                            : { ...editingCourse.title, fr: val },
+                        });
+                      }}
                       className="w-full bg-white border-b border-neutral-300 py-1.5 text-neutral-900 focus:outline-none focus:border-[#103B30]"
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-neutral-600 font-semibold mb-1">Catégorie</label>
+                      <select
+                        value={editingCourse.category}
+                        onChange={(e) =>
+                          setEditingCourse({
+                            ...editingCourse,
+                            category: e.target.value as Course['category'],
+                          })
+                        }
+                        className="w-full bg-white border-b border-neutral-300 py-1.5 text-neutral-900 focus:outline-none focus:border-[#103B30]"
+                      >
+                        <option value="culinary">Cuisine</option>
+                        <option value="pastry">Pâtisserie</option>
+                        <option value="pizza">Pizza</option>
+                        <option value="hair">Coiffure & Barber</option>
+                        <option value="it">Informatique</option>
+                      </select>
+                    </div>
                     <div>
                       <label className="block text-neutral-600 font-semibold mb-1">Tarif en DZD *</label>
                       <input
@@ -1324,7 +1423,15 @@ export const AdminView: React.FC = () => {
                       <input
                         type="text"
                         value={editingCourse.duration.fr}
-                        onChange={(e) => setEditingCourse({ ...editingCourse, duration: { ...editingCourse.duration, fr: e.target.value } })}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setEditingCourse({
+                            ...editingCourse,
+                            duration: isCreatingCourse
+                              ? { fr: val, ar: val, en: val }
+                              : { ...editingCourse.duration, fr: val },
+                          });
+                        }}
                         className="w-full bg-white border-b border-neutral-300 py-1.5 text-neutral-900 focus:outline-none focus:border-[#103B30]"
                       />
                     </div>
@@ -1342,15 +1449,38 @@ export const AdminView: React.FC = () => {
                 </div>
 
                 <div className="pt-4 flex justify-end gap-3 border-t border-neutral-100">
-                  <button onClick={() => setEditingCourse(null)} className="px-4 py-2 text-neutral-600 hover:text-neutral-900 text-xs font-semibold">Annuler</button>
                   <button
+                    type="button"
                     onClick={() => {
-                      updateCourse(editingCourse);
                       setEditingCourse(null);
+                      setIsCreatingCourse(false);
                     }}
-                    className="px-5 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider"
+                    disabled={isSavingEntity}
+                    className="px-4 py-2 text-neutral-600 hover:text-neutral-900 text-xs font-semibold cursor-pointer"
                   >
-                    Enregistrer la formation
+                    Annuler
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSavingEntity || !editingCourse.title.fr.trim()}
+                    onClick={async () => {
+                      setIsSavingEntity(true);
+                      const ok = isCreatingCourse
+                        ? await addCourse(editingCourse)
+                        : await updateCourse(editingCourse);
+                      setIsSavingEntity(false);
+                      if (ok) {
+                        setEditingCourse(null);
+                        setIsCreatingCourse(false);
+                      }
+                    }}
+                    className="px-5 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                  >
+                    {isSavingEntity
+                      ? 'Synchronisation...'
+                      : isCreatingCourse
+                      ? 'Créer la formation'
+                      : 'Enregistrer la formation'}
                   </button>
                 </div>
               </div>
@@ -1375,13 +1505,15 @@ export const AdminView: React.FC = () => {
             </div>
 
             <button
+              type="button"
               onClick={() => {
-                const newProd: Product = {
+                setIsCreatingProduct(true);
+                setEditingProduct({
                   id: 'prod-' + Date.now(),
                   name: {
-                    fr: 'Nouvelle Création Pâtissière',
-                    ar: 'منتج حلويات جديد',
-                    en: 'New Pastry Creation',
+                    fr: '',
+                    ar: '',
+                    en: '',
                   },
                   description: {
                     fr: 'Préparé fraîchement avec ingrédients de premier choix.',
@@ -1393,9 +1525,7 @@ export const AdminView: React.FC = () => {
                   image: '/images/pastry_luxury_entremet_1794418831448.jpg',
                   stock: 10,
                   isPopular: true,
-                };
-                addProduct(newProd);
-                setEditingProduct(newProd);
+                });
               }}
               className="px-4 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
             >
@@ -1416,6 +1546,13 @@ export const AdminView: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
+                {products.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-neutral-400 italic">
+                      Aucun produit enregistré.
+                    </td>
+                  </tr>
+                )}
                 {products.map((p) => (
                   <tr key={p.id} className="hover:bg-neutral-50/60 transition-colors">
                     <td className="py-3.5 px-2 font-bold text-neutral-900">
@@ -1439,17 +1576,27 @@ export const AdminView: React.FC = () => {
                     <td className="py-3.5 px-2 text-right">
                       <div className="flex items-center justify-end gap-3">
                         <button
-                          onClick={() => setEditingProduct(p)}
+                          type="button"
+                          onClick={() => {
+                            setIsCreatingProduct(false);
+                            setEditingProduct(p);
+                          }}
                           className="text-[#103B30] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit className="w-3.5 h-3.5" />
                           <span>Modifier</span>
                         </button>
                         <button
-                          onClick={() => {
-                            if (confirm('Supprimer ce produit ?')) deleteProduct(p.id);
-                          }}
+                          type="button"
+                          onClick={() =>
+                            setConfirmDeleteEntity({
+                              type: 'product',
+                              id: p.id,
+                              label: `le produit "${p.name.fr}"`,
+                            })
+                          }
                           className="text-neutral-400 hover:text-red-600 transition-colors cursor-pointer"
+                          title="Supprimer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1461,27 +1608,66 @@ export const AdminView: React.FC = () => {
             </table>
           </div>
 
-          {/* Edit Product Modal */}
+          {/* Create / Edit Product Modal */}
           {editingProduct && (
             <div className="fixed inset-0 z-50 overflow-y-auto bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
               <div className="bg-white text-[#10241E] w-full max-w-lg p-6 space-y-4 shadow-xl">
                 <div className="flex justify-between items-center pb-2 border-b border-neutral-200">
-                  <h3 className="text-base font-bold font-display text-[#103B30]">Modifier le produit</h3>
-                  <button onClick={() => setEditingProduct(null)} className="text-neutral-400 hover:text-neutral-800 text-lg">✕</button>
+                  <h3 className="text-base font-bold font-display text-[#103B30]">
+                    {isCreatingProduct ? 'Ajouter un produit' : 'Modifier le produit'}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingProduct(null);
+                      setIsCreatingProduct(false);
+                    }}
+                    className="text-neutral-400 hover:text-neutral-800 text-lg cursor-pointer"
+                  >
+                    ✕
+                  </button>
                 </div>
 
                 <div className="space-y-3 text-xs">
                   <div>
-                    <label className="block text-neutral-600 font-semibold mb-1">Nom (FR)</label>
+                    <label className="block text-neutral-600 font-semibold mb-1">Nom (FR) *</label>
                     <input
                       type="text"
+                      placeholder="Ex: Entremet Chocolat Noisette"
                       value={editingProduct.name.fr}
-                      onChange={(e) => setEditingProduct({ ...editingProduct, name: { ...editingProduct.name, fr: e.target.value } })}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setEditingProduct({
+                          ...editingProduct,
+                          name: isCreatingProduct
+                            ? { fr: val, ar: val, en: val }
+                            : { ...editingProduct.name, fr: val },
+                        });
+                      }}
                       className="w-full bg-white border-b border-neutral-300 py-1.5 text-neutral-900 focus:outline-none focus:border-[#103B30]"
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-neutral-600 font-semibold mb-1">Catégorie</label>
+                      <select
+                        value={editingProduct.category}
+                        onChange={(e) =>
+                          setEditingProduct({
+                            ...editingProduct,
+                            category: e.target.value as Product['category'],
+                          })
+                        }
+                        className="w-full bg-white border-b border-neutral-300 py-1.5 text-neutral-900 focus:outline-none focus:border-[#103B30]"
+                      >
+                        <option value="pastry">Pâtisserie</option>
+                        <option value="cake">Gâteaux</option>
+                        <option value="traditional">Traditionnel</option>
+                        <option value="pizza">Salé / Pizza</option>
+                        <option value="gift">Coffret</option>
+                      </select>
+                    </div>
                     <div>
                       <label className="block text-neutral-600 font-semibold mb-1">Prix DZD</label>
                       <input
@@ -1504,15 +1690,34 @@ export const AdminView: React.FC = () => {
                 </div>
 
                 <div className="pt-4 flex justify-end gap-3 border-t border-neutral-100">
-                  <button onClick={() => setEditingProduct(null)} className="px-4 py-2 text-neutral-600 hover:text-neutral-900 text-xs font-semibold">Annuler</button>
                   <button
+                    type="button"
                     onClick={() => {
-                      updateProduct(editingProduct);
                       setEditingProduct(null);
+                      setIsCreatingProduct(false);
                     }}
-                    className="px-5 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider"
+                    disabled={isSavingEntity}
+                    className="px-4 py-2 text-neutral-600 hover:text-neutral-900 text-xs font-semibold cursor-pointer"
                   >
-                    Enregistrer
+                    Annuler
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSavingEntity || !editingProduct.name.fr.trim()}
+                    onClick={async () => {
+                      setIsSavingEntity(true);
+                      const ok = isCreatingProduct
+                        ? await addProduct(editingProduct)
+                        : await updateProduct(editingProduct);
+                      setIsSavingEntity(false);
+                      if (ok) {
+                        setEditingProduct(null);
+                        setIsCreatingProduct(false);
+                      }
+                    }}
+                    className="px-5 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                  >
+                    {isSavingEntity ? 'Synchronisation...' : isCreatingProduct ? 'Créer le produit' : 'Enregistrer'}
                   </button>
                 </div>
               </div>
@@ -1613,8 +1818,15 @@ export const AdminView: React.FC = () => {
                     <span className="text-[10px] text-neutral-500 uppercase">{g.category}</span>
                   </div>
                   <button
-                    onClick={() => deleteGalleryItem(g.id)}
-                    className="text-neutral-400 hover:text-red-600 p-1"
+                    type="button"
+                    onClick={() =>
+                      setConfirmDeleteEntity({
+                        type: 'gallery',
+                        id: g.id,
+                        label: `la photo "${g.title.fr}"`,
+                      })
+                    }
+                    className="text-neutral-400 hover:text-red-600 p-1 cursor-pointer"
                     title="Supprimer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -1661,8 +1873,16 @@ export const AdminView: React.FC = () => {
                       {msg.status === 'unread' ? 'Marquer comme lu' : 'Marquer non-lu'}
                     </button>
                     <button
-                      onClick={() => deleteMessage(msg.id)}
-                      className="text-neutral-400 hover:text-red-600"
+                      type="button"
+                      onClick={() =>
+                        setConfirmDeleteEntity({
+                          type: 'message',
+                          id: msg.id,
+                          label: `le message "${msg.subject}"`,
+                        })
+                      }
+                      className="text-neutral-400 hover:text-red-600 cursor-pointer"
+                      title="Supprimer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1924,6 +2144,74 @@ export const AdminView: React.FC = () => {
               <span className="text-[11px] text-[#525E58]/70">
                 Salon & Barbershop
               </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Shared In-App Delete Confirmation Modal (replaces blocked window.confirm) */}
+      {confirmDeleteEntity && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white text-[#10241E] w-full max-w-md p-6 space-y-4 shadow-xl">
+            <div className="flex justify-between items-center pb-2 border-b border-neutral-200">
+              <h3 className="text-base font-bold font-display text-red-700">
+                Confirmer la suppression
+              </h3>
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteEntity(null)}
+                disabled={isDeletingEntity}
+                className="text-neutral-400 hover:text-neutral-800 text-lg cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-xs text-neutral-700 leading-relaxed">
+              Voulez-vous vraiment supprimer définitivement{' '}
+              <strong className="text-neutral-900">{confirmDeleteEntity.label}</strong> ?
+              Cette suppression sera immédiatement envoyée à Supabase.
+            </p>
+
+            <div className="pt-3 flex justify-end gap-3 border-t border-neutral-100">
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteEntity(null)}
+                disabled={isDeletingEntity}
+                className="px-4 py-2 text-neutral-600 hover:text-neutral-900 text-xs font-semibold cursor-pointer"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                disabled={isDeletingEntity}
+                onClick={async () => {
+                  setIsDeletingEntity(true);
+                  const { type, id } = confirmDeleteEntity;
+                  if (type === 'registration') await deleteRegistration(id);
+                  else if (type === 'order') await deleteOrder(id);
+                  else if (type === 'appointment') await deleteAppointment(id);
+                  else if (type === 'course') await deleteCourse(id);
+                  else if (type === 'product') await deleteProduct(id);
+                  else if (type === 'gallery') await deleteGalleryItem(id);
+                  else if (type === 'message') await deleteMessage(id);
+                  setIsDeletingEntity(false);
+                  setConfirmDeleteEntity(null);
+                }}
+                className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                {isDeletingEntity ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Suppression...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Supprimer définitivement</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </div>
