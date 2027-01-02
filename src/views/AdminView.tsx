@@ -1385,7 +1385,8 @@ SUPABASE_SERVICE_ROLE_KEY="votre-cle-service-secrete"`}
               2. Schéma SQL pour tables & Row Level Security (RLS)
             </h4>
             <pre className="bg-[#FAF7F2] p-4 rounded-xl font-mono text-[11px] text-[#2D241E] overflow-x-auto border border-[#E8DEC8] max-h-60 overflow-y-auto">
-{`-- Tables pour ECOLE CHEF BENZAZA
+{`-- Schéma PostgreSQL Complet pour ECOLE CHEF BENZAZA
+
 CREATE TABLE courses (
   id TEXT PRIMARY KEY,
   slug TEXT UNIQUE NOT NULL,
@@ -1396,6 +1397,11 @@ CREATE TABLE courses (
   price_dzd NUMERIC NOT NULL,
   duration JSONB NOT NULL,
   image TEXT NOT NULL,
+  schedules JSONB NOT NULL,
+  objectives JSONB NOT NULL,
+  modules JSONB NOT NULL,
+  instructor JSONB NOT NULL,
+  featured BOOLEAN DEFAULT false,
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
@@ -1403,10 +1409,23 @@ CREATE TABLE registrations (
   id TEXT PRIMARY KEY,
   registration_code TEXT UNIQUE NOT NULL,
   course_id TEXT REFERENCES courses(id),
-  full_name TEXT NOT NULL,
-  phone TEXT NOT NULL,
+  course_title TEXT NOT NULL,
+  full_name TEXT,
+  last_name TEXT,
+  first_name TEXT,
+  birth_details TEXT,
+  cin TEXT,
+  family_status TEXT,
   email TEXT,
+  date_of_birth DATE,
+  profession TEXT,
+  phone TEXT NOT NULL,
+  secondary_phone TEXT,
+  full_address TEXT,
+  education_level TEXT,
+  diploma_type TEXT,
   preferred_schedule TEXT,
+  message TEXT,
   status TEXT DEFAULT 'pending',
   created_at TIMESTAMPTZ DEFAULT now()
 );
@@ -1414,33 +1433,102 @@ CREATE TABLE registrations (
 CREATE TABLE products (
   id TEXT PRIMARY KEY,
   name JSONB NOT NULL,
+  description JSONB NOT NULL,
   price_dzd NUMERIC NOT NULL,
-  stock INT DEFAULT 0,
   category TEXT NOT NULL,
-  image TEXT NOT NULL
+  image TEXT NOT NULL,
+  stock INT DEFAULT 0,
+  is_popular BOOLEAN DEFAULT false
 );
 
 CREATE TABLE orders (
   id TEXT PRIMARY KEY,
   order_code TEXT UNIQUE NOT NULL,
+  items JSONB NOT NULL,
+  subtotal NUMERIC NOT NULL,
+  delivery_fee NUMERIC NOT NULL,
+  total NUMERIC NOT NULL,
   customer_name TEXT NOT NULL,
   customer_phone TEXT NOT NULL,
-  total NUMERIC NOT NULL,
   delivery_type TEXT NOT NULL,
+  address TEXT,
+  wilaya TEXT NOT NULL,
+  commune TEXT NOT NULL,
+  notes TEXT,
+  payment_method TEXT NOT NULL,
   status TEXT DEFAULT 'pending',
   created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE salon_services (
+  id TEXT PRIMARY KEY,
+  title JSONB NOT NULL,
+  description JSONB NOT NULL,
+  price_dzd NUMERIC NOT NULL,
+  duration_minutes INT NOT NULL,
+  category TEXT NOT NULL,
+  image TEXT NOT NULL
 );
 
 CREATE TABLE appointments (
   id TEXT PRIMARY KEY,
   booking_code TEXT UNIQUE NOT NULL,
+  service_id TEXT REFERENCES salon_services(id),
   service_title TEXT NOT NULL,
   customer_name TEXT NOT NULL,
   customer_phone TEXT NOT NULL,
   appointment_date DATE NOT NULL,
   time_slot TEXT NOT NULL,
+  notes TEXT,
   status TEXT DEFAULT 'pending',
-  UNIQUE(appointment_date, time_slot) -- Empeche le double-booking
+  created_at TIMESTAMPTZ DEFAULT now(),
+  UNIQUE(appointment_date, time_slot)
+);
+
+CREATE TABLE gallery (
+  id TEXT PRIMARY KEY,
+  title JSONB NOT NULL,
+  category TEXT NOT NULL,
+  image TEXT NOT NULL,
+  student_name TEXT
+);
+
+CREATE TABLE testimonials (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  course JSONB NOT NULL,
+  comment JSONB NOT NULL,
+  rating INT NOT NULL,
+  year TEXT NOT NULL
+);
+
+CREATE TABLE contact_messages (
+  id TEXT PRIMARY KEY,
+  full_name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  email TEXT,
+  subject TEXT NOT NULL,
+  message TEXT NOT NULL,
+  status TEXT DEFAULT 'unread',
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE site_settings (
+  id TEXT PRIMARY KEY DEFAULT 'main',
+  school_name TEXT NOT NULL,
+  slogan JSONB NOT NULL,
+  address TEXT NOT NULL,
+  city TEXT NOT NULL,
+  country TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  phone_secondary TEXT NOT NULL,
+  whatsapp TEXT NOT NULL,
+  email TEXT NOT NULL,
+  opening_hours JSONB NOT NULL,
+  standard_delivery_fee NUMERIC NOT NULL,
+  free_delivery_threshold NUMERIC NOT NULL,
+  map_lat NUMERIC NOT NULL,
+  map_lng NUMERIC NOT NULL
 );`}
             </pre>
           </div>
