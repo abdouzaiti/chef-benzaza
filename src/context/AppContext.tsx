@@ -105,7 +105,7 @@ interface AppContextType {
     diplomaType?: 'cfpa' | 'school';
     preferredSchedule?: string;
     message?: string;
-  }) => Registration;
+  }) => Promise<{ success: boolean; registration?: Registration; error?: string }>;
 
   createOrder: (orderData: {
     customerName: string;
@@ -420,7 +420,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   // Actions
-  const addRegistration = (data: {
+  const addRegistration = async (data: {
     courseId: string;
     courseTitle: string;
     fullName?: string;
@@ -439,19 +439,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     diplomaType?: 'cfpa' | 'school';
     preferredSchedule?: string;
     message?: string;
-  }): Registration => {
+  }): Promise<{ success: boolean; registration?: Registration; error?: string }> => {
     const code = `EB-2027-${Math.floor(1000 + Math.random() * 9000)}`;
+    const computedFullName =
+      data.fullName?.trim() || `${data.lastName || ''} ${data.firstName || ''}`.trim();
     const newReg: Registration = {
       id: 'reg-' + Date.now(),
       registrationCode: code,
       ...data,
+      fullName: computedFullName,
       status: 'pending',
       createdAt: new Date().toISOString(),
     };
+
+    if (isSupabaseConfigured()) {
+      const res = await pushRegistrationToSupabase(newReg);
+      if (!res.success) {
+        const errMsg = res.error || 'Erreur lors de la sauvegarde dans Supabase.';
+        showToast(errMsg, 'error');
+        return { success: false, error: errMsg };
+      }
+    }
+
     setRegistrations((prev) => [newReg, ...prev]);
-    pushRegistrationToSupabase(newReg);
     showToast(t('regSuccessTitle') + ` (${code})`, 'success');
-    return newReg;
+    return { success: true, registration: newReg };
   };
 
   const createOrder = (orderData: {

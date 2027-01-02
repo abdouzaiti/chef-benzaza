@@ -374,21 +374,21 @@ export async function fetchAllDataFromSupabase() {
         courseId: r.course_id || '',
         courseTitle: r.course_title || '',
         fullName: r.full_name || `${r.last_name || ''} ${r.first_name || ''}`.trim(),
-        lastName: r.last_name,
-        firstName: r.first_name,
-        birthDetails: r.birth_details,
-        cin: r.cin,
-        familyStatus: r.family_status,
-        email: r.email,
-        dateOfBirth: r.date_of_birth,
-        profession: r.profession,
+        lastName: r.last_name || '',
+        firstName: r.first_name || '',
+        birthDetails: r.birth_details || '',
+        cin: r.cin || '',
+        familyStatus: r.family_status || '',
+        email: r.email || '',
+        dateOfBirth: r.date_of_birth || '',
+        profession: r.profession || '',
         phone: r.phone || '',
-        secondaryPhone: r.secondary_phone,
-        fullAddress: r.full_address,
-        educationLevel: r.education_level,
+        secondaryPhone: r.secondary_phone || '',
+        fullAddress: r.full_address || '',
+        educationLevel: r.education_level || '',
         diplomaType: r.diploma_type,
-        preferredSchedule: r.preferred_schedule,
-        message: r.message,
+        preferredSchedule: r.preferred_schedule || '',
+        message: r.message || '',
         status: mapRegStatus(r.status),
         createdAt: r.created_at || new Date().toISOString(),
       }));
@@ -529,6 +529,9 @@ function formatSupabaseError(table: string, error: any): string {
   if (error.code === '42P01' || String(error.message || '').includes('Could not find the table')) {
     return `La table "${table}" n'existe pas encore dans Supabase. Exécutez le script SQL complet.`;
   }
+  if (error.code === '42703' || error.code === 'PGRST204' || String(error.message || '').includes('Could not find the')) {
+    return `Colonne manquante dans "${table}" (${error.message}). Ajoutez les colonnes manquantes via Supabase SQL Editor.`;
+  }
   return error.message || String(error);
 }
 
@@ -537,31 +540,36 @@ export async function pushRegistrationToSupabase(reg: Registration): Promise<Sup
   if (keyIssue) return { success: false, error: keyIssue };
   const client = getSupabaseClient();
   if (!client) return { success: false, error: 'Supabase non configuré.' };
+  const computedFullName =
+    reg.fullName?.trim() || `${reg.lastName || ''} ${reg.firstName || ''}`.trim() || null;
   try {
-    const { error } = await client.from('registrations').upsert({
-      id: reg.id,
-      registration_code: reg.registrationCode,
-      course_id: reg.courseId,
-      course_title: reg.courseTitle,
-      full_name: reg.fullName,
-      last_name: reg.lastName,
-      first_name: reg.firstName,
-      birth_details: reg.birthDetails,
-      cin: reg.cin,
-      family_status: reg.familyStatus,
-      email: reg.email,
-      date_of_birth: reg.dateOfBirth,
-      profession: reg.profession,
-      phone: reg.phone,
-      secondary_phone: reg.secondaryPhone,
-      full_address: reg.fullAddress,
-      education_level: reg.educationLevel,
-      diploma_type: reg.diplomaType,
-      preferred_schedule: reg.preferredSchedule,
-      message: reg.message,
-      status: reg.status,
-      created_at: reg.createdAt,
-    });
+    const { error } = await client
+      .from('registrations')
+      .upsert({
+        id: reg.id,
+        registration_code: reg.registrationCode,
+        course_id: reg.courseId,
+        course_title: reg.courseTitle,
+        full_name: computedFullName,
+        last_name: reg.lastName || null,
+        first_name: reg.firstName || null,
+        birth_details: reg.birthDetails || null,
+        cin: reg.cin || null,
+        family_status: reg.familyStatus || null,
+        email: reg.email || null,
+        date_of_birth: reg.dateOfBirth || null,
+        profession: reg.profession || null,
+        phone: reg.phone,
+        secondary_phone: reg.secondaryPhone || null,
+        full_address: reg.fullAddress || null,
+        education_level: reg.educationLevel || null,
+        diploma_type: reg.diplomaType || null,
+        preferred_schedule: reg.preferredSchedule || null,
+        message: reg.message || null,
+        status: reg.status,
+        created_at: reg.createdAt,
+      })
+      .select();
     if (error) return { success: false, error: formatSupabaseError('registrations', error) };
     return { success: true };
   } catch (e: any) {
@@ -1177,22 +1185,22 @@ export async function syncAllDataToSupabase(data: {
         registration_code: r.registrationCode,
         course_id: r.courseId,
         course_title: r.courseTitle,
-        full_name: r.fullName,
-        last_name: r.lastName,
-        first_name: r.firstName,
-        birth_details: r.birthDetails,
-        cin: r.cin,
-        family_status: r.familyStatus,
-        email: r.email,
-        date_of_birth: r.dateOfBirth,
-        profession: r.profession,
+        full_name: r.fullName?.trim() || `${r.lastName || ''} ${r.firstName || ''}`.trim() || null,
+        last_name: r.lastName || null,
+        first_name: r.firstName || null,
+        birth_details: r.birthDetails || null,
+        cin: r.cin || null,
+        family_status: r.familyStatus || null,
+        email: r.email || null,
+        date_of_birth: r.dateOfBirth || null,
+        profession: r.profession || null,
         phone: r.phone,
-        secondary_phone: r.secondaryPhone,
-        full_address: r.fullAddress,
-        education_level: r.educationLevel,
-        diploma_type: r.diplomaType,
-        preferred_schedule: r.preferredSchedule,
-        message: r.message,
+        secondary_phone: r.secondaryPhone || null,
+        full_address: r.fullAddress || null,
+        education_level: r.educationLevel || null,
+        diploma_type: r.diplomaType || null,
+        preferred_schedule: r.preferredSchedule || null,
+        message: r.message || null,
         status: r.status,
         created_at: r.createdAt,
       }));

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { Registration } from '../types';
-import { Award } from 'lucide-react';
+import { Award, Loader2 } from 'lucide-react';
 
 interface RegistrationFormProps {
   diplomaType: 'cfpa' | 'school';
@@ -35,6 +35,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
     preselectedCourseId || courses[0]?.id || ''
   );
   const [regError, setRegError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (preselectedCourseId && courses.some((c) => c.id === preselectedCourseId)) {
@@ -42,7 +43,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
     }
   }, [preselectedCourseId, courses]);
 
-  const handleRegistrationSubmit = (e: React.FormEvent) => {
+  const handleRegistrationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setRegError('');
 
@@ -69,11 +70,16 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
       ? selectedCourse.title[language] || selectedCourse.title.fr
       : 'Formation professionnelle';
 
-    const newReg = addRegistration({
+    const cleanLastName = lastName.trim();
+    const cleanFirstName = firstName.trim();
+
+    setIsSubmitting(true);
+    const result = await addRegistration({
       courseId: regCourseId || courses[0]?.id || 'general',
       courseTitle,
-      lastName: lastName.trim(),
-      firstName: firstName.trim(),
+      fullName: `${cleanLastName} ${cleanFirstName}`.trim(),
+      lastName: cleanLastName,
+      firstName: cleanFirstName,
       birthDetails: birthDetails.trim(),
       cin: cin.trim(),
       familyStatus: familyStatus.trim(),
@@ -85,6 +91,17 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
       educationLevel: educationLevel.trim(),
       diplomaType,
     });
+    setIsSubmitting(false);
+
+    if (!result.success || !result.registration) {
+      setRegError(
+        result.error ||
+          (language === 'ar'
+            ? 'تعذر حفظ التسجيل في قاعدة البيانات.'
+            : "Impossible d'enregistrer votre inscription dans la base de données.")
+      );
+      return;
+    }
 
     setLastName('');
     setFirstName('');
@@ -98,7 +115,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
     setFullAddress('');
     setEducationLevel('');
 
-    onSuccess(newReg);
+    onSuccess(result.registration);
   };
 
   const diplomaLabel =
@@ -321,10 +338,21 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
       <div className="pt-2">
         <button
           type="submit"
-          className="w-full py-4 bg-[#103B30] hover:bg-[#0A261E] text-[#F6F4ED] font-semibold text-xs sm:text-sm uppercase tracking-[0.16em] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+          disabled={isSubmitting}
+          className="w-full py-4 bg-[#103B30] hover:bg-[#0A261E] disabled:opacity-60 text-[#F6F4ED] font-semibold text-xs sm:text-sm uppercase tracking-[0.16em] transition-colors flex items-center justify-center gap-2 cursor-pointer"
         >
-          <Award className="w-4 h-4 text-[#B99A53]" />
-          <span>{t('validateRegistration')}</span>
+          {isSubmitting ? (
+            <Loader2 className="w-4 h-4 text-[#B99A53] animate-spin" />
+          ) : (
+            <Award className="w-4 h-4 text-[#B99A53]" />
+          )}
+          <span>
+            {isSubmitting
+              ? language === 'ar'
+                ? 'جاري إرسال التسجيل...'
+                : 'Envoi en cours...'
+              : t('validateRegistration')}
+          </span>
         </button>
       </div>
     </form>

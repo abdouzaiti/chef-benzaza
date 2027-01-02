@@ -119,6 +119,7 @@ export const AdminView: React.FC = () => {
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [editingAdmin, setEditingAdmin] = useState<AdminUser | null>(null);
+  const [viewingRegistration, setViewingRegistration] = useState<Registration | null>(null);
   const [isCreatingAdmin, setIsCreatingAdmin] = useState(false);
   const [adminFormError, setAdminFormError] = useState<string | null>(null);
   const [confirmDeleteAdmin, setConfirmDeleteAdmin] = useState<AdminUser | null>(null);
@@ -916,7 +917,7 @@ export const AdminView: React.FC = () => {
                 Dossiers d'Inscriptions aux Formations ({registrations.length})
               </h2>
               <p className="text-xs text-[#525E58]">
-                Consultez et validez les demandes d'admission des candidats.
+                Toutes les informations du formulaire d'inscription (identité, état civil, contact, adresse, profil et formation).
               </p>
             </div>
           </div>
@@ -925,11 +926,11 @@ export const AdminView: React.FC = () => {
             <table className="w-full text-left text-xs">
               <thead className="border-b-2 border-[#103B30] text-[#103B30] font-bold uppercase tracking-wider text-[11px]">
                 <tr>
-                  <th className="py-3 px-2">Code</th>
-                  <th className="py-3 px-2">Candidat & Coordonnées</th>
-                  <th className="py-3 px-2">Formation</th>
-                  <th className="py-3 px-2">Diplôme</th>
-                  <th className="py-3 px-2">Créneau / Niveau</th>
+                  <th className="py-3 px-2 whitespace-nowrap">Code & Date</th>
+                  <th className="py-3 px-2">Candidat & État civil</th>
+                  <th className="py-3 px-2">Coordonnées & Adresse</th>
+                  <th className="py-3 px-2">Profil & Niveau</th>
+                  <th className="py-3 px-2">Formation & Diplôme</th>
                   <th className="py-3 px-2">Statut</th>
                   <th className="py-3 px-2 text-right">Actions</th>
                 </tr>
@@ -943,32 +944,91 @@ export const AdminView: React.FC = () => {
                   </tr>
                 )}
                 {registrations.map((reg) => (
-                  <tr key={reg.id} className="hover:bg-neutral-50/60 transition-colors">
-                    <td className="py-3.5 px-2 font-mono font-bold text-[#8E7132]">
-                      {reg.registrationCode}
+                  <tr key={reg.id} className="hover:bg-neutral-50/60 transition-colors align-top">
+                    <td className="py-3.5 px-2 whitespace-nowrap">
+                      <span className="font-mono font-bold text-[#8E7132] block">
+                        {reg.registrationCode}
+                      </span>
+                      <span className="text-[10px] text-neutral-400 block mt-0.5">
+                        {reg.createdAt ? new Date(reg.createdAt).toLocaleDateString('fr-FR') : '—'}
+                      </span>
                     </td>
-                    <td className="py-3.5 px-2">
+                    <td className="py-3.5 px-2 space-y-0.5">
                       <strong className="block text-neutral-900 font-semibold">
-                        {reg.lastName ? `${reg.lastName} ${reg.firstName}` : reg.fullName || 'Candidat'}
+                        {reg.lastName || reg.firstName
+                          ? `${reg.lastName || ''} ${reg.firstName || ''}`.trim()
+                          : reg.fullName || 'Candidat'}
                       </strong>
-                      <span className="font-mono text-neutral-600 block">{reg.phone} {reg.secondaryPhone ? `/ ${reg.secondaryPhone}` : ''}</span>
-                      {reg.cin && <span className="text-[11px] text-neutral-500 font-mono block">CIN: {reg.cin}</span>}
-                      {reg.email && <span className="text-[10px] text-neutral-400 block">{reg.email}</span>}
-                    </td>
-                    <td className="py-3.5 px-2 font-medium text-neutral-800">
-                      {reg.courseTitle}
-                    </td>
-                    <td className="py-3.5 px-2">
-                      {reg.diplomaType === 'cfpa' ? (
-                        <span className="font-bold text-blue-800">Diplôme État CFPA</span>
-                      ) : reg.diplomaType === 'school' ? (
-                        <span className="font-bold text-[#8E7132]">École Chef Benzaza</span>
-                      ) : (
-                        <span className="text-neutral-400 italic">Standard</span>
+                      {reg.birthDetails && (
+                        <span className="text-[11px] text-neutral-600 block">
+                          Né(e): {reg.birthDetails}
+                        </span>
+                      )}
+                      {reg.cin && (
+                        <span className="text-[11px] text-neutral-600 font-mono block">
+                          CIN: {reg.cin}
+                        </span>
+                      )}
+                      {reg.familyStatus && (
+                        <span className="text-[10px] text-neutral-500 block">
+                          Situation: {reg.familyStatus}
+                        </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-2 text-neutral-600">
-                      {reg.preferredSchedule || reg.educationLevel || 'Standard'}
+                    <td className="py-3.5 px-2 space-y-0.5 max-w-[240px]">
+                      <span className="font-mono text-neutral-800 block">
+                        {reg.phone}
+                      </span>
+                      {reg.secondaryPhone && (
+                        <span className="font-mono text-[11px] text-neutral-500 block">
+                          Tél 2: {reg.secondaryPhone}
+                        </span>
+                      )}
+                      {reg.email && (
+                        <span className="text-[11px] text-neutral-500 block break-all">
+                          {reg.email}
+                        </span>
+                      )}
+                      {reg.fullAddress && (
+                        <span className="text-[11px] text-neutral-600 block">
+                          {reg.fullAddress}
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-2 space-y-0.5">
+                      {reg.profession ? (
+                        <span className="text-neutral-800 font-medium block">
+                          {reg.profession}
+                        </span>
+                      ) : (
+                        <span className="text-neutral-400 italic block">—</span>
+                      )}
+                      {reg.educationLevel && (
+                        <span className="text-[11px] text-neutral-500 block">
+                          Niveau: {reg.educationLevel}
+                        </span>
+                      )}
+                      {reg.preferredSchedule && (
+                        <span className="text-[10px] text-neutral-400 block">
+                          Créneau: {reg.preferredSchedule}
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-2 space-y-1">
+                      <span className="font-medium text-neutral-900 block">
+                        {reg.courseTitle}
+                      </span>
+                      {reg.diplomaType === 'cfpa' ? (
+                        <span className="text-[11px] font-bold text-blue-800 block">
+                          Diplôme État CFPA
+                        </span>
+                      ) : reg.diplomaType === 'school' ? (
+                        <span className="text-[11px] font-bold text-[#8E7132] block">
+                          École Chef Benzaza
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-neutral-400 italic block">Standard</span>
+                      )}
                     </td>
                     <td className="py-3.5 px-2">
                       <select
@@ -984,21 +1044,31 @@ export const AdminView: React.FC = () => {
                         <option value="cancelled">Annulé</option>
                       </select>
                     </td>
-                    <td className="py-3.5 px-2 text-right">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setConfirmDeleteEntity({
-                            type: 'registration',
-                            id: reg.id,
-                            label: `l'inscription ${reg.registrationCode} (${reg.lastName || reg.fullName})`,
-                          })
-                        }
-                        className="text-neutral-400 hover:text-red-600 transition-colors cursor-pointer"
-                        title="Supprimer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                    <td className="py-3.5 px-2 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setViewingRegistration(reg)}
+                          className="text-neutral-500 hover:text-[#103B30] transition-colors cursor-pointer"
+                          title="Voir la fiche complète"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfirmDeleteEntity({
+                              type: 'registration',
+                              id: reg.id,
+                              label: `l'inscription ${reg.registrationCode} (${reg.lastName || reg.fullName})`,
+                            })
+                          }
+                          className="text-neutral-400 hover:text-red-600 transition-colors cursor-pointer"
+                          title="Supprimer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -2211,6 +2281,164 @@ export const AdminView: React.FC = () => {
                     <span>Supprimer définitivement</span>
                   </>
                 )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Full Registration Dossier Detail Modal */}
+      {viewingRegistration && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white text-[#10241E] w-full max-w-2xl p-6 space-y-5 shadow-xl">
+            <div className="flex justify-between items-start pb-3 border-b border-[#103B30]/20">
+              <div>
+                <span className="text-[11px] font-mono font-bold text-[#8E7132] uppercase tracking-wider">
+                  {viewingRegistration.registrationCode}
+                </span>
+                <h3 className="text-lg font-bold font-display text-[#103B30] mt-0.5">
+                  Fiche d&apos;Inscription Complète
+                </h3>
+                <span className="text-[11px] text-neutral-400">
+                  Enregistrée le{' '}
+                  {viewingRegistration.createdAt
+                    ? new Date(viewingRegistration.createdAt).toLocaleString('fr-FR')
+                    : '—'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewingRegistration(null)}
+                className="text-neutral-400 hover:text-neutral-800 text-lg cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-4 text-xs">
+              <div>
+                <h4 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8E7132] border-b border-neutral-100 pb-1 mb-3">
+                  1. Informations Personnelles
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <span className="text-[10px] uppercase text-neutral-400 block">Nom</span>
+                    <strong className="text-neutral-900">{viewingRegistration.lastName || '—'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase text-neutral-400 block">Prénom</span>
+                    <strong className="text-neutral-900">{viewingRegistration.firstName || '—'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase text-neutral-400 block">Nom complet</span>
+                    <strong className="text-neutral-900">
+                      {viewingRegistration.fullName ||
+                        `${viewingRegistration.lastName || ''} ${viewingRegistration.firstName || ''}`.trim() ||
+                        '—'}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase text-neutral-400 block">Date et lieu de naissance</span>
+                    <strong className="text-neutral-900">
+                      {viewingRegistration.birthDetails || viewingRegistration.dateOfBirth || '—'}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase text-neutral-400 block">N° Carte Nationale (CIN)</span>
+                    <strong className="text-neutral-900 font-mono">{viewingRegistration.cin || '—'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase text-neutral-400 block">Situation familiale</span>
+                    <strong className="text-neutral-900">{viewingRegistration.familyStatus || '—'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase text-neutral-400 block">Profession</span>
+                    <strong className="text-neutral-900">{viewingRegistration.profession || '—'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase text-neutral-400 block">Niveau scolaire</span>
+                    <strong className="text-neutral-900">{viewingRegistration.educationLevel || '—'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase text-neutral-400 block">Téléphone principal</span>
+                    <strong className="text-neutral-900 font-mono">{viewingRegistration.phone || '—'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase text-neutral-400 block">Deuxième téléphone</span>
+                    <strong className="text-neutral-900 font-mono">
+                      {viewingRegistration.secondaryPhone || '—'}
+                    </strong>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <span className="text-[10px] uppercase text-neutral-400 block">E-mail</span>
+                    <strong className="text-neutral-900">{viewingRegistration.email || '—'}</strong>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <span className="text-[10px] uppercase text-neutral-400 block">Adresse complète</span>
+                    <strong className="text-neutral-900">{viewingRegistration.fullAddress || '—'}</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8E7132] border-b border-neutral-100 pb-1 mb-3">
+                  2. Formation & Diplôme
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="sm:col-span-2">
+                    <span className="text-[10px] uppercase text-neutral-400 block">Spécialité souhaitée</span>
+                    <strong className="text-[#103B30]">{viewingRegistration.courseTitle || '—'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase text-neutral-400 block">Type de diplôme</span>
+                    <strong className="text-neutral-900">
+                      {viewingRegistration.diplomaType === 'cfpa'
+                        ? 'Diplôme État CFPA'
+                        : viewingRegistration.diplomaType === 'school'
+                        ? 'École Chef Benzaza'
+                        : 'Standard'}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase text-neutral-400 block">Créneau préféré</span>
+                    <strong className="text-neutral-900">
+                      {viewingRegistration.preferredSchedule || '—'}
+                    </strong>
+                  </div>
+                  {viewingRegistration.message && (
+                    <div className="sm:col-span-2">
+                      <span className="text-[10px] uppercase text-neutral-400 block">Message</span>
+                      <p className="text-neutral-800 mt-0.5">{viewingRegistration.message}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 flex items-center justify-between border-t border-neutral-100">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="text-neutral-500">Statut :</span>
+                <select
+                  value={viewingRegistration.status}
+                  onChange={(e) => {
+                    const nextStatus = e.target.value as Registration['status'];
+                    updateRegistrationStatus(viewingRegistration.id, nextStatus);
+                    setViewingRegistration((prev) => (prev ? { ...prev, status: nextStatus } : null));
+                  }}
+                  className="text-xs font-semibold py-1 px-2 border-b border-[#103B30] bg-white cursor-pointer"
+                >
+                  <option value="pending">En attente</option>
+                  <option value="contacted">Contacté</option>
+                  <option value="confirmed">Confirmé</option>
+                  <option value="cancelled">Annulé</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewingRegistration(null)}
+                className="px-5 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider cursor-pointer"
+              >
+                Fermer
               </button>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
-import { X, CheckCircle, Printer, GraduationCap } from 'lucide-react';
+import { X, CheckCircle, Printer, GraduationCap, Loader2 } from 'lucide-react';
 import { Registration } from '../types';
 
 interface RegistrationModalProps {
@@ -25,7 +25,8 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   const [message, setMessage] = useState('');
 
   const [submittedReg, setSubmittedReg] = useState<Registration | null>(null);
-  const [errors, setErrors] = useState<{ fullName?: string; phone?: string }>({});
+  const [errors, setErrors] = useState<{ fullName?: string; phone?: string; submit?: string }>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (preselectedCourseId) {
@@ -37,9 +38,9 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
   const selectedCourse = courses.find((c) => c.id === courseId) || courses[0];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const newErrors: { fullName?: string; phone?: string } = {};
+    const newErrors: { fullName?: string; phone?: string; submit?: string } = {};
 
     if (!fullName.trim()) newErrors.fullName = t('requiredField');
     if (!phone.trim()) {
@@ -53,7 +54,9 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       return;
     }
 
-    const reg = addRegistration({
+    setErrors({});
+    setIsSubmitting(true);
+    const result = await addRegistration({
       courseId: selectedCourse.id,
       courseTitle: selectedCourse.title[language] || selectedCourse.title.fr,
       fullName: fullName.trim(),
@@ -63,8 +66,18 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       preferredSchedule: schedule,
       message: message.trim() || undefined,
     });
+    setIsSubmitting(false);
 
-    setSubmittedReg(reg);
+    if (!result.success || !result.registration) {
+      setErrors({
+        submit:
+          result.error ||
+          "Impossible d'enregistrer votre inscription dans la base de données.",
+      });
+      return;
+    }
+
+    setSubmittedReg(result.registration);
   };
 
   const handlePrint = () => {
@@ -333,11 +346,19 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 />
               </div>
 
+              {errors.submit && (
+                <div className="p-3 bg-red-50 border border-red-200 text-red-800 text-xs font-medium">
+                  {errors.submit}
+                </div>
+              )}
+
               <button
                 type="submit"
-                className="w-full py-3.5 bg-[#103B30] hover:bg-[#0A261E] text-[#F6F4ED] font-semibold text-xs uppercase tracking-[0.16em] transition-colors cursor-pointer"
+                disabled={isSubmitting}
+                className="w-full py-3.5 bg-[#103B30] hover:bg-[#0A261E] disabled:opacity-60 text-[#F6F4ED] font-semibold text-xs uppercase tracking-[0.16em] transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
-                {t('submitRegistration')}
+                {isSubmitting && <Loader2 className="w-4 h-4 text-[#B99A53] animate-spin" />}
+                <span>{isSubmitting ? 'Envoi en cours...' : t('submitRegistration')}</span>
               </button>
             </form>
           )}
