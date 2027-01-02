@@ -119,6 +119,8 @@ interface StickFigureGuideProps {
   className?: string;
   /** Compact footprint for buttons/floating widgets */
   compact?: boolean;
+  /** Optional starting beat of the 3-beat loop */
+  startAt?: 'knock' | 'comeon';
 }
 
 /**
@@ -134,6 +136,7 @@ export const StickFigureGuide: React.FC<StickFigureGuideProps> = ({
   pointDirection = 'down',
   className = '',
   compact = false,
+  startAt = 'knock',
 }) => {
   const { language, isRtl } = useApp();
 
@@ -181,7 +184,9 @@ export const StickFigureGuide: React.FC<StickFigureGuideProps> = ({
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none select-none inline-flex items-start ${className}`}
+      className={`pointer-events-none select-none inline-flex items-start ${
+        startAt === 'comeon' ? 'sf-start-comeon' : ''
+      } ${className}`}
     >
       {/* Animated 3-Beat Stick Character */}
       <svg

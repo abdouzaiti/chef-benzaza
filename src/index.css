@@ -1762,6 +1762,16 @@ html[dir="rtl"] .animate-reg-step-back {
   animation: sfLine3 5.4s ease-in-out infinite;
 }
 
+.sf-start-comeon .animate-sf-skit-body,
+.sf-start-comeon .animate-sf-beat-knock,
+.sf-start-comeon .animate-sf-beat-hmm,
+.sf-start-comeon .animate-sf-beat-comeon,
+.sf-start-comeon .animate-sf-line-1,
+.sf-start-comeon .animate-sf-line-2,
+.sf-start-comeon .animate-sf-line-3 {
+  animation-delay: -3.68s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-editorial-reveal,
   .animate-page-peel-out,

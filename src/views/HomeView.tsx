@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { Course } from '../types';
 import { PastryWaveSeam, PastryWaveSweep } from '../components/PastryWaveOverlay';
@@ -7,6 +7,7 @@ import { OvenDoorSweep } from '../components/OvenDoorOverlay';
 import { PizzaSpinSweep } from '../components/PizzaAnimationOverlay';
 import { FormationStickFigure } from '../components/FormationStickFigure';
 import { StickFigureGuide } from '../components/StickFigureGuide';
+import { RegisterSpiderJumpStick } from '../components/RegisterSpiderJumpStick';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -47,6 +48,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const [prevCourse, setPrevCourse] = useState<Course | null>(null);
   const [turnKey, setTurnKey] = useState<number>(0);
   const [typedProgress, setTypedProgress] = useState<number>(9999);
+  const [spiderPhase, setSpiderPhase] = useState<'idle' | 'performing' | 'landed'>('idle');
+  const formationsStageRef = useRef<HTMLDivElement>(null);
+  const formationsPortraitRef = useRef<HTMLDivElement>(null);
+  const registerStickSlotRef = useRef<HTMLDivElement>(null);
 
   const disciplines = [
     { id: 'all', label: t('all') },
@@ -237,6 +242,31 @@ export const HomeView: React.FC<HomeViewProps> = ({
     activeInstructorText.length,
     activeDescText.length,
   ]);
+
+  // Launch the Spider-Man stick sequence once #home-formations-section scrolls into view
+  useEffect(() => {
+    if (spiderPhase !== 'idle') return;
+    const stageEl = formationsStageRef.current;
+    if (!stageEl) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setSpiderPhase('landed');
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setSpiderPhase('performing');
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(stageEl);
+    return () => observer.disconnect();
+  }, [spiderPhase]);
 
   const typedTitle = activeTitleText.slice(0, Math.min(typedProgress, activeTitleText.length));
   const afterTitle = Math.max(0, typedProgress - activeTitleText.length);
@@ -724,7 +754,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <div className="hidden lg:block absolute top-0 bottom-0 left-0 rtl:left-auto rtl:right-0 w-[calc(50%+210px)] xl:w-[calc(50%+240px)] bg-[#103B30]" />
 
             <div className="relative z-10 max-w-[1240px] mx-auto px-5 sm:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
+              <div
+                ref={formationsStageRef}
+                className="relative grid grid-cols-1 lg:grid-cols-12 items-center"
+              >
+                {spiderPhase === 'performing' && (
+                  <RegisterSpiderJumpStick
+                    stageRef={formationsStageRef}
+                    portraitRef={formationsPortraitRef}
+                    buttonSlotRef={registerStickSlotRef}
+                    isRtl={isRtl}
+                    onLanded={() => setSpiderPhase('landed')}
+                  />
+                )}
                 {/* Left Forest Green Narrative Block (with bare navigation signs & live writing) */}
                 <div className="lg:col-span-6 order-2 lg:order-1 -mx-5 sm:-mx-8 lg:mx-0 bg-[#103B30] lg:bg-transparent text-[#F6F4ED] px-6 sm:px-10 py-10 sm:py-12 lg:py-14 lg:pl-0 lg:pr-14 rtl:lg:pr-0 rtl:lg:pl-14">
                   <div
@@ -851,15 +893,22 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     )}
 
                     <div className="pt-1 space-y-1">
-                      <StickFigureGuide
-                        variant="click-here"
-                        surface="dark"
-                        pointDirection="down"
-                        compact
-                        labelFr="Allez, inscrivez-vous !"
-                        labelAr="هيّا، سجّل الآن!"
-                        className="-mb-1.5"
-                      />
+                      <div
+                        ref={registerStickSlotRef}
+                        className={`inline-block -mb-1.5 transition-opacity duration-150 ${
+                          spiderPhase === 'landed' ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      >
+                        <StickFigureGuide
+                          variant="click-here"
+                          surface="dark"
+                          pointDirection="down"
+                          compact
+                          startAt="comeon"
+                          labelFr="Allez, inscrivez-vous !"
+                          labelAr="هيّا، سجّل الآن!"
+                        />
+                      </div>
                       <div className="flex flex-wrap items-center gap-3">
                         <button
                           type="button"
@@ -886,7 +935,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
                 {/* Right Portrait — pastry wave, coiffure scissor cut, or page peel */}
                 <div className="lg:col-span-6 order-1 lg:order-2 relative pt-[86px] sm:pt-[98px] pb-4 lg:pt-[98px] lg:pb-10">
-                  <div className="aspect-[4/3.6] relative overflow-hidden bg-[#0A261E] rounded-tl-[64px] sm:rounded-tl-[88px] rounded-br-[64px] sm:rounded-br-[88px] rounded-tr-[20px] rounded-bl-[20px] rtl:rounded-tl-[20px] rtl:rounded-br-[20px] rtl:rounded-tr-[64px] rtl:sm:rounded-tr-[88px] rtl:rounded-bl-[64px] rtl:sm:rounded-bl-[88px] border-[3px] border-[#B99A53] ring-[6px] ring-[#0A261E]/90 shadow-[0_24px_50px_-12px_rgba(10,38,30,0.55)]">
+                  <div
+                    ref={formationsPortraitRef}
+                    className="aspect-[4/3.6] relative overflow-hidden bg-[#0A261E] rounded-tl-[64px] sm:rounded-tl-[88px] rounded-br-[64px] sm:rounded-br-[88px] rounded-tr-[20px] rounded-bl-[20px] rtl:rounded-tl-[20px] rtl:rounded-br-[20px] rtl:rounded-tr-[64px] rtl:sm:rounded-tr-[88px] rtl:rounded-bl-[64px] rtl:sm:rounded-bl-[88px] border-[3px] border-[#B99A53] ring-[6px] ring-[#0A261E]/90 shadow-[0_24px_50px_-12px_rgba(10,38,30,0.55)]"
+                  >
                     {/* Inner couture gold hairline passe-partout & diamond corner accents */}
                     <div
                       aria-hidden="true"
