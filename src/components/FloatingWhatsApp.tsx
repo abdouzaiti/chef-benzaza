@@ -25,8 +25,8 @@ export const FloatingWhatsApp: React.FC = () => {
         surface="light"
         compact
         pointDirection="down"
-        labelFr="Allez, écrivez-nous !"
-        labelAr="هيّا، راسلنا!"
+        labelFr="Écrivez-nous !"
+        labelAr="راسلنا!"
         className="hidden sm:inline-flex -mb-1.5 mr-1 rtl:mr-0 rtl:ml-1"
       />
       <a

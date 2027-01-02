@@ -138,10 +138,10 @@ export const StickFigureGuide: React.FC<StickFigureGuideProps> = ({
   const { language, isRtl } = useApp();
 
   const knockText = language === 'ar' ? 'دق دق…' : 'Toc toc…';
-  const hmmText = language === 'ar' ? 'همم… لا يحدث شيء!' : 'Hmm… rien ne se passe !';
+  const hmmText = language === 'ar' ? 'همم… لا شيء!' : 'Hmm… rien !';
   const comeOnText =
     language === 'ar'
-      ? labelAr || 'هيّا، تفضّل!'
+      ? labelAr || 'هيّا!'
       : labelFr || 'Allez, venez !';
 
   const isDark = surface === 'dark';
@@ -165,10 +165,23 @@ export const StickFigureGuide: React.FC<StickFigureGuideProps> = ({
     fill: 'none',
   };
 
+  const bubbleClass =
+    'col-start-1 row-start-1 relative inline-flex items-center w-fit rounded-full bg-[#FFFFFF] text-[#103B30] px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-medium leading-snug whitespace-nowrap shadow-[0_2px_8px_rgba(10,38,30,0.16)] ring-1 ring-[#103B30]/12';
+
+  const renderTail = () => (
+    <svg
+      viewBox="0 0 10 8"
+      aria-hidden="true"
+      className="absolute -bottom-[5px] left-2.5 rtl:left-auto rtl:right-2.5 rtl:-scale-x-100 w-2.5 h-2 text-[#FFFFFF] drop-shadow-[0_1px_1px_rgba(10,38,30,0.12)]"
+    >
+      <path d="M 1 0 L 8 0 L 0 7 Z" fill="currentColor" />
+    </svg>
+  );
+
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none select-none inline-flex items-end gap-1.5 ${className}`}
+      className={`pointer-events-none select-none inline-flex items-start ${className}`}
     >
       {/* Animated 3-Beat Stick Character */}
       <svg
@@ -235,10 +248,10 @@ export const StickFigureGuide: React.FC<StickFigureGuideProps> = ({
             <path d="M 42 45 L 57 38 L 49 24" {...ink} />
             {/* Gold Question Mark above head */}
             <text
-              x="56"
-              y="22"
+              x="51"
+              y="16"
               fill="#B99A53"
-              fontSize="14"
+              fontSize="13"
               fontWeight="700"
               fontFamily="serif"
             >
@@ -291,36 +304,21 @@ export const StickFigureGuide: React.FC<StickFigureGuideProps> = ({
         </g>
       </svg>
 
-      {/* Width-locked 3-beat speech plaque synchronized 1:1 with the character */}
-      <div
-        className={`relative mb-5 sm:mb-6 px-2.5 py-1 border text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] whitespace-nowrap shadow-sm ${
-          isDark
-            ? 'bg-[#0A261E]/95 text-[#F6F4ED] border-[#B99A53]/70'
-            : 'bg-[#FFFFFF] text-[#103B30] border-[#B99A53]'
-        }`}
-      >
-        {/* Invisible spacer prevents the plaque width from jumping between beats */}
-        <span aria-hidden="true" className="invisible flex items-center">
-          <span className="inline-block w-1.5 h-1.5 mr-1.5 rtl:mr-0 rtl:ml-1.5" />
-          <span>{hmmText}</span>
+      {/* Simple small speech bubble positioned at the top-right of the stick figure's head */}
+      <div className="grid items-start justify-items-start -ml-3.5 sm:-ml-4 rtl:ml-0 rtl:-mr-3.5 rtl:sm:-mr-4 -mt-2">
+        <span className={`${bubbleClass} animate-sf-line-1`}>
+          {knockText}
+          {renderTail()}
         </span>
 
-        {/* Beat 1: Knocking */}
-        <span className="absolute inset-0 px-2.5 py-1 flex items-center animate-sf-line-1">
-          <span className="inline-block w-1.5 h-1.5 bg-[#B99A53] mr-1.5 rtl:mr-0 rtl:ml-1.5 shrink-0" />
-          <span>{knockText}</span>
+        <span className={`${bubbleClass} animate-sf-line-2`}>
+          {hmmText}
+          {renderTail()}
         </span>
 
-        {/* Beat 2: Hmm nothing happens */}
-        <span className="absolute inset-0 px-2.5 py-1 flex items-center animate-sf-line-2">
-          <span className="inline-block w-1.5 h-1.5 bg-[#B99A53] mr-1.5 rtl:mr-0 rtl:ml-1.5 shrink-0" />
-          <span>{hmmText}</span>
-        </span>
-
-        {/* Beat 3: Come on! */}
-        <span className="absolute inset-0 px-2.5 py-1 flex items-center animate-sf-line-3">
-          <span className="inline-block w-1.5 h-1.5 bg-[#B99A53] mr-1.5 rtl:mr-0 rtl:ml-1.5 shrink-0" />
-          <span>{comeOnText}</span>
+        <span className={`${bubbleClass} animate-sf-line-3`}>
+          {comeOnText}
+          {renderTail()}
         </span>
       </div>
     </div>
