@@ -40,10 +40,12 @@ import {
   pushProductToSupabase,
   pushGalleryItemToSupabase,
   pushSettingsToSupabase,
+  deleteAdminUserFromSupabase,
   deleteEntityFromSupabase,
   updateEntityInSupabase,
   syncAllDataToSupabase,
   isSupabaseConfigured,
+  clearSupabaseCredentials,
 } from '../lib/supabase';
 
 interface ToastNotification {
@@ -166,12 +168,13 @@ interface AppContextType {
   adminUsers: AdminUser[];
   currentAdminUser: AdminUser;
   switchAdminAccount: (userId: string) => void;
-  updateAdminUser: (user: AdminUser) => void;
-  addAdminUser: (user: AdminUser) => void;
-  deleteAdminUser: (id: string) => void;
+  updateAdminUser: (user: AdminUser) => Promise<boolean>;
+  addAdminUser: (user: AdminUser) => Promise<boolean>;
+  deleteAdminUser: (id: string) => Promise<boolean>;
   resetToDemoData: () => void;
   syncAllToSupabase: () => Promise<{ success: boolean; message: string }>;
   refreshFromSupabase: () => Promise<void>;
+  clearSupabaseConfig: () => void;
   isSupabaseActive: boolean;
 
   // Toast
@@ -264,9 +267,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [messages, setMessages] = useState<ContactMessage[]>(() => getStored('messages', INITIAL_MESSAGES));
   const [settings, setSettings] = useState<SiteSettings>(() => getStored('settings', INITIAL_SETTINGS));
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>(() => getStored('admin_users', INITIAL_ADMIN_USERS));
-  const [isSupabaseActive, setIsSupabaseActive] = useState<boolean>(() => isSupabaseConfigured());
+  const [isSupabaseActive, setIsSupabaseActive] = useState<boolean>(false);
+
+  const clearSupabaseConfig = () => {
+    clearSupabaseCredentials();
+    setIsSupabaseActive(false);
+    showToast('Identifiants Supabase effacés. Entrez votre Publishable key.', 'info');
+  };
 
   const refreshFromSupabase = async () => {
+    if (!isSupabaseConfigured()) {
+      setIsSupabaseActive(false);
+      return;
+    }
     try {
       const remote = await fetchAllDataFromSupabase();
       if (remote) {
@@ -283,8 +296,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setAdminUsers(remote.adminUsers);
           setCurrentAdminUser((prev) => remote.adminUsers?.find((u) => u.id === prev.id) || prev);
         }
+      } else {
+        setIsSupabaseActive(false);
       }
     } catch (e) {
+      setIsSupabaseActive(false);
       console.warn('Could not refresh from Supabase:', e);
     }
   };
@@ -600,42 +616,99 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  const updateAdminUser = async (updatedUser: AdminUser) => {
-    const userWithDate = { ...updatedUser, updatedAt: new Date().toISOString() };
-    setAdminUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? userWithDate : u)));
-    if (currentAdminUser.id === updatedUser.id) {
-      setCurrentAdminUser(userWithDate);
+  const updateAdminUser = async (updatedUser: AdminUser): Promise<boolean> => {
+    const cleanUser: AdminUser = {
+      ...updatedUser,
+      adminName: updatedUser.adminName.trim(),
+      username: updatedUser.username.trim(),
+      passwordHash: updatedUser.passwordHash,
+      role: updatedUser.role.trim() || 'Gestionnaire',
+      updatedAt: new Date().toISOString(),
+    };
+    setAdminUsers((prev) => prev.map((u) => (u.id === cleanUser.id ? cleanUser : u)));
+    if (currentAdminUser.id === cleanUser.id) {
+      setCurrentAdminUser(cleanUser);
     }
-    const res = await pushAdminUserToSupabase(userWithDate);
+    const res = await pushAdminUserToSupabase(cleanUser);
     if (res && res.success) {
-      showToast('✓ Mot de passe synchronisé sur Supabase Table Editor avec succès !', 'success');
+      showToast('✓ Compte administrateur synchronisé sur Supabase !', 'success');
+      if (isSupabaseConfigured()) {
+        await refreshFromSupabase();
+      }
+      return true;
     } else if (res && !res.success) {
       showToast(`Local mis à jour, mais Supabase : ${res.error}`, 'error');
-    } else {
-      showToast('Utilisateur administrateur mis à jour', 'info');
+      return false;
     }
+    showToast('Utilisateur administrateur mis à jour', 'info');
+    return true;
   };
 
-  const addAdminUser = async (newUser: AdminUser) => {
-    setAdminUsers((prev) => [newUser, ...prev]);
-    const res = await pushAdminUserToSupabase(newUser);
+  const addAdminUser = async (newUser: AdminUser): Promise<boolean> => {
+    const cleanUser: AdminUser = {
+      ...newUser,
+      adminName: newUser.adminName.trim(),
+      username: newUser.username.trim(),
+      passwordHash: newUser.passwordHash,
+      role: newUser.role.trim() || 'Gestionnaire',
+      updatedAt: new Date().toISOString(),
+    };
+    if (!cleanUser.adminName || !cleanUser.username || !cleanUser.passwordHash) {
+      showToast('Veuillez remplir le nom, l’email et le mot de passe.', 'error');
+      return false;
+    }
+    const duplicate = adminUsers.find(
+      (u) => u.username.toLowerCase() === cleanUser.username.toLowerCase()
+    );
+    if (duplicate) {
+      showToast(`Un compte avec l’identifiant "${cleanUser.username}" existe déjà.`, 'error');
+      return false;
+    }
+    setAdminUsers((prev) => [...prev, cleanUser]);
+    const res = await pushAdminUserToSupabase(cleanUser);
     if (res && res.success) {
-      showToast('✓ Administrateur créé et synchronisé sur Supabase !', 'success');
+      showToast('✓ Nouvel administrateur créé et synchronisé sur Supabase !', 'success');
+      if (isSupabaseConfigured()) {
+        await refreshFromSupabase();
+      }
+      return true;
     } else if (res && !res.success) {
       showToast(`Ajouté localement, mais Supabase : ${res.error}`, 'error');
-    } else {
-      showToast('Nouvel administrateur ajouté', 'info');
+      return true;
     }
+    showToast('Nouvel administrateur ajouté', 'info');
+    return true;
   };
 
-  const deleteAdminUser = (id: string) => {
+  const deleteAdminUser = async (id: string): Promise<boolean> => {
     if (adminUsers.length <= 1) {
-      showToast('Impossible de supprimer le dernier compte administrateur', 'error');
-      return;
+      showToast('Impossible de supprimer le dernier compte administrateur.', 'error');
+      return false;
     }
-    setAdminUsers((prev) => prev.filter((u) => u.id !== id));
-    deleteEntityFromSupabase('admin_users', id);
-    showToast('Compte administrateur supprimé', 'info');
+    const target = adminUsers.find((u) => u.id === id);
+    if (!target) return false;
+
+    const remaining = adminUsers.filter((u) => u.id !== id);
+    setAdminUsers(remaining);
+    if (currentAdminUser.id === id && remaining.length > 0) {
+      setCurrentAdminUser(remaining[0]);
+    }
+
+    if (!isSupabaseConfigured()) {
+      showToast(`Compte "${target.adminName}" supprimé localement.`, 'info');
+      return true;
+    }
+
+    const res = await deleteAdminUserFromSupabase(target);
+    if (res.success) {
+      showToast(`✓ Compte "${target.adminName}" supprimé sur Supabase !`, 'success');
+      return true;
+    }
+
+    // Rollback local state if Supabase refused the deletion (e.g. RLS)
+    setAdminUsers((prev) => (prev.some((u) => u.id === target.id) ? prev : [...prev, target]));
+    showToast(`Impossible de supprimer sur Supabase : ${res.error}`, 'error');
+    return false;
   };
 
   // Admin CRUD
@@ -843,6 +916,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         resetToDemoData,
         syncAllToSupabase,
         refreshFromSupabase,
+        clearSupabaseConfig,
         isSupabaseActive,
         toasts,
         showToast,

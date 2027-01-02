@@ -5,6 +5,8 @@ import {
   getSavedSupabaseCredentials,
   saveSupabaseCredentials,
   testSupabaseConnection,
+  detectSupabaseKeyType,
+  getSupabaseKeyIssue,
   ADMIN_USERS_SQL,
 } from '../lib/supabase';
 import {
@@ -71,6 +73,7 @@ export const AdminView: React.FC = () => {
     resetToDemoData,
     syncAllToSupabase,
     refreshFromSupabase,
+    clearSupabaseConfig,
     isSupabaseActive,
     t,
     language,
@@ -87,10 +90,16 @@ export const AdminView: React.FC = () => {
   const [supabaseStatusMsg, setSupabaseStatusMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [isSyncingSupabase, setIsSyncingSupabase] = useState(false);
   const [showPasswords, setShowPasswords] = useState<Record<string, boolean>>({});
-  const [showAdminSupabaseConfig, setShowAdminSupabaseConfig] = useState(false);
+  const [showAdminSupabaseConfig, setShowAdminSupabaseConfig] = useState(
+    () => detectSupabaseKeyType(getSavedSupabaseCredentials().anonKey) === 'secret'
+  );
+  const [showSupabaseKey, setShowSupabaseKey] = useState(false);
   const [showSqlCode, setShowSqlCode] = useState(false);
   const [copiedSql, setCopiedSql] = useState(false);
   const [isSavingAdmin, setIsSavingAdmin] = useState(false);
+
+  const savedKeyIssue = getSupabaseKeyIssue();
+  const inputKeyType = detectSupabaseKeyType(supabaseKeyInput);
 
   // Active Tab - default to 'admins' so user immediately sees accounts table on white page
   const [activeTab, setActiveTab] = useState<
@@ -110,6 +119,10 @@ export const AdminView: React.FC = () => {
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [editingAdmin, setEditingAdmin] = useState<AdminUser | null>(null);
+  const [isCreatingAdmin, setIsCreatingAdmin] = useState(false);
+  const [adminFormError, setAdminFormError] = useState<string | null>(null);
+  const [confirmDeleteAdmin, setConfirmDeleteAdmin] = useState<AdminUser | null>(null);
+  const [isDeletingAdmin, setIsDeletingAdmin] = useState(false);
 
   // New Gallery Item State
   const [newGalleryTitle, setNewGalleryTitle] = useState('');
@@ -133,6 +146,8 @@ export const AdminView: React.FC = () => {
         setIsTestingSupabase(false);
         return;
       }
+      if (saveRes.url) setSupabaseUrlInput(saveRes.url);
+      if (saveRes.anonKey) setSupabaseKeyInput(saveRes.anonKey);
       const testRes = await testSupabaseConnection();
       if (testRes.success) {
         setSupabaseStatusMsg({
@@ -156,10 +171,55 @@ export const AdminView: React.FC = () => {
     }
   };
 
+  const handleClearSupabase = () => {
+    clearSupabaseConfig();
+    setSupabaseKeyInput('');
+    setShowSupabaseKey(true);
+    setSupabaseStatusMsg({
+      type: 'error',
+      text: 'Ancienne clé supprimée. Collez maintenant votre clé « Publishable key » (sb_publishable_...) puis cliquez sur Enregistrer & Tester.',
+    });
+  };
+
+  const renderSupabaseKeyBadge = () => {
+    if (inputKeyType === 'secret') {
+      return (
+        <p className="text-[11px] font-semibold text-red-700 mt-1">
+          Clé secrète détectée (sb_secret_ / service_role) — interdite dans le navigateur. Utilisez la « Publishable key » (sb_publishable_...).
+        </p>
+      );
+    }
+    if (inputKeyType === 'publishable') {
+      return (
+        <p className="text-[11px] font-semibold text-emerald-700 mt-1">
+          ✓ Format valide : Publishable key (sb_publishable_...)
+        </p>
+      );
+    }
+    if (inputKeyType === 'anon_jwt') {
+      return (
+        <p className="text-[11px] font-semibold text-emerald-700 mt-1">
+          ✓ Format valide : clé publique legacy (anon)
+        </p>
+      );
+    }
+    if (inputKeyType === 'unknown') {
+      return (
+        <p className="text-[11px] font-semibold text-amber-700 mt-1">
+          Format de clé inhabituel — assurez-vous de copier la clé complète sous « Publishable key ».
+        </p>
+      );
+    }
+    return null;
+  };
+
   const handleSyncAll = async () => {
     setIsSyncingSupabase(true);
     try {
-      await syncAllToSupabase();
+      const res = await syncAllToSupabase();
+      if (res && !res.success) {
+        setSupabaseStatusMsg({ type: 'error', text: res.message });
+      }
     } finally {
       setIsSyncingSupabase(false);
     }
@@ -372,17 +432,18 @@ export const AdminView: React.FC = () => {
               </div>
 
               <button
+                type="button"
                 onClick={() => {
-                  const newAdmin: AdminUser = {
+                  setAdminFormError(null);
+                  setIsCreatingAdmin(true);
+                  setEditingAdmin({
                     id: 'adm-' + Date.now(),
-                    adminName: 'Nouvel Administrateur',
-                    username: 'admin' + Math.floor(Math.random() * 1000) + '@chefbenzaza.dz',
-                    passwordHash: 'pass12345',
+                    adminName: '',
+                    username: '',
+                    passwordHash: '',
                     role: 'Gestionnaire',
                     updatedAt: new Date().toISOString(),
-                  };
-                  addAdminUser(newAdmin);
-                  setEditingAdmin(newAdmin);
+                  });
                 }}
                 className="px-4 py-2 bg-[#8E7132] hover:bg-[#725925] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
               >
@@ -396,13 +457,17 @@ export const AdminView: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2.5 px-3.5 bg-neutral-50 rounded text-xs">
             <div className="flex items-center gap-2">
               <Cloud className="w-4 h-4 text-[#8E7132] shrink-0" />
-              {isSupabaseActive ? (
+              {savedKeyIssue ? (
+                <span className="text-red-700 font-semibold">
+                  {savedKeyIssue}
+                </span>
+              ) : isSupabaseActive ? (
                 <span className="text-emerald-800 font-semibold">
                   ✓ Connecté à Supabase : toute modification de mot de passe est envoyée en direct à la table <code className="font-mono bg-white px-1.5 py-0.5 rounded border border-neutral-200">admin_users</code>.
                 </span>
               ) : (
                 <span className="text-amber-800 font-semibold">
-                  ⚠️ Supabase non configuré : vos modifications restent locales. Cliquez sur "Identifiants Supabase" pour activer la synchronisation vers votre projet Supabase.
+                  Supabase non connecté : vos modifications restent locales. Cliquez sur "Identifiants Supabase" pour coller votre Publishable key.
                 </span>
               )}
             </div>
@@ -412,7 +477,7 @@ export const AdminView: React.FC = () => {
               onClick={() => setShowAdminSupabaseConfig(!showAdminSupabaseConfig)}
               className="text-[#103B30] hover:underline font-bold text-xs uppercase tracking-wider shrink-0 cursor-pointer"
             >
-              {showAdminSupabaseConfig ? 'Masquer la configuration' : '⚙️ Identifiants Supabase'}
+              {showAdminSupabaseConfig ? 'Masquer la configuration' : 'Identifiants Supabase'}
             </button>
           </div>
 
@@ -431,14 +496,25 @@ export const AdminView: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-neutral-700 font-semibold mb-1">Clé Publique Supabase (Anon Key)</label>
-                  <input
-                    type="password"
-                    placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                    value={supabaseKeyInput}
-                    onChange={(e) => setSupabaseKeyInput(e.target.value)}
-                    className="w-full py-1.5 px-2 bg-neutral-50 border border-neutral-300 font-mono text-xs focus:outline-none focus:border-[#103B30]"
-                  />
+                  <label className="block text-neutral-700 font-semibold mb-1">Publishable key Supabase (sb_publishable_...)</label>
+                  <div className="relative">
+                    <input
+                      type={showSupabaseKey ? 'text' : 'password'}
+                      placeholder="sb_publishable_..."
+                      value={supabaseKeyInput}
+                      onChange={(e) => setSupabaseKeyInput(e.target.value)}
+                      className="w-full py-1.5 pl-2 pr-9 bg-neutral-50 border border-neutral-300 font-mono text-xs focus:outline-none focus:border-[#103B30]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowSupabaseKey(!showSupabaseKey)}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-800 cursor-pointer"
+                      title={showSupabaseKey ? 'Masquer la clé' : 'Afficher la clé'}
+                    >
+                      {showSupabaseKey ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                  {renderSupabaseKeyBadge()}
                 </div>
               </div>
 
@@ -450,6 +526,13 @@ export const AdminView: React.FC = () => {
                   className="px-3.5 py-1.5 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {isTestingSupabase ? 'Connexion en cours...' : 'Enregistrer & Tester la connexion'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClearSupabase}
+                  className="px-3.5 py-1.5 border border-red-300 hover:bg-red-50 text-red-700 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                >
+                  Effacer la clé
                 </button>
                 <button
                   type="button"
@@ -579,20 +662,27 @@ export const AdminView: React.FC = () => {
                       <td className="py-3.5 px-2 text-right">
                         <div className="flex items-center justify-end gap-3">
                           <button
-                            onClick={() => setEditingAdmin(usr)}
+                            type="button"
+                            onClick={() => {
+                              setAdminFormError(null);
+                              setIsCreatingAdmin(false);
+                              setEditingAdmin(usr);
+                            }}
                             className="text-[#103B30] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                           >
                             <Edit className="w-3.5 h-3.5" />
                             <span>Modifier</span>
                           </button>
                           <button
-                            onClick={() => {
-                              if (confirm(`Supprimer le compte administrateur ${usr.adminName} ?`)) {
-                                deleteAdminUser(usr.id);
-                              }
-                            }}
-                            className="text-neutral-400 hover:text-red-600 transition-colors cursor-pointer"
-                            title="Supprimer"
+                            type="button"
+                            disabled={adminUsers.length <= 1}
+                            onClick={() => setConfirmDeleteAdmin(usr)}
+                            className="text-neutral-400 hover:text-red-600 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                            title={
+                              adminUsers.length <= 1
+                                ? 'Impossible de supprimer le dernier compte administrateur'
+                                : `Supprimer ${usr.adminName}`
+                            }
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -605,48 +695,78 @@ export const AdminView: React.FC = () => {
             </table>
           </div>
 
-          {/* Admin User Edit Drawer */}
+          {/* Admin User Create / Edit Modal */}
           {editingAdmin && (
             <div className="fixed inset-0 z-50 overflow-y-auto bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
               <div className="bg-white text-[#10241E] w-full max-w-lg p-6 space-y-4 shadow-xl">
                 <div className="flex justify-between items-center pb-2 border-b border-neutral-200">
                   <h3 className="text-base font-bold font-display text-[#103B30]">
-                    Modifier le compte administrateur
+                    {isCreatingAdmin
+                      ? 'Ajouter un nouvel administrateur'
+                      : 'Modifier le compte administrateur'}
                   </h3>
-                  <button onClick={() => setEditingAdmin(null)} className="text-neutral-400 hover:text-neutral-800 text-lg">✕</button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingAdmin(null);
+                      setIsCreatingAdmin(false);
+                      setAdminFormError(null);
+                    }}
+                    className="text-neutral-400 hover:text-neutral-800 text-lg cursor-pointer"
+                  >
+                    ✕
+                  </button>
                 </div>
+
+                {adminFormError && (
+                  <div className="p-2.5 bg-red-50 text-red-700 text-xs font-semibold rounded">
+                    {adminFormError}
+                  </div>
+                )}
 
                 <div className="space-y-3 text-xs">
                   <div>
-                    <label className="block text-neutral-600 font-semibold mb-1">Nom de l'administrateur</label>
+                    <label className="block text-neutral-600 font-semibold mb-1">Nom de l'administrateur *</label>
                     <input
                       type="text"
+                      placeholder="Ex: Karim Mansouri"
                       value={editingAdmin.adminName}
-                      onChange={(e) => setEditingAdmin({ ...editingAdmin, adminName: e.target.value })}
+                      onChange={(e) => {
+                        setAdminFormError(null);
+                        setEditingAdmin({ ...editingAdmin, adminName: e.target.value });
+                      }}
                       className="w-full bg-white border-b border-neutral-300 py-1.5 text-neutral-900 focus:outline-none focus:border-[#103B30]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-neutral-600 font-semibold mb-1">Nom d'utilisateur (Email de connexion)</label>
+                    <label className="block text-neutral-600 font-semibold mb-1">Nom d'utilisateur (Email de connexion) *</label>
                     <input
                       type="email"
+                      placeholder="Ex: karim@chefbenzaza.dz"
                       value={editingAdmin.username}
-                      onChange={(e) => setEditingAdmin({ ...editingAdmin, username: e.target.value })}
+                      onChange={(e) => {
+                        setAdminFormError(null);
+                        setEditingAdmin({ ...editingAdmin, username: e.target.value });
+                      }}
                       className="w-full bg-white border-b border-neutral-300 py-1.5 font-mono text-neutral-900 focus:outline-none focus:border-[#103B30]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-neutral-600 font-semibold mb-1">Mot de passe</label>
+                    <label className="block text-neutral-600 font-semibold mb-1">Mot de passe *</label>
                     <input
                       type="text"
+                      placeholder="Choisir un mot de passe"
                       value={editingAdmin.passwordHash}
-                      onChange={(e) => setEditingAdmin({ ...editingAdmin, passwordHash: e.target.value })}
+                      onChange={(e) => {
+                        setAdminFormError(null);
+                        setEditingAdmin({ ...editingAdmin, passwordHash: e.target.value });
+                      }}
                       className="w-full bg-white border-b border-neutral-300 py-1.5 font-mono text-neutral-900 focus:outline-none focus:border-[#103B30]"
                     />
                     <p className="text-[11px] text-neutral-500 mt-1">
-                      💡 La modification est automatiquement propagée à Supabase (colonnes <code className="font-mono text-neutral-700">password</code> et <code className="font-mono text-neutral-700">password_hash</code>).
+                      La modification est automatiquement propagée à Supabase (colonnes <code className="font-mono text-neutral-700">password</code> et <code className="font-mono text-neutral-700">password_hash</code>).
                     </p>
                   </div>
 
@@ -654,6 +774,7 @@ export const AdminView: React.FC = () => {
                     <label className="block text-neutral-600 font-semibold mb-1">Rôle / Attribution</label>
                     <input
                       type="text"
+                      placeholder="Ex: Gestionnaire, Direction Générale..."
                       value={editingAdmin.role}
                       onChange={(e) => setEditingAdmin({ ...editingAdmin, role: e.target.value })}
                       className="w-full bg-white border-b border-neutral-300 py-1.5 text-neutral-900 focus:outline-none focus:border-[#103B30]"
@@ -663,18 +784,34 @@ export const AdminView: React.FC = () => {
 
                 <div className="pt-4 flex justify-end gap-3 border-t border-neutral-100">
                   <button
-                    onClick={() => setEditingAdmin(null)}
+                    type="button"
+                    onClick={() => {
+                      setEditingAdmin(null);
+                      setIsCreatingAdmin(false);
+                      setAdminFormError(null);
+                    }}
                     disabled={isSavingAdmin}
                     className="px-4 py-2 text-neutral-600 hover:text-neutral-900 text-xs font-semibold cursor-pointer"
                   >
                     Annuler
                   </button>
                   <button
+                    type="button"
                     onClick={async () => {
+                      if (!editingAdmin.adminName.trim() || !editingAdmin.username.trim() || !editingAdmin.passwordHash.trim()) {
+                        setAdminFormError('Veuillez remplir le nom, l’email et le mot de passe.');
+                        return;
+                      }
+                      setAdminFormError(null);
                       setIsSavingAdmin(true);
-                      await updateAdminUser(editingAdmin);
+                      const ok = isCreatingAdmin
+                        ? await addAdminUser(editingAdmin)
+                        : await updateAdminUser(editingAdmin);
                       setIsSavingAdmin(false);
-                      setEditingAdmin(null);
+                      if (ok) {
+                        setEditingAdmin(null);
+                        setIsCreatingAdmin(false);
+                      }
                     }}
                     disabled={isSavingAdmin}
                     className="px-5 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
@@ -685,7 +822,69 @@ export const AdminView: React.FC = () => {
                         <span>Synchronisation Supabase...</span>
                       </>
                     ) : (
-                      <span>Enregistrer les modifications</span>
+                      <span>{isCreatingAdmin ? 'Créer le compte' : 'Enregistrer les modifications'}</span>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Delete Admin Confirmation Modal */}
+          {confirmDeleteAdmin && (
+            <div className="fixed inset-0 z-50 overflow-y-auto bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="bg-white text-[#10241E] w-full max-w-md p-6 space-y-4 shadow-xl">
+                <div className="flex justify-between items-center pb-2 border-b border-neutral-200">
+                  <h3 className="text-base font-bold font-display text-red-700">
+                    Supprimer le compte administrateur
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteAdmin(null)}
+                    disabled={isDeletingAdmin}
+                    className="text-neutral-400 hover:text-neutral-800 text-lg cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <p className="text-xs text-neutral-700 leading-relaxed">
+                  Voulez-vous vraiment supprimer définitivement le compte{' '}
+                  <strong className="text-neutral-900">{confirmDeleteAdmin.adminName}</strong>{' '}
+                  (<span className="font-mono text-[#8E7132]">{confirmDeleteAdmin.username}</span>) ?
+                  Cette action le supprimera également dans votre table Supabase.
+                </p>
+
+                <div className="pt-3 flex justify-end gap-3 border-t border-neutral-100">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteAdmin(null)}
+                    disabled={isDeletingAdmin}
+                    className="px-4 py-2 text-neutral-600 hover:text-neutral-900 text-xs font-semibold cursor-pointer"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setIsDeletingAdmin(true);
+                      await deleteAdminUser(confirmDeleteAdmin.id);
+                      setIsDeletingAdmin(false);
+                      setConfirmDeleteAdmin(null);
+                    }}
+                    disabled={isDeletingAdmin}
+                    className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    {isDeletingAdmin ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <span>Suppression...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Supprimer définitivement</span>
+                      </>
                     )}
                   </button>
                 </div>
@@ -1601,14 +1800,25 @@ export const AdminView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-neutral-700 font-semibold mb-1">Clé Publique (Anon Key)</label>
-                  <input
-                    type="password"
-                    placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                    value={supabaseKeyInput}
-                    onChange={(e) => setSupabaseKeyInput(e.target.value)}
-                    className="w-full py-2 bg-white border-b-2 border-neutral-300 text-neutral-900 font-mono text-xs focus:outline-none focus:border-[#103B30]"
-                  />
+                  <label className="block text-neutral-700 font-semibold mb-1">Publishable key (sb_publishable_...)</label>
+                  <div className="relative">
+                    <input
+                      type={showSupabaseKey ? 'text' : 'password'}
+                      placeholder="sb_publishable_..."
+                      value={supabaseKeyInput}
+                      onChange={(e) => setSupabaseKeyInput(e.target.value)}
+                      className="w-full py-2 pr-9 bg-white border-b-2 border-neutral-300 text-neutral-900 font-mono text-xs focus:outline-none focus:border-[#103B30]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowSupabaseKey(!showSupabaseKey)}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-800 cursor-pointer"
+                      title={showSupabaseKey ? 'Masquer la clé' : 'Afficher la clé'}
+                    >
+                      {showSupabaseKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {renderSupabaseKeyBadge()}
                 </div>
               </div>
 
@@ -1621,6 +1831,14 @@ export const AdminView: React.FC = () => {
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isTestingSupabase ? 'animate-spin' : ''}`} />
                   <span>{isTestingSupabase ? 'Vérification...' : 'Connecter & Activer le temps réel'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleClearSupabase}
+                  className="px-4 py-2 border border-red-300 hover:bg-red-50 text-red-700 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                >
+                  Effacer la clé
                 </button>
 
                 <button

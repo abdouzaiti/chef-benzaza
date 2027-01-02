@@ -15,40 +15,118 @@ import {
 const STORAGE_URL_KEY = 'chef_benzaza_supabase_url';
 const STORAGE_KEY_KEY = 'chef_benzaza_supabase_anon_key';
 
+export type SupabaseKeyType = 'empty' | 'publishable' | 'anon_jwt' | 'secret' | 'unknown';
+
+function sanitizeSupabaseUrl(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .replace(/\/rest\/v1\/?$/i, '')
+    .replace(/\/+$/, '');
+}
+
+function sanitizeSupabaseKey(raw: string): string {
+  return raw.trim().replace(/^['"]+|['"]+$/g, '').replace(/\s+/g, '');
+}
+
+function decodeJwtRole(token: string): string | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3 || !parts[0].startsWith('eyJ')) return null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const json = atob(padded);
+    const payload = JSON.parse(json);
+    return typeof payload?.role === 'string' ? payload.role : null;
+  } catch {
+    return null;
+  }
+}
+
+export function detectSupabaseKeyType(rawKey: string): SupabaseKeyType {
+  const key = sanitizeSupabaseKey(rawKey);
+  if (!key) return 'empty';
+  if (key.startsWith('sb_secret_') || key.startsWith('sbp_')) return 'secret';
+  if (key.startsWith('sb_publishable_')) return 'publishable';
+
+  const jwtRole = decodeJwtRole(key);
+  if (jwtRole === 'service_role') return 'secret';
+  if (jwtRole === 'anon') return 'anon_jwt';
+
+  if (key.includes('service_role')) return 'secret';
+  return 'unknown';
+}
+
 export function getSavedSupabaseCredentials(): { url: string; anonKey: string } {
   if (typeof window === 'undefined') {
     return {
-      url: import.meta.env.VITE_SUPABASE_URL || '',
-      anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY || '',
+      url: sanitizeSupabaseUrl(import.meta.env.VITE_SUPABASE_URL || ''),
+      anonKey: sanitizeSupabaseKey(import.meta.env.VITE_SUPABASE_ANON_KEY || ''),
     };
   }
 
   const storedUrl = localStorage.getItem(STORAGE_URL_KEY);
   const storedKey = localStorage.getItem(STORAGE_KEY_KEY);
 
-  const url = (storedUrl || import.meta.env.VITE_SUPABASE_URL || '').trim();
-  const anonKey = (storedKey || import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  const url = sanitizeSupabaseUrl(storedUrl || import.meta.env.VITE_SUPABASE_URL || '');
+  const anonKey = sanitizeSupabaseKey(storedKey || import.meta.env.VITE_SUPABASE_ANON_KEY || '');
 
   return { url, anonKey };
 }
 
-export function saveSupabaseCredentials(url: string, anonKey: string): { success: boolean; error?: string } {
-  const trimmedKey = anonKey.trim();
-  if (trimmedKey.startsWith('sb_secret_') || trimmedKey.includes('service_role') || trimmedKey.startsWith('sbp_')) {
+export function getSupabaseKeyIssue(rawKey?: string): string | null {
+  const key = rawKey !== undefined ? sanitizeSupabaseKey(rawKey) : getSavedSupabaseCredentials().anonKey;
+  const keyType = detectSupabaseKeyType(key);
+  if (keyType === 'secret') {
+    return "Clé secrète (sb_secret_ / service_role) détectée et bloquée. Le navigateur autorise uniquement la clé publique « Publishable key » (sb_publishable_...) ou la clé legacy « anon ». Cliquez sur « Effacer la clé » puis collez votre Publishable key.";
+  }
+  return null;
+}
+
+export function saveSupabaseCredentials(url: string, anonKey: string): { success: boolean; error?: string; url?: string; anonKey?: string } {
+  const cleanUrl = sanitizeSupabaseUrl(url);
+  const cleanKey = sanitizeSupabaseKey(anonKey);
+
+  if (!cleanUrl || !cleanKey) {
     return {
       success: false,
-      error: "Erreur : Vous avez utilisé une clé secrète (Secret key). Le navigateur n'autorise que la clé publique (Publishable key)."
+      error: "Veuillez renseigner l'URL du projet Supabase et la clé publique (Publishable key).",
+    };
+  }
+
+  if (!/^https?:\/\//i.test(cleanUrl)) {
+    return {
+      success: false,
+      error: "L'URL Supabase doit commencer par https:// (ex: https://xxxx.supabase.co).",
+    };
+  }
+
+  const issue = getSupabaseKeyIssue(cleanKey);
+  if (issue) {
+    return {
+      success: false,
+      error: issue,
     };
   }
 
   if (typeof window !== 'undefined') {
-    if (url) localStorage.setItem(STORAGE_URL_KEY, url.trim());
-    else localStorage.removeItem(STORAGE_URL_KEY);
-
-    if (trimmedKey) localStorage.setItem(STORAGE_KEY_KEY, trimmedKey);
-    else localStorage.removeItem(STORAGE_KEY_KEY);
+    localStorage.setItem(STORAGE_URL_KEY, cleanUrl);
+    localStorage.setItem(STORAGE_KEY_KEY, cleanKey);
   }
-  return { success: true };
+  activeClient = null;
+  lastUrl = '';
+  lastKey = '';
+  return { success: true, url: cleanUrl, anonKey: cleanKey };
+}
+
+export function clearSupabaseCredentials() {
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem(STORAGE_URL_KEY);
+    localStorage.removeItem(STORAGE_KEY_KEY);
+  }
+  activeClient = null;
+  lastUrl = '';
+  lastKey = '';
 }
 
 let activeClient: SupabaseClient | null = null;
@@ -58,6 +136,14 @@ let lastKey = '';
 export function getSupabaseClient(): SupabaseClient | null {
   const { url, anonKey } = getSavedSupabaseCredentials();
   if (!url || !anonKey) return null;
+
+  // Never initialize a browser client with a secret / service_role key
+  if (detectSupabaseKeyType(anonKey) === 'secret') {
+    activeClient = null;
+    lastUrl = '';
+    lastKey = '';
+    return null;
+  }
 
   if (activeClient && lastUrl === url && lastKey === anonKey) {
     return activeClient;
@@ -76,28 +162,53 @@ export function getSupabaseClient(): SupabaseClient | null {
 
 export const isSupabaseConfigured = (): boolean => {
   const { url, anonKey } = getSavedSupabaseCredentials();
-  return Boolean(url && anonKey);
+  return Boolean(url && anonKey && detectSupabaseKeyType(anonKey) !== 'secret');
 };
 
 export const supabase = getSupabaseClient();
 
 export async function testSupabaseConnection(): Promise<{ success: boolean; message: string }> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) {
+    return { success: false, message: keyIssue };
+  }
+
   const client = getSupabaseClient();
   if (!client) {
-    return { success: false, message: 'URL ou Anon Key manquant.' };
+    return { success: false, message: 'URL ou clé publique Supabase manquante.' };
   }
+
   try {
-    const { error } = await client.from('courses').select('id').limit(1);
-    if (error) {
-      if (error.code === '42P01') {
-        return {
-          success: false,
-          message: `Connecté à Supabase, mais la table "courses" n'existe pas encore. Exécutez le script SQL ci-dessous dans votre Supabase SQL Editor.`,
-        };
-      }
-      return { success: false, message: `Erreur Supabase: ${error.message}` };
+    const adminCheck = await client.from('admin_users').select('id').limit(1);
+    if (!adminCheck.error) {
+      return { success: true, message: 'Connexion Supabase réussie ! Table admin_users accessible.' };
     }
-    return { success: true, message: 'Connexion Supabase réussie avec succès !' };
+
+    if (adminCheck.error.code === '42P01') {
+      const courseCheck = await client.from('courses').select('id').limit(1);
+      if (courseCheck.error) {
+        if (courseCheck.error.code === '42P01') {
+          return {
+            success: false,
+            message: 'Connecté à Supabase, mais les tables ("admin_users", "courses") n\'existent pas encore. Exécutez le script SQL dans Supabase SQL Editor.',
+          };
+        }
+        return { success: false, message: `Erreur Supabase: ${courseCheck.error.message}` };
+      }
+      return {
+        success: false,
+        message: 'Connecté à Supabase, mais la table "admin_users" n\'existe pas encore. Exécutez le script SQL ci-dessous dans Supabase SQL Editor.',
+      };
+    }
+
+    if (adminCheck.error.code === '42501') {
+      return {
+        success: false,
+        message: 'RLS Supabase actif sans politique de lecture/écriture. Exécutez : ALTER TABLE admin_users DISABLE ROW LEVEL SECURITY;',
+      };
+    }
+
+    return { success: false, message: `Erreur Supabase: ${adminCheck.error.message}` };
   } catch (err: any) {
     return { success: false, message: err?.message || 'Erreur inconnue de connexion.' };
   }
@@ -167,6 +278,26 @@ export async function fetchAllDataFromSupabase() {
       client.from('admin_users').select('*'),
     ]);
     let adminsRes = rawAdminsRes;
+
+    const allResponses = [
+      coursesRes,
+      registrationsRes,
+      productsRes,
+      ordersRes,
+      appointmentsRes,
+      galleryRes,
+      messagesRes,
+      settingsRes,
+      adminsRes,
+    ];
+    const hasAnySuccess = allResponses.some((r) => !r.error);
+    if (!hasAnySuccess) {
+      const firstErr = allResponses.find((r) => r.error)?.error;
+      if (firstErr) {
+        console.warn('[Supabase] Échec de lecture:', firstErr.message);
+      }
+      return null;
+    }
 
     const result: {
       courses?: Course[];
@@ -490,9 +621,14 @@ ON CONFLICT (id) DO UPDATE SET
 `;
 
 export async function pushAdminUserToSupabase(user: AdminUser): Promise<{ success: boolean; error?: string }> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) {
+    return { success: false, error: keyIssue };
+  }
+
   const client = getSupabaseClient();
   if (!client) {
-    const msg = 'Supabase non configuré (URL ou clé anonyme manquante dans les paramètres).';
+    const msg = 'Supabase non configuré (URL ou clé publique manquante dans les paramètres).';
     console.warn(msg);
     return { success: false, error: msg };
   }
@@ -502,16 +638,27 @@ export async function pushAdminUserToSupabase(user: AdminUser): Promise<{ succes
 
     // 1. Detect which table exists: 'admin_users' or 'admins'
     let targetTable = 'admin_users';
-    let check = await client.from('admin_users').select('id').limit(1);
-    if (check.error && (check.error.code === '42P01' || check.error.message.includes('admin_users'))) {
-      const checkAdmins = await client.from('admins').select('id').limit(1);
-      if (!checkAdmins.error) {
-        targetTable = 'admins';
-      } else {
+    const check = await client.from('admin_users').select('id').limit(1);
+    if (check.error) {
+      if (check.error.code === '42P01' || check.error.message.includes('Could not find the table')) {
+        const checkAdmins = await client.from('admins').select('id').limit(1);
+        if (!checkAdmins.error) {
+          targetTable = 'admins';
+        } else if (checkAdmins.error.code === '42P01' || checkAdmins.error.message.includes('Could not find the table')) {
+          return {
+            success: false,
+            error: 'La table "admin_users" (ou "admins") n\'existe pas dans votre projet Supabase. Exécutez le script SQL dans Supabase SQL Editor.',
+          };
+        } else {
+          return { success: false, error: checkAdmins.error.message };
+        }
+      } else if (check.error.code === '42501') {
         return {
           success: false,
-          error: 'La table "admin_users" (ou "admins") n\'existe pas dans votre projet Supabase. Exécutez le script SQL dans Supabase SQL Editor.',
+          error: 'RLS Supabase actif sur "admin_users". Exécutez : ALTER TABLE public.admin_users DISABLE ROW LEVEL SECURITY;',
         };
+      } else {
+        return { success: false, error: check.error.message };
       }
     }
 
@@ -604,6 +751,12 @@ export async function pushAdminUserToSupabase(user: AdminUser): Promise<{ succes
       if (updRes.error) {
         return { success: false, error: updRes.error.message };
       }
+      if (!updRes.data || updRes.data.length === 0) {
+        return {
+          success: false,
+          error: `Aucune ligne mise à jour dans "${targetTable}". Vérifiez les politiques RLS : ALTER TABLE public.${targetTable} DISABLE ROW LEVEL SECURITY;`,
+        };
+      }
 
       console.log(`[Supabase] ✓ Mot de passe mis à jour dans "${targetTable}" pour l'utilisateur`, user.username);
       return { success: true };
@@ -619,9 +772,7 @@ export async function pushAdminUserToSupabase(user: AdminUser): Promise<{ succes
       updated_at: nowIso,
     };
 
-    // Include ID if it doesn't break UUID constraints
-    const isStandardUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user.id);
-    if (!user.id.startsWith('adm-') || !isStandardUuid) {
+    if (user.id) {
       insertPayload.id = user.id;
     }
 
@@ -749,11 +900,95 @@ export async function pushSettingsToSupabase(settings: SiteSettings) {
   }
 }
 
+export async function deleteAdminUserFromSupabase(
+  user: Pick<AdminUser, 'id' | 'username'>
+): Promise<{ success: boolean; error?: string }> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) {
+    return { success: false, error: keyIssue };
+  }
+
+  const client = getSupabaseClient();
+  if (!client) {
+    return {
+      success: false,
+      error: 'Supabase non configuré (URL ou clé publique manquante).',
+    };
+  }
+
+  try {
+    // 1. Detect table name: 'admin_users' or 'admins'
+    let targetTable = 'admin_users';
+    const check = await client.from('admin_users').select('id').limit(1);
+    if (check.error) {
+      if (check.error.code === '42P01' || check.error.message.includes('Could not find the table')) {
+        const checkAdmins = await client.from('admins').select('id').limit(1);
+        if (!checkAdmins.error) {
+          targetTable = 'admins';
+        } else {
+          return {
+            success: false,
+            error: 'La table "admin_users" (ou "admins") n\'existe pas dans Supabase.',
+          };
+        }
+      } else if (check.error.code === '42501') {
+        return {
+          success: false,
+          error: 'RLS Supabase actif sur "admin_users". Exécutez : ALTER TABLE public.admin_users DISABLE ROW LEVEL SECURITY;',
+        };
+      } else {
+        return { success: false, error: check.error.message };
+      }
+    }
+
+    // 2. Try deleting by id first
+    let delRes = await client.from(targetTable).delete().eq('id', user.id).select();
+    if (delRes.error) {
+      if (delRes.error.code === '42501') {
+        return {
+          success: false,
+          error: `Suppression bloquée par RLS sur "${targetTable}". Exécutez : ALTER TABLE public.${targetTable} DISABLE ROW LEVEL SECURITY; GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${targetTable} TO anon, authenticated;`,
+        };
+      }
+      // Invalid UUID syntax when querying id: fall back to username below
+      if (delRes.error.code !== '22P02') {
+        return { success: false, error: delRes.error.message };
+      }
+    }
+
+    // 3. Fallback: delete by username (or user_name) if id didn't match any row
+    if (delRes.error || !delRes.data || delRes.data.length === 0) {
+      let byUser = await client.from(targetTable).delete().eq('username', user.username).select();
+      if (byUser.error && byUser.error.message.includes('username')) {
+        byUser = await client.from(targetTable).delete().eq('user_name', user.username).select();
+      }
+      if (byUser.error) {
+        if (byUser.error.code === '42501') {
+          return {
+            success: false,
+            error: `Suppression bloquée par RLS sur "${targetTable}". Exécutez : ALTER TABLE public.${targetTable} DISABLE ROW LEVEL SECURITY; GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${targetTable} TO anon, authenticated;`,
+          };
+        }
+        return { success: false, error: byUser.error.message };
+      }
+    }
+
+    console.log(`[Supabase] ✓ Compte administrateur supprimé de "${targetTable}":`, user.username);
+    return { success: true };
+  } catch (e: any) {
+    console.error('Failed to delete admin user from Supabase', e);
+    return { success: false, error: e?.message || 'Erreur réseau inconnue' };
+  }
+}
+
 export async function deleteEntityFromSupabase(table: string, id: string) {
   const client = getSupabaseClient();
   if (!client) return;
   try {
-    await client.from(table).delete().eq('id', id);
+    const { error } = await client.from(table).delete().eq('id', id);
+    if (error) {
+      console.warn(`Failed to delete from ${table} in Supabase:`, error.message);
+    }
   } catch (e) {
     console.warn(`Failed to delete from ${table} in Supabase`, e);
   }
@@ -784,6 +1019,11 @@ export async function syncAllDataToSupabase(data: {
   settings: SiteSettings;
   adminUsers: AdminUser[];
 }): Promise<{ success: boolean; message: string }> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) {
+    return { success: false, message: keyIssue };
+  }
+
   const client = getSupabaseClient();
   if (!client) {
     return { success: false, message: 'Supabase non configuré.' };
@@ -944,8 +1184,18 @@ export async function syncAllDataToSupabase(data: {
 
     // 9. Admin Users
     if (data.adminUsers.length > 0) {
+      const adminErrors: string[] = [];
       for (const u of data.adminUsers) {
-        await pushAdminUserToSupabase(u);
+        const res = await pushAdminUserToSupabase(u);
+        if (!res.success && res.error) {
+          adminErrors.push(`${u.username}: ${res.error}`);
+        }
+      }
+      if (adminErrors.length > 0) {
+        return {
+          success: false,
+          message: `Synchronisation des comptes admin échouée : ${adminErrors[0]}`,
+        };
       }
     }
 
