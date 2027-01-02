@@ -930,6 +930,36 @@ export async function pushCourseToSupabase(course: Course): Promise<SupabaseWrit
   }
 }
 
+export async function pushCoursesBatchToSupabase(courses: Course[]): Promise<SupabaseWriteResult> {
+  const keyIssue = getSupabaseKeyIssue();
+  if (keyIssue) return { success: false, error: keyIssue };
+  const client = getSupabaseClient();
+  if (!client) return { success: false, error: 'Supabase non configuré.' };
+  try {
+    const payload = courses.map((course) => ({
+      id: course.id,
+      slug: course.slug,
+      category: course.category,
+      title: course.title,
+      short_desc: course.shortDesc,
+      full_desc: course.fullDesc,
+      price_dzd: course.priceDZD,
+      duration: course.duration,
+      image: course.image,
+      schedules: course.schedules,
+      objectives: course.objectives,
+      modules: course.modules,
+      instructor: course.instructor,
+      featured: course.featured || false,
+    }));
+    const { error } = await client.from('courses').upsert(payload).select();
+    if (error) return { success: false, error: formatSupabaseError('courses', error) };
+    return { success: true };
+  } catch (e: any) {
+    return { success: false, error: e?.message || 'Erreur réseau' };
+  }
+}
+
 export async function pushProductToSupabase(product: Product): Promise<SupabaseWriteResult> {
   const keyIssue = getSupabaseKeyIssue();
   if (keyIssue) return { success: false, error: keyIssue };
@@ -1170,7 +1200,10 @@ export async function syncAllDataToSupabase(data: {
         instructor: c.instructor,
         featured: c.featured || false,
       }));
-      await client.from('courses').upsert(coursesPayload);
+      const { error: coursesErr } = await client.from('courses').upsert(coursesPayload).select();
+      if (coursesErr) {
+        return { success: false, message: formatSupabaseError('courses', coursesErr) };
+      }
     }
 
     // 2. Products

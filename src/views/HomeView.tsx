@@ -1368,9 +1368,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <span className="block text-[10px] uppercase tracking-[0.14em] text-[#8E7132] mb-1">
                     {language === 'ar' ? 'الأستاذ المشرف' : 'Formateur'}
                   </span>
-                  <strong className="text-sm font-medium text-[#103B30]">
-                    {selectedCourseDetail.instructor.name}
-                  </strong>
+                  <div className="flex items-center gap-2">
+                    {(selectedCourseDetail.instructor.image || selectedCourseDetail.image) && (
+                      <img
+                        src={selectedCourseDetail.instructor.image || selectedCourseDetail.image}
+                        alt={selectedCourseDetail.instructor.name}
+                        referrerPolicy="no-referrer"
+                        className="w-7 h-7 rounded-full object-cover object-top border border-[#103B30]/20 shrink-0"
+                      />
+                    )}
+                    <strong className="text-sm font-medium text-[#103B30]">
+                      {selectedCourseDetail.instructor.name}
+                    </strong>
+                  </div>
                 </div>
                 <div className="p-4">
                   <span className="block text-[10px] uppercase tracking-[0.14em] text-[#8E7132] mb-1">

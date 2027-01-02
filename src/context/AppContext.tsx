@@ -37,6 +37,7 @@ import {
   pushMessageToSupabase,
   pushAdminUserToSupabase,
   pushCourseToSupabase,
+  pushCoursesBatchToSupabase,
   pushProductToSupabase,
   pushGalleryItemToSupabase,
   pushSettingsToSupabase,
@@ -173,6 +174,7 @@ interface AppContextType {
   deleteAdminUser: (id: string) => Promise<boolean>;
   resetToDemoData: () => void;
   syncAllToSupabase: () => Promise<{ success: boolean; message: string }>;
+  seedInitialCourses: () => Promise<boolean>;
   refreshFromSupabase: () => Promise<void>;
   clearSupabaseConfig: () => void;
   isSupabaseActive: boolean;
@@ -1066,6 +1068,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return res;
   };
 
+  const seedInitialCourses = async (): Promise<boolean> => {
+    if (isSupabaseConfigured()) {
+      const res = await pushCoursesBatchToSupabase(INITIAL_COURSES);
+      if (!res.success) {
+        showToast(`Échec Supabase : ${res.error}`, 'error');
+        return false;
+      }
+    }
+    setCourses((prev) => {
+      const map = new Map<string, Course>();
+      prev.forEach((c) => map.set(c.id, c));
+      INITIAL_COURSES.forEach((c) => map.set(c.id, c));
+      return Array.from(map.values());
+    });
+    showToast(`${INITIAL_COURSES.length} formations ajoutées et synchronisées avec Supabase.`, 'success');
+    return true;
+  };
+
   const resetToDemoData = () => {
     setCourses(INITIAL_COURSES);
     setProducts(INITIAL_PRODUCTS);
@@ -1139,6 +1159,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         deleteAdminUser,
         resetToDemoData,
         syncAllToSupabase,
+        seedInitialCourses,
         refreshFromSupabase,
         clearSupabaseConfig,
         isSupabaseActive,

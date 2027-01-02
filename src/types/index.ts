@@ -38,6 +38,7 @@ export interface Course {
     name: string;
     role: LocalizedString;
     experience: LocalizedString;
+    image?: string;
   };
   featured?: boolean;
 }

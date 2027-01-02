@@ -208,7 +208,7 @@ export const InstructorsTreeSection: React.FC<InstructorsTreeSectionProps> = ({
     course,
     name: course.instructor.name,
     specialty: overrideSpecialty || (course.title[language] || course.title.fr),
-    image: course.image,
+    image: course.instructor.image || course.image,
   });
 
   const crownNode = toNode(

@@ -32,6 +32,7 @@ import {
   Copy,
   Check,
   Code,
+  Upload,
 } from 'lucide-react';
 
 export const AdminView: React.FC = () => {
@@ -72,6 +73,7 @@ export const AdminView: React.FC = () => {
     deleteAdminUser,
     resetToDemoData,
     syncAllToSupabase,
+    seedInitialCourses,
     refreshFromSupabase,
     clearSupabaseConfig,
     isSupabaseActive,
@@ -97,6 +99,45 @@ export const AdminView: React.FC = () => {
   const [showSqlCode, setShowSqlCode] = useState(false);
   const [copiedSql, setCopiedSql] = useState(false);
   const [isSavingAdmin, setIsSavingAdmin] = useState(false);
+
+  const handleImageFileUpload = (
+    file: File | undefined,
+    onLoaded: (dataUrl: string) => void
+  ) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      if (!result) return;
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 900;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          onLoaded(canvas.toDataURL('image/jpeg', 0.82));
+        } else {
+          onLoaded(result);
+        }
+      };
+      img.onerror = () => onLoaded(result);
+      img.src = result;
+    };
+    reader.readAsDataURL(file);
+  };
 
   const savedKeyIssue = getSupabaseKeyIssue();
   const inputKeyType = detectSupabaseKeyType(supabaseKeyInput);
@@ -128,6 +169,7 @@ export const AdminView: React.FC = () => {
   const [isCreatingCourse, setIsCreatingCourse] = useState(false);
   const [isCreatingProduct, setIsCreatingProduct] = useState(false);
   const [isSavingEntity, setIsSavingEntity] = useState(false);
+  const [isSeedingCourses, setIsSeedingCourses] = useState(false);
   const [confirmDeleteEntity, setConfirmDeleteEntity] = useState<{
     type: 'registration' | 'order' | 'appointment' | 'course' | 'product' | 'gallery' | 'message';
     id: string;
@@ -1325,64 +1367,81 @@ export const AdminView: React.FC = () => {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setIsCreatingCourse(true);
-                setEditingCourse({
-                  id: 'course-' + Date.now(),
-                  slug: 'formation-' + Date.now(),
-                  category: 'culinary',
-                  title: {
-                    fr: '',
-                    ar: '',
-                    en: '',
-                  },
-                  shortDesc: {
-                    fr: 'Description synthétique de la nouvelle formation.',
-                    ar: 'وصف مختصر للدورة التكوينية.',
-                    en: 'Short summary of the training course.',
-                  },
-                  fullDesc: {
-                    fr: 'Programme détaillé de formation pratique en atelier à Mostaganem.',
-                    ar: 'برنامج تدريبي تطبيقي مفصل في ورشات مستغانم.',
-                    en: 'Full practical training syllabus in Mostaganem.',
-                  },
-                  image: '/images/hero_chef_kitchen_1794418831073.jpg',
-                  priceDZD: 35000,
-                  duration: {
-                    fr: '2 Mois',
-                    ar: 'شهران',
-                    en: '2 Months',
-                  },
-                  schedules: {
-                    fr: ['Matinée', 'Soirée', 'Weekend'],
-                    ar: ['صباحي', 'مسائي', 'نهاية الأسبوع'],
-                    en: ['Morning', 'Evening', 'Weekend'],
-                  },
-                  objectives: {
-                    fr: ['Objectif pratique 1', 'Objectif pratique 2'],
-                    ar: ['هدف تطبيقي 1', 'هدف تطبيقي 2'],
-                    en: ['Practical goal 1', 'Practical goal 2'],
-                  },
-                  modules: [
-                    {
-                      title: { fr: 'Module 1', ar: 'المحور 1', en: 'Module 1' },
-                      content: { fr: 'Contenu du module', ar: 'محتوى المحور', en: 'Module content' },
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={isSeedingCourses}
+                onClick={async () => {
+                  setIsSeedingCourses(true);
+                  await seedInitialCourses();
+                  setIsSeedingCourses(false);
+                }}
+                className="px-4 py-2 border border-[#103B30] text-[#103B30] hover:bg-[#F6F4ED] disabled:opacity-60 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isSeedingCourses ? 'animate-spin' : ''}`} />
+                <span>{isSeedingCourses ? 'Importation...' : 'Importer les 7 formations'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCreatingCourse(true);
+                  setEditingCourse({
+                    id: 'course-' + Date.now(),
+                    slug: 'formation-' + Date.now(),
+                    category: 'culinary',
+                    title: {
+                      fr: '',
+                      ar: '',
+                      en: '',
                     },
-                  ],
-                  instructor: {
-                    name: 'Chef Formateur',
-                    role: { fr: 'Chef Formateur', ar: 'مدرب رئيسي', en: 'Lead Instructor' },
-                    experience: { fr: '10 ans d’expérience', ar: '10 سنوات خبرة', en: '10 years experience' },
-                  },
-                });
-              }}
-              className="px-4 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Ajouter une formation</span>
-            </button>
+                    shortDesc: {
+                      fr: 'Description synthétique de la nouvelle formation.',
+                      ar: 'وصف مختصر للدورة التكوينية.',
+                      en: 'Short summary of the training course.',
+                    },
+                    fullDesc: {
+                      fr: 'Programme détaillé de formation pratique en atelier à Mostaganem.',
+                      ar: 'برنامج تدريبي تطبيقي مفصل في ورشات مستغانم.',
+                      en: 'Full practical training syllabus in Mostaganem.',
+                    },
+                    image: '/images/hero_chef_kitchen_1794418831073.jpg',
+                    priceDZD: 35000,
+                    duration: {
+                      fr: '2 Mois',
+                      ar: 'شهران',
+                      en: '2 Months',
+                    },
+                    schedules: {
+                      fr: ['Matinée', 'Soirée', 'Weekend'],
+                      ar: ['صباحي', 'مسائي', 'نهاية الأسبوع'],
+                      en: ['Morning', 'Evening', 'Weekend'],
+                    },
+                    objectives: {
+                      fr: ['Objectif pratique 1', 'Objectif pratique 2'],
+                      ar: ['هدف تطبيقي 1', 'هدف تطبيقي 2'],
+                      en: ['Practical goal 1', 'Practical goal 2'],
+                    },
+                    modules: [
+                      {
+                        title: { fr: 'Module 1', ar: 'المحور 1', en: 'Module 1' },
+                        content: { fr: 'Contenu du module', ar: 'محتوى المحور', en: 'Module content' },
+                      },
+                    ],
+                    instructor: {
+                      name: 'Chef Formateur',
+                      image: '/images/hero_chef_kitchen_1794418831073.jpg',
+                      role: { fr: 'Chef Formateur', ar: 'مدرب رئيسي', en: 'Lead Instructor' },
+                      experience: { fr: '10 ans d’expérience', ar: '10 سنوات خبرة', en: '10 years experience' },
+                    },
+                  });
+                }}
+                className="px-4 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Ajouter une formation</span>
+              </button>
+            </div>
           </div>
 
           <div className="overflow-x-auto">
@@ -1407,8 +1466,18 @@ export const AdminView: React.FC = () => {
                 )}
                 {courses.map((course) => (
                   <tr key={course.id} className="hover:bg-neutral-50/60 transition-colors">
-                    <td className="py-3.5 px-2 font-bold text-neutral-900">
-                      {course.title[language] || course.title.fr}
+                    <td className="py-3.5 px-2">
+                      <div className="flex items-center gap-2.5">
+                        <img
+                          src={course.image || '/images/hero_chef_kitchen_1794418831073.jpg'}
+                          alt={course.title.fr}
+                          referrerPolicy="no-referrer"
+                          className="w-10 h-10 object-cover bg-neutral-100 border border-neutral-200 shrink-0"
+                        />
+                        <span className="font-bold text-neutral-900">
+                          {course.title[language] || course.title.fr}
+                        </span>
+                      </div>
                     </td>
                     <td className="py-3.5 px-2 uppercase font-mono text-[11px] text-neutral-500">
                       {course.category}
@@ -1420,7 +1489,15 @@ export const AdminView: React.FC = () => {
                       {course.priceDZD} {t('dzd')}
                     </td>
                     <td className="py-3.5 px-2 text-neutral-600">
-                      {course.instructor.name}
+                      <div className="flex items-center gap-2">
+                        <img
+                          src={course.instructor.image || course.image || '/images/hero_chef_kitchen_1794418831073.jpg'}
+                          alt={course.instructor.name}
+                          referrerPolicy="no-referrer"
+                          className="w-8 h-8 rounded-full object-cover object-top bg-neutral-100 border border-neutral-200 shrink-0"
+                        />
+                        <span>{course.instructor.name}</span>
+                      </div>
                     </td>
                     <td className="py-3.5 px-2 text-right">
                       <div className="flex items-center justify-end gap-3">
@@ -1515,7 +1592,8 @@ export const AdminView: React.FC = () => {
                         <option value="culinary">Cuisine</option>
                         <option value="pastry">Pâtisserie</option>
                         <option value="pizza">Pizza</option>
-                        <option value="hair">Coiffure & Barber</option>
+                        <option value="hairdressing">Coiffure Femme</option>
+                        <option value="barber">Coiffure Homme / Barber</option>
                         <option value="it">Informatique</option>
                       </select>
                     </div>
@@ -1547,14 +1625,141 @@ export const AdminView: React.FC = () => {
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-neutral-600 font-semibold mb-1">Nom du formateur</label>
-                    <input
-                      type="text"
-                      value={editingCourse.instructor.name}
-                      onChange={(e) => setEditingCourse({ ...editingCourse, instructor: { ...editingCourse.instructor, name: e.target.value } })}
-                      className="w-full bg-white border-b border-neutral-300 py-1.5 text-neutral-900 focus:outline-none focus:border-[#103B30]"
-                    />
+                  {/* Photo de la formation */}
+                  <div className="pt-2 border-t border-neutral-100">
+                    <label className="block text-neutral-600 font-semibold mb-1.5">
+                      Photo de la formation
+                    </label>
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={editingCourse.image || '/images/hero_chef_kitchen_1794418831073.jpg'}
+                        alt="Aperçu formation"
+                        referrerPolicy="no-referrer"
+                        className="w-16 h-16 object-cover bg-neutral-100 border border-neutral-200 shrink-0"
+                      />
+                      <div className="flex-1 space-y-2 min-w-0">
+                        <input
+                          type="text"
+                          placeholder="/benzaza3.jpeg ou URL https://..."
+                          value={editingCourse.image}
+                          onChange={(e) =>
+                            setEditingCourse({ ...editingCourse, image: e.target.value })
+                          }
+                          className="w-full bg-white border-b border-neutral-300 py-1 text-neutral-900 font-mono text-[11px] focus:outline-none focus:border-[#103B30]"
+                        />
+                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#103B30]/30 hover:bg-[#F6F4ED] text-[#103B30] text-[11px] font-semibold cursor-pointer">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Importer une image</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              handleImageFileUpload(e.target.files?.[0], (dataUrl) => {
+                                setEditingCourse((prev) =>
+                                  prev ? { ...prev, image: dataUrl } : prev
+                                );
+                              });
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Formateur & Photo du formateur */}
+                  <div className="pt-2 border-t border-neutral-100 space-y-3">
+                    <div>
+                      <label className="block text-neutral-600 font-semibold mb-1">Nom du formateur</label>
+                      <input
+                        type="text"
+                        value={editingCourse.instructor.name}
+                        onChange={(e) =>
+                          setEditingCourse({
+                            ...editingCourse,
+                            instructor: { ...editingCourse.instructor, name: e.target.value },
+                          })
+                        }
+                        className="w-full bg-white border-b border-neutral-300 py-1.5 text-neutral-900 focus:outline-none focus:border-[#103B30]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-neutral-600 font-semibold mb-1.5">
+                        Photo du formateur
+                      </label>
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={
+                            editingCourse.instructor.image ||
+                            editingCourse.image ||
+                            '/images/hero_chef_kitchen_1794418831073.jpg'
+                          }
+                          alt="Aperçu formateur"
+                          referrerPolicy="no-referrer"
+                          className="w-16 h-16 rounded-full object-cover object-top bg-neutral-100 border border-neutral-200 shrink-0"
+                        />
+                        <div className="flex-1 space-y-2 min-w-0">
+                          <input
+                            type="text"
+                            placeholder="/amine.png ou URL https://..."
+                            value={editingCourse.instructor.image || ''}
+                            onChange={(e) =>
+                              setEditingCourse({
+                                ...editingCourse,
+                                instructor: {
+                                  ...editingCourse.instructor,
+                                  image: e.target.value,
+                                },
+                              })
+                            }
+                            className="w-full bg-white border-b border-neutral-300 py-1 text-neutral-900 font-mono text-[11px] focus:outline-none focus:border-[#103B30]"
+                          />
+                          <div className="flex flex-wrap items-center gap-2">
+                            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#103B30]/30 hover:bg-[#F6F4ED] text-[#103B30] text-[11px] font-semibold cursor-pointer">
+                              <Upload className="w-3.5 h-3.5" />
+                              <span>Choisir photo formateur</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) => {
+                                  handleImageFileUpload(e.target.files?.[0], (dataUrl) => {
+                                    setEditingCourse((prev) =>
+                                      prev
+                                        ? {
+                                            ...prev,
+                                            instructor: {
+                                              ...prev.instructor,
+                                              image: dataUrl,
+                                            },
+                                          }
+                                        : prev
+                                    );
+                                  });
+                                  e.target.value = '';
+                                }}
+                              />
+                            </label>
+                            {editingCourse.instructor.image && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setEditingCourse({
+                                    ...editingCourse,
+                                    instructor: { ...editingCourse.instructor, image: '' },
+                                  })
+                                }
+                                className="text-[11px] text-neutral-500 hover:text-red-600 cursor-pointer"
+                              >
+                                Retirer
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 

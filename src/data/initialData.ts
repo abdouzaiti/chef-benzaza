@@ -91,6 +91,7 @@ export const INITIAL_COURSES: Course[] = [
     ],
     instructor: {
       name: 'Chef Benzaza',
+      image: '/benzaza3.jpeg',
       role: {
         fr: 'Chef Fondateur & Maître Pâtissier Traditionnel',
         ar: 'الشيف المؤسس ومدرب الحلويات التقليدية',
@@ -182,6 +183,7 @@ export const INITIAL_COURSES: Course[] = [
     ],
     instructor: {
       name: 'Chef Wassim',
+      image: '/wassim.53.44.jpeg',
       role: {
         fr: 'Chef Formateur Pâtissier Exécutif',
         ar: 'شيف مدرب في صناعة الحلويات العصرية',
@@ -273,6 +275,7 @@ export const INITIAL_COURSES: Course[] = [
     ],
     instructor: {
       name: 'Chef Nounou',
+      image: '/nounou2.53.44.jpeg',
       role: {
         fr: 'Chef Cuisinier de Restauration',
         ar: 'شيف مطبخ واحترافي إدارة المطاعم',
@@ -364,6 +367,7 @@ export const INITIAL_COURSES: Course[] = [
     ],
     instructor: {
       name: 'Chef Benzaza',
+      image: '/benzaza2.jpeg',
       role: {
         fr: 'Chef Formateur Terroir & Tradition',
         ar: 'شيف مدرب في الطبخ التقليدي والتراث',
@@ -455,6 +459,7 @@ export const INITIAL_COURSES: Course[] = [
     ],
     instructor: {
       name: 'Chef Garraoui',
+      image: '/garraoui.jpeg',
       role: {
         fr: 'Maître Pizzaiolo & Expert Empâtements',
         ar: 'أستاذ خبير في صناعة البيتزا والتخمير',
@@ -547,6 +552,7 @@ export const INITIAL_COURSES: Course[] = [
     ],
     instructor: {
       name: 'Ammaria',
+      image: '/assets/aistudio/Ammaria_au_travail_chez_Chef_Benzaza_8a6f711b.png',
       role: {
         fr: 'Formatrice en Coiffure Femme',
         ar: 'مكوّنة في الحلاقة النسائية',
@@ -639,6 +645,7 @@ export const INITIAL_COURSES: Course[] = [
     ],
     instructor: {
       name: 'Coach Amine Chic Choc',
+      image: '/amine.png',
       role: {
         fr: 'Maître Barbier & Spécialiste Fade',
         ar: 'أستاذ حلاق متخصص في القصات العصرية والتدرج',

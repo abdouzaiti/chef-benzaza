@@ -150,7 +150,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenRegistra
               >
                 <div className="aspect-[4/4.2] bg-[#ECE8DB] overflow-hidden border-b border-[#103B30]/10">
                   <img
-                    src={c.image}
+                    src={c.instructor.image || c.image}
                     alt={c.instructor.name}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover object-top"
