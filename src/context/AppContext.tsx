@@ -630,14 +630,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast(`Connecté en tant que ${foundUser.adminName}`, 'success');
       return true;
     }
-    if (email.trim().toLowerCase() === 'admin@chefbenzaza.dz' && pass.trim() === 'admin123') {
-      const defaultAdmin = adminUsers[0] || INITIAL_ADMIN_USERS[0];
-      setCurrentAdminUser(defaultAdmin);
-      setIsAdminLoggedIn(true);
-      setStored('admin_auth', true);
-      showToast('Connecté avec succès en tant qu’administrateur', 'success');
-      return true;
-    }
     showToast(t('adminInvalidCredentials'), 'error');
     return false;
   };

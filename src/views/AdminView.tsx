@@ -88,8 +88,8 @@ export const AdminView: React.FC = () => {
   } = useApp();
 
   // Login form state
-  const [email, setEmail] = useState('admin@chefbenzaza.dz');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
   // Supabase credentials & real-time sync state
   const [supabaseUrlInput, setSupabaseUrlInput] = useState(() => getSavedSupabaseCredentials().url);
@@ -313,7 +313,10 @@ export const AdminView: React.FC = () => {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              adminLogin(email, password);
+              if (adminLogin(email, password)) {
+                setEmail('');
+                setPassword('');
+              }
             }}
             className="space-y-4 pt-2"
           >
@@ -322,8 +325,9 @@ export const AdminView: React.FC = () => {
                 {t('adminEmail')}
               </label>
               <input
-                type="email"
+                type="text"
                 required
+                autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-[#FFFFFF] border-b-2 border-[#103B30] px-1 py-2 text-sm text-[#10241E] focus:outline-none"
@@ -337,14 +341,11 @@ export const AdminView: React.FC = () => {
               <input
                 type="password"
                 required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full bg-[#FFFFFF] border-b-2 border-[#103B30] px-1 py-2 text-sm text-[#10241E] focus:outline-none"
               />
-            </div>
-
-            <div className="text-[11px] text-[#525E58] pt-1">
-              Identifiants de démonstration : <strong>admin@chefbenzaza.dz</strong> / <strong>admin123</strong>
             </div>
 
             <button
