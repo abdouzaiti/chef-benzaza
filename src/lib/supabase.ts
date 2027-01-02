@@ -418,11 +418,11 @@ export async function fetchAllDataFromSupabase() {
         customerName: o.customer_name || '',
         customerPhone: o.customer_phone || '',
         deliveryType: o.delivery_type === 'pickup' ? 'pickup' : 'delivery',
-        address: o.address,
-        wilaya: o.wilaya,
-        commune: o.commune,
-        notes: o.notes,
-        paymentMethod: o.payment_method || 'cash_on_delivery',
+        address: o.address || '',
+        wilaya: o.wilaya || 'Mostaganem',
+        commune: o.commune || '',
+        notes: o.notes || '',
+        paymentMethod: o.payment_method === 'pickup_cash' ? 'pickup_cash' : 'cod',
         status: mapOrderStatus(o.status),
         createdAt: o.created_at || new Date().toISOString(),
       }));
@@ -591,25 +591,26 @@ export async function pushOrderToSupabase(order: Order): Promise<SupabaseWriteRe
   if (keyIssue) return { success: false, error: keyIssue };
   const client = getSupabaseClient();
   if (!client) return { success: false, error: 'Supabase non configuré.' };
+  const payload = {
+    id: order.id,
+    order_code: order.orderCode,
+    items: order.items,
+    subtotal: order.subtotal,
+    delivery_fee: order.deliveryFee,
+    total: order.total,
+    customer_name: order.customerName,
+    customer_phone: order.customerPhone,
+    delivery_type: order.deliveryType,
+    address: order.address || null,
+    wilaya: order.wilaya || 'Mostaganem',
+    commune: order.commune || '',
+    notes: order.notes || null,
+    payment_method: order.paymentMethod,
+    status: order.status,
+    created_at: order.createdAt,
+  };
   try {
-    const { error } = await client.from('orders').upsert({
-      id: order.id,
-      order_code: order.orderCode,
-      items: order.items,
-      subtotal: order.subtotal,
-      delivery_fee: order.deliveryFee,
-      total: order.total,
-      customer_name: order.customerName,
-      customer_phone: order.customerPhone,
-      delivery_type: order.deliveryType,
-      address: order.address,
-      wilaya: order.wilaya,
-      commune: order.commune,
-      notes: order.notes,
-      payment_method: order.paymentMethod,
-      status: order.status,
-      created_at: order.createdAt,
-    });
+    const { error } = await client.from('orders').upsert(payload).select();
     if (error) return { success: false, error: formatSupabaseError('orders', error) };
     return { success: true };
   } catch (e: any) {

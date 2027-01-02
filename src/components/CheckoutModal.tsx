@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { X, CheckCircle, Printer, ShoppingBag, Truck, Store } from 'lucide-react';
+import { X, CheckCircle, Printer, ShoppingBag, Truck, Store, Loader2 } from 'lucide-react';
 import { Order } from '../types';
 
 interface CheckoutModalProps {
@@ -19,18 +19,23 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
   const [notes, setNotes] = useState('');
 
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<{
     customerName?: string;
     customerPhone?: string;
     address?: string;
+    submit?: string;
   }>({});
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const newErrors: { customerName?: string; customerPhone?: string; address?: string } = {};
+    const newErrors: { customerName?: string; customerPhone?: string; address?: string; submit?: string } = {};
 
+    if (cart.length === 0) {
+      newErrors.submit = 'Votre panier est vide. Ajoutez au moins un produit avant de commander.';
+    }
     if (!customerName.trim()) newErrors.customerName = t('requiredField');
     if (!customerPhone.trim()) {
       newErrors.customerPhone = t('requiredField');
@@ -46,7 +51,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
       return;
     }
 
-    const order = createOrder({
+    setErrors({});
+    setIsSubmitting(true);
+    const result = await createOrder({
       customerName: customerName.trim(),
       customerPhone: customerPhone.trim(),
       deliveryType,
@@ -56,8 +63,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
       notes: notes.trim() || undefined,
       paymentMethod: deliveryType === 'delivery' ? 'cod' : 'pickup_cash',
     });
+    setIsSubmitting(false);
 
-    setConfirmedOrder(order);
+    if (!result.success || !result.order) {
+      setErrors({
+        submit:
+          result.error ||
+          "Impossible d'enregistrer votre commande dans la base de données.",
+      });
+      return;
+    }
+
+    setConfirmedOrder(result.order);
   };
 
   const handlePrint = () => {
@@ -389,11 +406,19 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
                 </div>
               </div>
 
+              {errors.submit && (
+                <div className="p-3 bg-red-50 border border-red-200 text-red-800 text-xs font-medium">
+                  {errors.submit}
+                </div>
+              )}
+
               <button
                 type="submit"
-                className="w-full py-3.5 bg-[#103B30] hover:bg-[#0A261E] text-[#F6F4ED] font-semibold text-xs uppercase tracking-[0.16em] transition-colors cursor-pointer"
+                disabled={isSubmitting}
+                className="w-full py-3.5 bg-[#103B30] hover:bg-[#0A261E] disabled:opacity-60 text-[#F6F4ED] font-semibold text-xs uppercase tracking-[0.16em] transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
-                {t('confirmOrder')}
+                {isSubmitting && <Loader2 className="w-4 h-4 text-[#B99A53] animate-spin" />}
+                <span>{isSubmitting ? 'Envoi en cours...' : t('confirmOrder')}</span>
               </button>
             </form>
           )}

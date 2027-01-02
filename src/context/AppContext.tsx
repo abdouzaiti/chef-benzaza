@@ -116,7 +116,7 @@ interface AppContextType {
     commune: string;
     notes?: string;
     paymentMethod: 'cod' | 'pickup_cash';
-  }) => Order;
+  }) => Promise<{ success: boolean; order?: Order; error?: string }>;
 
   createAppointment: (bookingData: {
     serviceId: string;
@@ -466,7 +466,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return { success: true, registration: newReg };
   };
 
-  const createOrder = (orderData: {
+  const createOrder = async (orderData: {
     customerName: string;
     customerPhone: string;
     deliveryType: 'delivery' | 'pickup';
@@ -475,7 +475,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     commune: string;
     notes?: string;
     paymentMethod: 'cod' | 'pickup_cash';
-  }): Order => {
+  }): Promise<{ success: boolean; order?: Order; error?: string }> => {
     const code = `CMD-2027-${Math.floor(1000 + Math.random() * 9000)}`;
     const fee = orderData.deliveryType === 'pickup' ? 0 : deliveryFee;
 
@@ -504,6 +504,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       createdAt: new Date().toISOString(),
     };
 
+    if (isSupabaseConfigured()) {
+      const res = await pushOrderToSupabase(newOrder);
+      if (!res.success) {
+        const errMsg = res.error || 'Erreur lors de la sauvegarde de la commande dans Supabase.';
+        showToast(errMsg, 'error');
+        return { success: false, error: errMsg };
+      }
+    }
+
     // Deduct stock
     setProducts((prev) =>
       prev.map((p) => {
@@ -516,11 +525,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
 
     setOrders((prev) => [newOrder, ...prev]);
-    pushOrderToSupabase(newOrder);
     clearCart();
     setIsCartOpen(false);
     showToast(t('orderSuccessTitle') + ` (${code})`, 'success');
-    return newOrder;
+    return { success: true, order: newOrder };
   };
 
   const createAppointment = (bookingData: {

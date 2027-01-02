@@ -120,6 +120,7 @@ export const AdminView: React.FC = () => {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [editingAdmin, setEditingAdmin] = useState<AdminUser | null>(null);
   const [viewingRegistration, setViewingRegistration] = useState<Registration | null>(null);
+  const [viewingOrder, setViewingOrder] = useState<Order | null>(null);
   const [isCreatingAdmin, setIsCreatingAdmin] = useState(false);
   const [adminFormError, setAdminFormError] = useState<string | null>(null);
   const [confirmDeleteAdmin, setConfirmDeleteAdmin] = useState<AdminUser | null>(null);
@@ -1098,11 +1099,11 @@ export const AdminView: React.FC = () => {
             <table className="w-full text-left text-xs">
               <thead className="border-b-2 border-[#103B30] text-[#103B30] font-bold uppercase tracking-wider text-[11px]">
                 <tr>
-                  <th className="py-3 px-2">N° Commande</th>
-                  <th className="py-3 px-2">Client & Contact</th>
+                  <th className="py-3 px-2 whitespace-nowrap">N° & Date</th>
+                  <th className="py-3 px-2">Client & Livraison</th>
                   <th className="py-3 px-2">Articles</th>
                   <th className="py-3 px-2">Total DZD</th>
-                  <th className="py-3 px-2">Mode Réception</th>
+                  <th className="py-3 px-2">Mode & Paiement</th>
                   <th className="py-3 px-2">Statut</th>
                   <th className="py-3 px-2 text-right">Actions</th>
                 </tr>
@@ -1116,31 +1117,60 @@ export const AdminView: React.FC = () => {
                   </tr>
                 )}
                 {orders.map((ord) => (
-                  <tr key={ord.id} className="hover:bg-neutral-50/60 transition-colors">
-                    <td className="py-3.5 px-2 font-mono font-bold text-[#8E7132]">
-                      {ord.orderCode}
+                  <tr key={ord.id} className="hover:bg-neutral-50/60 transition-colors align-top">
+                    <td className="py-3.5 px-2 whitespace-nowrap">
+                      <span className="font-mono font-bold text-[#8E7132] block">
+                        {ord.orderCode}
+                      </span>
+                      <span className="text-[10px] text-neutral-400 block mt-0.5">
+                        {ord.createdAt ? new Date(ord.createdAt).toLocaleDateString('fr-FR') : '—'}
+                      </span>
                     </td>
-                    <td className="py-3.5 px-2">
+                    <td className="py-3.5 px-2 space-y-0.5 max-w-[240px]">
                       <strong className="block text-neutral-900">{ord.customerName}</strong>
-                      <span className="font-mono text-neutral-500 block">{ord.customerPhone}</span>
-                      {ord.deliveryType === 'delivery' && (
+                      <span className="font-mono text-neutral-600 block">{ord.customerPhone}</span>
+                      {ord.deliveryType === 'delivery' ? (
                         <span className="text-[11px] text-neutral-500 block">
-                          {ord.commune} · {ord.address}
+                          {[ord.address, ord.commune, ord.wilaya].filter(Boolean).join(', ')}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-neutral-500 block">
+                          Retrait à l&apos;École (Mostaganem)
+                        </span>
+                      )}
+                      {ord.notes && (
+                        <span className="text-[10px] text-[#8E7132] italic block">
+                          Note: {ord.notes}
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-2 text-neutral-700">
+                    <td className="py-3.5 px-2 text-neutral-700 space-y-0.5">
                       {ord.items.map((it, idx) => (
                         <div key={idx} className="text-[11px]">
-                          {it.quantity}x {it.name}
+                          <strong className="font-mono">{it.quantity}x</strong> {it.name}{' '}
+                          <span className="text-neutral-400 font-mono">
+                            ({it.unitPrice * it.quantity} {t('dzd')})
+                          </span>
                         </div>
                       ))}
                     </td>
-                    <td className="py-3.5 px-2 font-mono font-bold text-[#103B30]">
-                      {ord.total} {t('dzd')}
+                    <td className="py-3.5 px-2 whitespace-nowrap">
+                      <strong className="font-mono font-bold text-[#103B30] block">
+                        {ord.total} {t('dzd')}
+                      </strong>
+                      <span className="text-[10px] text-neutral-400 font-mono block">
+                        {ord.subtotal} + {ord.deliveryFee === 0 ? 'Gratuit' : ord.deliveryFee} livr.
+                      </span>
                     </td>
-                    <td className="py-3.5 px-2 text-neutral-700">
-                      {ord.deliveryType === 'delivery' ? 'Livraison' : 'Retrait École'}
+                    <td className="py-3.5 px-2 text-neutral-700 whitespace-nowrap">
+                      <span className="block font-medium">
+                        {ord.deliveryType === 'delivery' ? 'Livraison' : 'Retrait École'}
+                      </span>
+                      <span className="text-[10px] text-neutral-500 block">
+                        {ord.paymentMethod === 'cod'
+                          ? 'Espèces livraison'
+                          : 'Espèces retrait'}
+                      </span>
                     </td>
                     <td className="py-3.5 px-2">
                       <select
@@ -1157,21 +1187,31 @@ export const AdminView: React.FC = () => {
                         <option value="cancelled">Annulé</option>
                       </select>
                     </td>
-                    <td className="py-3.5 px-2 text-right">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setConfirmDeleteEntity({
-                            type: 'order',
-                            id: ord.id,
-                            label: `la commande ${ord.orderCode} (${ord.customerName})`,
-                          })
-                        }
-                        className="text-neutral-400 hover:text-red-600 transition-colors cursor-pointer"
-                        title="Supprimer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                    <td className="py-3.5 px-2 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setViewingOrder(ord)}
+                          className="text-neutral-500 hover:text-[#103B30] transition-colors cursor-pointer"
+                          title="Voir le détail de la commande"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfirmDeleteEntity({
+                              type: 'order',
+                              id: ord.id,
+                              label: `la commande ${ord.orderCode} (${ord.customerName})`,
+                            })
+                          }
+                          className="text-neutral-400 hover:text-red-600 transition-colors cursor-pointer"
+                          title="Supprimer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -2436,6 +2476,142 @@ export const AdminView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewingRegistration(null)}
+                className="px-5 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider cursor-pointer"
+              >
+                Fermer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Full Order Detail Modal */}
+      {viewingOrder && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white text-[#10241E] w-full max-w-xl p-6 space-y-5 shadow-xl">
+            <div className="flex justify-between items-start pb-3 border-b border-[#103B30]/20">
+              <div>
+                <span className="text-[11px] font-mono font-bold text-[#8E7132] uppercase tracking-wider">
+                  {viewingOrder.orderCode}
+                </span>
+                <h3 className="text-lg font-bold font-display text-[#103B30] mt-0.5">
+                  Détail de la Commande
+                </h3>
+                <span className="text-[11px] text-neutral-400">
+                  Passée le{' '}
+                  {viewingOrder.createdAt
+                    ? new Date(viewingOrder.createdAt).toLocaleString('fr-FR')
+                    : '—'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewingOrder(null)}
+                className="text-neutral-400 hover:text-neutral-800 text-lg cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <span className="text-[10px] uppercase text-neutral-400 block">Client</span>
+                  <strong className="text-neutral-900">{viewingOrder.customerName}</strong>
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase text-neutral-400 block">Téléphone</span>
+                  <strong className="text-neutral-900 font-mono">{viewingOrder.customerPhone}</strong>
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase text-neutral-400 block">Mode de réception</span>
+                  <strong className="text-neutral-900">
+                    {viewingOrder.deliveryType === 'delivery'
+                      ? 'Livraison à domicile'
+                      : 'Retrait à l’École'}
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase text-neutral-400 block">Paiement</span>
+                  <strong className="text-neutral-900">
+                    {viewingOrder.paymentMethod === 'cod'
+                      ? 'Espèces à la livraison'
+                      : 'Espèces au retrait'}
+                  </strong>
+                </div>
+                <div className="sm:col-span-2">
+                  <span className="text-[10px] uppercase text-neutral-400 block">Adresse / Commune</span>
+                  <strong className="text-neutral-900">
+                    {[viewingOrder.address, viewingOrder.commune, viewingOrder.wilaya]
+                      .filter(Boolean)
+                      .join(', ') || '—'}
+                  </strong>
+                </div>
+                {viewingOrder.notes && (
+                  <div className="sm:col-span-2">
+                    <span className="text-[10px] uppercase text-neutral-400 block">
+                      Instructions de livraison
+                    </span>
+                    <p className="text-neutral-800 mt-0.5">{viewingOrder.notes}</p>
+                  </div>
+                )}
+              </div>
+
+              <div className="border-t border-neutral-100 pt-3 space-y-2">
+                <h4 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8E7132]">
+                  Articles commandés
+                </h4>
+                {viewingOrder.items.map((it, idx) => (
+                  <div key={idx} className="flex justify-between items-center gap-2 py-1 border-b border-neutral-50">
+                    <span className="text-neutral-800">
+                      <strong className="font-mono">{it.quantity}x</strong> {it.name}
+                    </span>
+                    <span className="font-mono text-neutral-700">
+                      {it.unitPrice * it.quantity} {t('dzd')}
+                    </span>
+                  </div>
+                ))}
+                <div className="flex justify-between text-neutral-500 pt-1">
+                  <span>Sous-total</span>
+                  <span className="font-mono">{viewingOrder.subtotal} {t('dzd')}</span>
+                </div>
+                <div className="flex justify-between text-neutral-500">
+                  <span>Frais de livraison</span>
+                  <span className="font-mono">
+                    {viewingOrder.deliveryFee === 0
+                      ? 'Gratuit'
+                      : `${viewingOrder.deliveryFee} ${t('dzd')}`}
+                  </span>
+                </div>
+                <div className="flex justify-between text-sm font-bold text-[#103B30] pt-2 border-t border-neutral-200">
+                  <span>Total</span>
+                  <span className="font-mono">{viewingOrder.total} {t('dzd')}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 flex items-center justify-between border-t border-neutral-100">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="text-neutral-500">Statut :</span>
+                <select
+                  value={viewingOrder.status}
+                  onChange={(e) => {
+                    const nextStatus = e.target.value as Order['status'];
+                    updateOrderStatus(viewingOrder.id, nextStatus);
+                    setViewingOrder((prev) => (prev ? { ...prev, status: nextStatus } : null));
+                  }}
+                  className="text-xs font-semibold py-1 px-2 border-b border-[#103B30] bg-white cursor-pointer"
+                >
+                  <option value="pending">En attente</option>
+                  <option value="preparing">En préparation</option>
+                  <option value="in_delivery">En livraison</option>
+                  <option value="delivered">Livré</option>
+                  <option value="cancelled">Annulé</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewingOrder(null)}
                 className="px-5 py-2 bg-[#103B30] hover:bg-[#0A261E] text-white font-bold text-xs uppercase tracking-wider cursor-pointer"
               >
                 Fermer
