@@ -1584,11 +1584,30 @@ html[dir="rtl"] .animate-reg-step-back {
 }
 
 .animate-ann-cloud-float {
-  animation: annCloudFloat 5.2s ease-in-out infinite;
+  animation: annCloudFloatMobile 5.2s ease-in-out infinite;
+}
+
+@media (min-width: 640px) {
+  .animate-ann-cloud-float {
+    animation-name: annCloudFloat;
+  }
+}
+
+.animate-ann-cloud-stroke {
+  animation: annCloudStroke 5.2s ease-in-out infinite;
 }
 
 .animate-ann-cloud-shadow {
   animation: annCloudShadow 5.2s ease-in-out infinite;
+}
+
+@keyframes annCloudFloatMobile {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 
 @keyframes annCloudFloat {
@@ -1600,14 +1619,23 @@ html[dir="rtl"] .animate-reg-step-back {
   }
 }
 
+@keyframes annCloudStroke {
+  0%, 100% {
+    stroke-opacity: 0.5;
+  }
+  50% {
+    stroke-opacity: 0.88;
+  }
+}
+
 @keyframes annCloudShadow {
   0%, 100% {
     transform: scaleX(1);
-    opacity: 0.75;
+    opacity: 0.72;
   }
   50% {
-    transform: scaleX(0.82);
-    opacity: 0.38;
+    transform: scaleX(0.84);
+    opacity: 0.36;
   }
 }
 
@@ -2186,6 +2214,7 @@ html[dir="rtl"] .animate-reg-step-back {
   .animate-sf-old-btn-nudge,
   .animate-ann-sheen,
   .animate-ann-cloud-float,
+  .animate-ann-cloud-stroke,
   .animate-ann-cloud-shadow,
   .animate-sf-push-brace,
   .animate-sf-push-leg-back,

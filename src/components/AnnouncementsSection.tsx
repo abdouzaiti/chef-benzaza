@@ -210,9 +210,17 @@ const OldManCaneStick: React.FC<{
   );
 };
 
-// Wide billowing horizontal cloud silhouette (viewBox 0 0 1200 560) wrapping the entire announcement
+// Wide billowing horizontal cloud silhouette for desktop (lg+)
 const WIDE_CLOUD_PATH =
   'M 155,492 C 74,492 24,432 34,352 C 8,284 36,200 108,176 C 122,94 214,38 320,62 C 384,12 496,12 562,62 C 638,16 760,20 822,74 C 912,48 1018,86 1048,168 C 1138,178 1190,256 1166,336 C 1188,412 1134,490 1042,492 C 986,536 882,538 824,500 C 756,542 642,542 574,502 C 504,544 390,542 326,502 C 266,540 194,536 155,492 Z';
+
+// Balanced billowing cloud silhouette for tablets (sm -> lg)
+const TABLET_CLOUD_PATH =
+  'M 118,735 C 52,732 16,668 28,596 C 6,522 14,442 34,376 C 12,302 22,216 58,158 C 72,82 148,30 232,48 C 296,12 396,12 458,48 C 542,16 648,44 684,126 C 744,158 762,244 736,320 C 758,392 752,474 726,542 C 746,618 712,718 626,734 C 570,774 476,776 420,740 C 360,778 264,778 206,740 C 170,762 138,756 118,735 Z';
+
+// Tall billowing vertical cloud silhouette for mobile phones (< sm)
+const MOBILE_CLOUD_PATH =
+  'M 82,704 C 34,700 10,644 20,578 C 4,514 8,442 22,380 C 6,312 12,238 30,178 C 28,104 82,42 152,50 C 194,14 266,14 304,54 C 364,44 410,104 398,176 C 414,238 416,312 400,380 C 416,446 414,522 396,586 C 412,648 378,704 328,706 C 286,744 226,746 196,712 C 160,746 112,742 82,704 Z';
 
 export const AnnouncementsSection: React.FC = () => {
   const { announcements, language, isRtl } = useApp();
@@ -237,8 +245,8 @@ export const AnnouncementsSection: React.FC = () => {
   const triggerLabel = language === 'ar' ? 'متابعة الإعلان' : 'Suivre le lien';
 
   return (
-    <section className="relative py-16 sm:py-24 bg-[#FFFFFF] border-y border-[#103B30]/10 overflow-hidden">
-      <div className="relative z-10 max-w-[1200px] mx-auto px-5 sm:px-8 space-y-8">
+    <section className="relative py-14 sm:py-20 lg:py-24 bg-[#FFFFFF] border-y border-[#103B30]/10 overflow-x-clip">
+      <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-8 space-y-6 sm:space-y-8">
         {/* Clean Minimal Section Header on pure white */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
@@ -246,7 +254,7 @@ export const AnnouncementsSection: React.FC = () => {
               <span className="w-8 h-[1px] bg-[#B99A53]" aria-hidden="true" />
               <span>{language === 'ar' ? 'إعلانات الأكاديمية' : 'Annonces Officielles'}</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-medium font-display text-[#103B30] leading-tight">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-medium font-display text-[#103B30] leading-tight">
               {language === 'ar' ? 'آخر الأخبار والعروض' : 'À la Une de l’École'}
             </h2>
           </div>
@@ -276,10 +284,62 @@ export const AnnouncementsSection: React.FC = () => {
           )}
         </div>
 
-        {/* Floating Cloud (Nuage) Announcement Article */}
-        <div className="relative">
-          <article className="animate-ann-cloud-float relative px-7 py-10 sm:px-14 sm:py-14 lg:px-24 lg:py-20 bg-[#FFFFFF] lg:bg-transparent rounded-[44px] lg:rounded-none border border-[#B99A53]/55 lg:border-0 shadow-[0_20px_48px_-18px_rgba(16,59,48,0.16)] lg:shadow-none">
-            {/* Wide billowing cloud SVG border wrapping the entire article on desktop */}
+        {/* Floating Responsive Cloud (Nuage) Announcement Article */}
+        <div className="relative py-2">
+          <article className="animate-ann-cloud-float relative px-9 py-16 sm:px-16 sm:py-20 lg:px-20 lg:py-16 xl:px-24 xl:py-20">
+            {/* Mobile Cloud SVG Border (< sm) */}
+            <svg
+              viewBox="0 0 420 760"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="block sm:hidden pointer-events-none absolute inset-0 w-full h-full drop-shadow-[0_18px_32px_rgba(16,59,48,0.12)]"
+            >
+              <path
+                d={MOBILE_CLOUD_PATH}
+                fill="#FFFFFF"
+                stroke="#B99A53"
+                strokeWidth="1.9"
+                vectorEffect="non-scaling-stroke"
+                className="animate-ann-cloud-stroke"
+              />
+              <path
+                d={MOBILE_CLOUD_PATH}
+                fill="none"
+                stroke="#103B30"
+                strokeWidth="1"
+                strokeOpacity="0.1"
+                transform="translate(12 16) scale(0.945 0.955)"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+
+            {/* Tablet Cloud SVG Border (sm -> lg) */}
+            <svg
+              viewBox="0 0 760 790"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="hidden sm:block lg:hidden pointer-events-none absolute inset-0 w-full h-full drop-shadow-[0_20px_38px_rgba(16,59,48,0.12)]"
+            >
+              <path
+                d={TABLET_CLOUD_PATH}
+                fill="#FFFFFF"
+                stroke="#B99A53"
+                strokeWidth="2"
+                vectorEffect="non-scaling-stroke"
+                className="animate-ann-cloud-stroke"
+              />
+              <path
+                d={TABLET_CLOUD_PATH}
+                fill="none"
+                stroke="#103B30"
+                strokeWidth="1"
+                strokeOpacity="0.1"
+                transform="translate(18 18) scale(0.952 0.955)"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+
+            {/* Desktop Wide Cloud SVG Border (lg+) */}
             <svg
               viewBox="0 0 1200 560"
               preserveAspectRatio="none"
@@ -290,9 +350,9 @@ export const AnnouncementsSection: React.FC = () => {
                 d={WIDE_CLOUD_PATH}
                 fill="#FFFFFF"
                 stroke="#B99A53"
-                strokeWidth="2.2"
-                strokeOpacity="0.65"
+                strokeWidth="2.1"
                 vectorEffect="non-scaling-stroke"
+                className="animate-ann-cloud-stroke"
               />
               <path
                 d={WIDE_CLOUD_PATH}
@@ -305,10 +365,10 @@ export const AnnouncementsSection: React.FC = () => {
               />
             </svg>
 
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-9 lg:gap-10 xl:gap-12 items-center">
               {/* Column 1: Photo with exact Boutique article arched double-line border */}
               <div className="lg:col-span-5 flex justify-center">
-                <div className="group relative w-full max-w-[330px] bg-[#FFFFFF] border border-[#103B30]/20 rounded-t-[170px] rounded-b-[28px] p-3 transition-all duration-300 hover:border-[#B99A53]">
+                <div className="group relative w-full max-w-[260px] sm:max-w-[320px] lg:max-w-[330px] bg-[#FFFFFF] border border-[#103B30]/20 rounded-t-[170px] rounded-b-[28px] p-2.5 sm:p-3 transition-all duration-300 hover:border-[#B99A53]">
                   <div className="border border-[#B99A53]/45 rounded-t-[158px] rounded-b-[20px] p-3 sm:p-4 bg-[#F6F4ED]/35">
                     <div className="aspect-[4/3.6] rounded-t-[146px] rounded-b-lg bg-[#ECE8DB] overflow-hidden border border-[#103B30]/12">
                       {current.image ? (
