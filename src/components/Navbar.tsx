@@ -53,7 +53,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   const handleNavClick = (viewId: string) => {
     onNavigate(viewId);
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (viewId !== 'courses') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const isTransparentTop = isHome && !isScrolled && !mobileMenuOpen;

@@ -20,7 +20,7 @@
   html, body {
     scroll-behavior: smooth;
     font-family: var(--font-body);
-    background-color: var(--color-ivory);
+    background-color: #FFFFFF;
     color: var(--color-ink);
     overflow-x: clip;
     max-width: 100%;
@@ -60,7 +60,7 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F6F4ED;
+  background: #FFFFFF;
 }
 ::-webkit-scrollbar-thumb {
   background: #B99A53;

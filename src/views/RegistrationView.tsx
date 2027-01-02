@@ -96,7 +96,7 @@ export const RegistrationView: React.FC<RegistrationViewProps> = ({
     : undefined;
 
   return (
-    <div className="bg-[#F6F4ED] text-[#10241E] py-12 sm:py-16 min-h-[calc(100vh-100px)]">
+    <div className="bg-[#FFFFFF] text-[#10241E] py-12 sm:py-16 min-h-[calc(100vh-100px)]">
       <div className="max-w-[1160px] mx-auto px-5 sm:px-8 space-y-10 sm:space-y-12">
         {/* Page Header */}
         <header className="pb-8 border-b border-[#103B30]/14 flex flex-col lg:flex-row lg:items-end justify-between gap-6">

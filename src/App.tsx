@@ -16,7 +16,6 @@ import { IntroSplash } from './components/IntroSplash';
 
 import { HomeView } from './views/HomeView';
 import { AboutView } from './views/AboutView';
-import { CoursesView } from './views/CoursesView';
 import { StoreView } from './views/StoreView';
 import { SalonView } from './views/SalonView';
 import { GalleryView } from './views/GalleryView';
@@ -36,6 +35,23 @@ const MainLayout: React.FC = () => {
 
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [selectedServiceForBooking, setSelectedServiceForBooking] = useState<string | undefined>(undefined);
+
+  const handleNavigate = (view: string) => {
+    if (view === 'courses') {
+      const scrollToFormations = () => {
+        const el = document.getElementById('home-formations-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      if (currentView !== 'home') {
+        setCurrentView('home');
+        window.setTimeout(scrollToFormations, 120);
+      } else {
+        scrollToFormations();
+      }
+      return;
+    }
+    setCurrentView(view);
+  };
 
   const handleOpenRegistration = (courseId?: string) => {
     setSelectedCourseForReg(courseId);
@@ -60,7 +76,7 @@ const MainLayout: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#F6F4ED] text-[#10241E]">
+    <div className="relative min-h-screen flex flex-col bg-[#FFFFFF] text-[#10241E]">
       {/* Intro Splash Overlay with smooth logo flight to top-left header */}
       {showSplash && (
         <IntroSplash
@@ -72,7 +88,7 @@ const MainLayout: React.FC = () => {
       {/* Navbar with 3-zone contract */}
       <Navbar
         currentView={currentView}
-        onNavigate={setCurrentView}
+        onNavigate={handleNavigate}
         onOpenRegistration={() => handleOpenRegistration()}
         isLogoHidden={isHeaderLogoHidden}
       />
@@ -81,7 +97,7 @@ const MainLayout: React.FC = () => {
       <main className="flex-1">
         {currentView === 'home' && (
           <HomeView
-            onNavigate={setCurrentView}
+            onNavigate={handleNavigate}
             onOpenRegistration={handleOpenRegistration}
             onOpenBooking={handleOpenBooking}
           />
@@ -89,14 +105,8 @@ const MainLayout: React.FC = () => {
 
         {currentView === 'about' && (
           <AboutView
-            onNavigate={setCurrentView}
+            onNavigate={handleNavigate}
             onOpenRegistration={() => handleOpenRegistration()}
-          />
-        )}
-
-        {currentView === 'courses' && (
-          <CoursesView
-            onOpenRegistration={handleOpenRegistration}
           />
         )}
 
@@ -122,7 +132,7 @@ const MainLayout: React.FC = () => {
 
       {/* Footer */}
       <Footer
-        onNavigate={setCurrentView}
+        onNavigate={handleNavigate}
         onOpenRegistration={() => handleOpenRegistration()}
       />
 

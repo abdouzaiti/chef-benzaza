@@ -17,7 +17,7 @@ export const SalonView: React.FC<SalonViewProps> = ({ onOpenBooking }) => {
   });
 
   return (
-    <div className="bg-[#F6F4ED] text-[#10241E] py-12 sm:py-16">
+    <div className="bg-[#FFFFFF] text-[#10241E] py-12 sm:py-16">
       <div className="max-w-[1240px] mx-auto px-5 sm:px-8 space-y-12">
         {/* Header */}
         <header className="pb-8 border-b border-[#103B30]/14 flex flex-col lg:flex-row lg:items-end justify-between gap-6">

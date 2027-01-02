@@ -12,7 +12,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenRegistration }
 
   const handleNav = (view: string) => {
     onNavigate(view);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (view !== 'courses') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   return (

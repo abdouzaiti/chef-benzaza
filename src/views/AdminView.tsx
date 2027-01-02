@@ -99,7 +99,7 @@ export const AdminView: React.FC = () => {
   // If not logged in, show secure login screen
   if (!isAdminLoggedIn) {
     return (
-      <div className="min-h-[75vh] flex items-center justify-center px-5 py-16 bg-[#F6F4ED]">
+      <div className="min-h-[75vh] flex items-center justify-center px-5 py-16 bg-[#FFFFFF]">
         <div className="w-full max-w-md bg-[#FFFFFF] text-[#10241E] border border-[#103B30]/18 overflow-hidden">
           <div className="bg-[#103B30] px-8 py-7 text-center space-y-3 border-b border-[#B99A53]/35">
             <img

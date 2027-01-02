@@ -8,6 +8,7 @@ import { PizzaSpinSweep } from '../components/PizzaAnimationOverlay';
 import { FormationStickFigure } from '../components/FormationStickFigure';
 import { StickFigureGuide } from '../components/StickFigureGuide';
 import { RegisterSpiderJumpStick } from '../components/RegisterSpiderJumpStick';
+import { InstructorsTreeSection } from '../components/InstructorsTreeSection';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -17,6 +18,8 @@ import {
   ShoppingBag,
   ChevronLeft,
   ChevronRight,
+  X,
+  CheckCircle2,
 } from 'lucide-react';
 
 interface HomeViewProps {
@@ -43,11 +46,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
   } = useApp();
 
   const [selectedDiscipline, setSelectedDiscipline] = useState<string>('all');
-  const [workshopIndex, setWorkshopIndex] = useState<number>(0);
   const [activeFormationIndex, setActiveFormationIndex] = useState<number>(0);
   const [prevCourse, setPrevCourse] = useState<Course | null>(null);
   const [turnKey, setTurnKey] = useState<number>(0);
   const [typedProgress, setTypedProgress] = useState<number>(9999);
+  const [selectedCourseDetail, setSelectedCourseDetail] = useState<Course | null>(null);
   const [spiderPhase, setSpiderPhase] = useState<'idle' | 'performing' | 'landed'>('idle');
   const formationsStageRef = useRef<HTMLDivElement>(null);
   const formationsPortraitRef = useRef<HTMLDivElement>(null);
@@ -61,71 +64,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
     { id: 'hairdressing', label: t('courseCategory_hairdressing') },
     { id: 'barber', label: t('courseCategory_barber') },
   ];
-
-  const workshops = [
-    {
-      kicker: language === 'ar' ? 'الحياة داخل الأكاديمية · 01' : 'VIE À L’ACADÉMIE · 01',
-      titleStart: language === 'ar' ? 'التكوين التطبيقي في' : 'La maîtrise pratique en',
-      titleHighlight: language === 'ar' ? 'مطبخ الطهي الاحترافي' : 'cuisine professionnelle',
-      subtitle:
-        language === 'ar'
-          ? 'ورشات مجهزة بأحدث معدات الطهي الفندقي لتطبيق المهارات الواقعية يومياً.'
-          : 'Des postes individuels équipés aux normes de la haute restauration.',
-      description:
-        language === 'ar'
-          ? 'يعمل المتربصون داخل مطبخ بيداغوجي متكامل على التقطيع الدقيق، تحضير الصلصات واللحوم وتنسيق الأطباق بإشراف مباشر من أساتذة الطبخ.'
-          : 'Nos apprenants travaillent sur des postes en inox dédiés au taillage de précision, aux cuissons maîtrisées, aux jus réduits et au dressage gastronomique sous la supervision de nos chefs.',
-      image: '/src/assets/images/hero_chef_kitchen_1794418831073.jpg',
-      alt: 'Laboratoire Culinaire Principal École Chef Benzaza',
-    },
-    {
-      kicker: language === 'ar' ? 'الحياة داخل الأكاديمية · 02' : 'VIE À L’ACADÉMIE · 02',
-      titleStart: language === 'ar' ? 'إتقان' : 'L’art de la',
-      titleHighlight: language === 'ar' ? 'الحلويات والشوكولاتة الفاخرة' : 'haute pâtisserie',
-      subtitle:
-        language === 'ar'
-          ? 'مخبر متكامل للحلويات العصرية والتقليدية والعمل على الشوكولاتة.'
-          : 'Plans en marbre, tempéreuses à chocolat et fours rotatifs.',
-      description:
-        language === 'ar'
-          ? 'من الحلويات الجزائرية الأصيلة إلى الكعك العصري والطلاء اللامع، يكتسب المتربصون دقة الوزن والتخمير والتزيين.'
-          : 'Des gâteaux traditionnels algériens aux entremets modernes et viennoiseries pur beurre, chaque geste est répété jusqu’à la maîtrise parfaite.',
-      image: '/src/assets/images/pastry_luxury_entremet_1794418831448.jpg',
-      alt: 'Laboratoire de Pâtisserie Chef Benzaza',
-    },
-    {
-      kicker: language === 'ar' ? 'الحياة داخل الأكاديمية · 03' : 'VIE À L’ACADÉMIE · 03',
-      titleStart: language === 'ar' ? 'فن' : 'L’authenticité du',
-      titleHighlight: language === 'ar' ? 'البيتزا الإيطالية على الحطب' : 'four napolitain',
-      subtitle:
-        language === 'ar'
-          ? 'التخمير البطيء للعجينة والخبز السريع في درجة حرارة عالية.'
-          : 'Maturation lente 72h et cuisson éclair à haute température.',
-      description:
-        language === 'ar'
-          ? 'يتعلم المتربصون أسرار تحضير البيغا والفتح اليدوي الإيطالي والتحكم في أفران الحطب لتحقيق عجينة خفيفة ومقرمشة.'
-          : 'Apprentissage des pré-ferments Biga et Poolish, étalage manuel traditionnel et conduite de cuisson sur sole réfractaire.',
-      image: '/src/assets/images/pizza_artisanale_woodfire_1794418833765.jpg',
-      alt: 'Atelier Pizzaiolo Four à Bois',
-    },
-    {
-      kicker: language === 'ar' ? 'الحياة داخل الأكاديمية · 04' : 'VIE À L’ACADÉMIE · 04',
-      titleStart: language === 'ar' ? 'ورشات' : 'Un laboratoire',
-      titleHighlight: language === 'ar' ? 'الإعلام الآلي والتقنيات' : 'numérique appliqué',
-      subtitle:
-        language === 'ar'
-          ? 'تكوين تطبيقي في تسيير المشاريع والمهارات المكتبية والرقمية.'
-          : 'Postes informatiques dédiés à la gestion et aux outils digitaux.',
-      description:
-        language === 'ar'
-          ? 'بالإضافة إلى المهن الحرفية، توفر الأكاديمية فضاءً مجهزاً لتعليم المهارات الرقمية وإدارة المشاريع المصغرة لخريجينا.'
-          : 'Un espace équipé pour accompagner nos futurs chefs et artisans dans la maîtrise des outils numériques et la gestion de leur future entreprise.',
-      image: '/src/assets/images/informatique_lab_modern_1794418834066.jpg',
-      alt: 'Laboratoire Informatique École Chef Benzaza',
-    },
-  ];
-
-  const activeWorkshop = workshops[workshopIndex] || workshops[0];
 
   const filteredCourses =
     selectedDiscipline === 'all'
@@ -378,107 +316,27 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* =====================================================================
-          02. OUR WORKSHOPS — Overlapping Photo Across Forest Green Split Block
-          (Inspired by Culinary Institute of America editorial color-block)
+          ACADEMY INSTRUCTORS TREE — Chef Benzaza at the Crown
           ===================================================================== */}
-      <section className="py-16 sm:py-24 overflow-hidden">
-        <div className="max-w-[1240px] mx-auto px-5 sm:px-8 space-y-8">
-          {/* Interactive Overlapping Split Canvas */}
-          <div className="relative">
-            {/* Forest Green architectural backdrop occupying right 68% on desktop */}
-            <div className="hidden lg:block absolute top-0 bottom-0 right-0 rtl:right-auto rtl:left-0 w-[68%] bg-[#103B30]" />
+      <InstructorsTreeSection
+        onSelectCourse={(course) => {
+          const idx = courses.findIndex((c) => c.id === course.id);
+          setPrevCourse(activeCourse || null);
+          setSelectedDiscipline('all');
+          if (idx >= 0) setActiveFormationIndex(idx);
+          setTurnKey((k) => k + 1);
+          const el = document.getElementById('home-formations-section');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      />
 
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center">
-              {/* Left Photograph — breaks across the boundary into the Forest Green panel */}
-              <div className="lg:col-span-6 lg:py-12">
-                <div className="aspect-[4/3] overflow-hidden bg-[#ECE8DB] border border-[#103B30]/15 shadow-sm">
-                  <img
-                    src={activeWorkshop.image}
-                    alt={activeWorkshop.alt}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover transition-opacity duration-500"
-                  />
-                </div>
-              </div>
-
-              {/* Right Forest Green Editorial Narrative */}
-              <div className="lg:col-span-6 bg-[#103B30] text-[#F6F4ED] p-8 sm:p-12 lg:p-14 lg:pl-16 rtl:lg:pl-14 rtl:lg:pr-16 space-y-6">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B99A53]">
-                  {activeWorkshop.kicker}
-                </div>
-
-                <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-medium font-display text-[#F6F4ED] leading-[1.12]">
-                  {activeWorkshop.titleStart}{' '}
-                  <span className="border-b-2 border-dotted border-[#B99A53] pb-1 text-[#F6F4ED]">
-                    {activeWorkshop.titleHighlight}
-                  </span>
-                </h2>
-
-                <p className="text-sm font-semibold text-[#F6F4ED] leading-relaxed">
-                  {activeWorkshop.subtitle}
-                </p>
-
-                <p className="text-xs sm:text-sm text-[#F6F4ED]/80 leading-relaxed">
-                  {activeWorkshop.description}
-                </p>
-
-                <div className="pt-2 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onNavigate('courses');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="px-6 py-3 bg-[#B99A53] hover:bg-[#C9AA63] text-[#0A261E] text-xs font-semibold uppercase tracking-[0.14em] rounded-full transition-colors cursor-pointer"
-                  >
-                    {language === 'ar' ? 'استكشاف الورشات' : 'Explorer les ateliers'}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onNavigate('contact');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="px-6 py-3 border border-[#B99A53] text-[#F6F4ED] hover:bg-[#B99A53] hover:text-[#0A261E] text-xs font-semibold uppercase tracking-[0.14em] rounded-full transition-colors cursor-pointer"
-                  >
-                    {language === 'ar' ? 'زيارة المدرسة' : 'Visiter l’école'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Circular Stepper Controls below the split block (mirroring CIA pattern) */}
-          <div className="flex items-center justify-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() =>
-                setWorkshopIndex((prev) => (prev - 1 + workshops.length) % workshops.length)
-              }
-              aria-label="Atelier précédent"
-              className="w-10 h-10 rounded-full bg-[#B99A53] hover:bg-[#103B30] text-[#0A261E] hover:text-[#F6F4ED] flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <ChevronLeft className={`w-5 h-5 ${isRtl ? 'rotate-180' : ''}`} />
-            </button>
-
-            <span className="text-xs font-mono tabular-nums text-[#525E58] px-3">
-              0{workshopIndex + 1} / 0{workshops.length}
-            </span>
-
-            <button
-              type="button"
-              onClick={() => setWorkshopIndex((prev) => (prev + 1) % workshops.length)}
-              aria-label="Atelier suivant"
-              className="w-10 h-10 rounded-full bg-[#B99A53] hover:bg-[#103B30] text-[#0A261E] hover:text-[#F6F4ED] flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <ChevronRight className={`w-5 h-5 ${isRtl ? 'rotate-180' : ''}`} />
-            </button>
-          </div>
-
-          {/* Boutique Artisanale Strip */}
-          {popularProducts.length > 0 && (
-            <div className="pt-12 border-t border-[#103B30]/12 space-y-8">
+      {/* =====================================================================
+          02. BOUTIQUE ARTISANALE STRIP
+          ===================================================================== */}
+      {popularProducts.length > 0 && (
+        <section className="py-16 sm:py-24 overflow-hidden">
+          <div className="max-w-[1240px] mx-auto px-5 sm:px-8 space-y-8">
+            <div className="space-y-8">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
                   <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#8E7132] block mb-1.5">
@@ -677,9 +535,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 })}
               </div>
             </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       {/* =====================================================================
           03. TRAINING PROGRAMS — Structured Discipline Filter & Course Grid
@@ -691,32 +549,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
         {/* Top Editorial Bar & Horizontal Discipline Navigation */}
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
           <div className="space-y-6 pb-6 border-b border-[#103B30]/15">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-              <div className="lg:col-span-7 space-y-2.5">
-                <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#8E7132]">
-                  {language === 'ar' ? '03 · البرامج التكوينية' : '03 · Cursus & Diplômes'}
-                </div>
-                <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-medium text-[#103B30] font-display leading-tight">
-                  {t('featuredCoursesTitle')}
-                </h2>
-                <p className="text-sm text-[#525E58] max-w-xl leading-relaxed">
-                  {t('featuredCoursesSubtitle')}
-                </p>
+            <div className="space-y-2.5 max-w-2xl">
+              <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#8E7132]">
+                {language === 'ar' ? '03 · البرامج التكوينية' : '03 · Cursus & Diplômes'}
               </div>
-
-              <div className="lg:col-span-5 flex lg:justify-end">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onNavigate('courses');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-2 px-5 py-3 border border-[#103B30] text-[#103B30] hover:bg-[#103B30] hover:text-[#F6F4ED] text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer"
-                >
-                  <span>{language === 'ar' ? 'عرض جميع البرامج' : 'Catalogue complet'}</span>
-                  <ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" />
-                </button>
-              </div>
+              <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-medium text-[#103B30] font-display leading-tight">
+                {t('featuredCoursesTitle')}
+              </h2>
+              <p className="text-sm text-[#525E58] max-w-xl leading-relaxed">
+                {t('featuredCoursesSubtitle')}
+              </p>
             </div>
 
             {/* Minimalist Editorial Underline Tabs */}
@@ -920,10 +762,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
                         <button
                           type="button"
-                          onClick={() => {
-                            onNavigate('courses');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
+                          onClick={() => setSelectedCourseDetail(activeCourse)}
                           className="px-6 py-3 border border-[#B99A53] text-[#F6F4ED] hover:bg-[#B99A53] hover:text-[#0A261E] text-xs font-semibold uppercase tracking-[0.14em] rounded-full transition-colors cursor-pointer"
                         >
                           {t('viewDetails')}
@@ -1480,6 +1319,151 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Inline Course Syllabus Modal */}
+      {selectedCourseDetail && (
+        <div
+          className="fixed inset-0 z-50 bg-[#0A261E]/80 flex items-center justify-center p-4 sm:p-6"
+          onClick={() => setSelectedCourseDetail(null)}
+        >
+          <div
+            className="w-full max-w-3xl max-h-[88vh] bg-[#FFFFFF] border border-[#B99A53]/45 overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-[#103B30] text-[#F6F4ED] px-6 py-5 flex items-start justify-between gap-4 border-b border-[#B99A53]/30 shrink-0">
+              <div className="space-y-1">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B99A53]">
+                  {t(`courseCategory_${selectedCourseDetail.category}` as any)} ·{' '}
+                  {selectedCourseDetail.duration[language] || selectedCourseDetail.duration.fr}
+                </div>
+                <h3 className="text-2xl font-medium font-display leading-tight">
+                  {selectedCourseDetail.title[language] || selectedCourseDetail.title.fr}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedCourseDetail(null)}
+                aria-label={t('close')}
+                className="p-2 text-[#F6F4ED]/80 hover:text-[#B99A53] transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto p-6 space-y-6 text-[#10241E]">
+              <p className="text-sm text-[#525E58] leading-relaxed">
+                {selectedCourseDetail.fullDesc[language] || selectedCourseDetail.fullDesc.fr}
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 border border-[#103B30]/14 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-[#103B30]/14 bg-[#FFFFFF]">
+                <div className="p-4">
+                  <span className="block text-[10px] uppercase tracking-[0.14em] text-[#8E7132] mb-1">
+                    {language === 'ar' ? 'المدة' : 'Durée'}
+                  </span>
+                  <strong className="text-sm font-medium text-[#103B30]">
+                    {selectedCourseDetail.duration[language] || selectedCourseDetail.duration.fr}
+                  </strong>
+                </div>
+                <div className="p-4">
+                  <span className="block text-[10px] uppercase tracking-[0.14em] text-[#8E7132] mb-1">
+                    {language === 'ar' ? 'الأستاذ المشرف' : 'Formateur'}
+                  </span>
+                  <strong className="text-sm font-medium text-[#103B30]">
+                    {selectedCourseDetail.instructor.name}
+                  </strong>
+                </div>
+                <div className="p-4">
+                  <span className="block text-[10px] uppercase tracking-[0.14em] text-[#8E7132] mb-1">
+                    {language === 'ar' ? 'حقوق التكوين' : 'Tarif'}
+                  </span>
+                  <strong className="text-sm font-semibold tabular-nums text-[#103B30]">
+                    {selectedCourseDetail.priceDZD.toLocaleString()} {t('dzd')}
+                  </strong>
+                </div>
+              </div>
+
+              {(selectedCourseDetail.objectives[language] || selectedCourseDetail.objectives.fr)?.length > 0 && (
+                <div className="space-y-3">
+                  <h4 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#103B30]">
+                    {language === 'ar' ? 'أهداف التكوين' : 'Objectifs pédagogiques'}
+                  </h4>
+                  <ul className="space-y-2">
+                    {(selectedCourseDetail.objectives[language] || selectedCourseDetail.objectives.fr).map(
+                      (obj, i) => (
+                        <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#525E58]">
+                          <CheckCircle2 className="w-4 h-4 text-[#B99A53] shrink-0 mt-0.5" />
+                          <span>{obj}</span>
+                        </li>
+                      )
+                    )}
+                  </ul>
+                </div>
+              )}
+
+              {selectedCourseDetail.modules?.length > 0 && (
+                <div className="space-y-3">
+                  <h4 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#103B30]">
+                    {language === 'ar' ? 'البرنامج البيداغوجي' : 'Programme des modules'}
+                  </h4>
+                  <div className="space-y-2.5">
+                    {selectedCourseDetail.modules.map((mod, i) => (
+                      <div key={i} className="p-4 border border-[#103B30]/12 space-y-1">
+                        <div className="text-xs font-semibold text-[#103B30]">
+                          {mod.title[language] || mod.title.fr}
+                        </div>
+                        <p className="text-xs text-[#525E58] leading-relaxed">
+                          {mod.content[language] || mod.content.fr}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {(selectedCourseDetail.schedules[language] || selectedCourseDetail.schedules.fr)?.length > 0 && (
+                <div className="space-y-2">
+                  <h4 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#103B30]">
+                    {language === 'ar' ? 'الأوقات المتاحة' : 'Créneaux disponibles'}
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {(selectedCourseDetail.schedules[language] || selectedCourseDetail.schedules.fr).map(
+                      (sch, i) => (
+                        <span
+                          key={i}
+                          className="px-3 py-1.5 border border-[#103B30]/16 text-xs text-[#103B30] font-medium"
+                        >
+                          {sch}
+                        </span>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="px-6 py-4 bg-[#FFFFFF] border-t border-[#103B30]/14 flex items-center justify-end gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setSelectedCourseDetail(null)}
+                className="px-5 py-2.5 border border-[#103B30]/20 text-xs font-semibold uppercase tracking-[0.14em] text-[#103B30] cursor-pointer hover:border-[#103B30]"
+              >
+                {t('close')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const id = selectedCourseDetail.id;
+                  setSelectedCourseDetail(null);
+                  onOpenRegistration(id);
+                }}
+                className="px-6 py-2.5 rounded-full bg-[#103B30] hover:bg-[#B99A53] text-[#F6F4ED] hover:text-[#0A261E] text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+              >
+                {t('registerNow')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
